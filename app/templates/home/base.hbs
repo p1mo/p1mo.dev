@@ -1,55 +1,85 @@
 <div class="home-container">
 
-    <div class="heading">
+    <section class="heading">
         <div class="info">
-            <h1 class="title">Martin Bus</h1>
-            <h2 class="sub">Software Engineer</h2>
-            <h3 class="desc">Webservices, Desktop, Mobile and more.</h3>
-            <span class="socials">
-                <a href="https://github.com/p1mo" target="_blank">
+            <h1 class="title" tap-target>Martin Bus</h1>
+            <p class="sub">Software Engineer</p>
+            <p class="desc">Webservices, Desktop, Mobile and more.</p>
+            <nav class="socials" aria-label="Profiles">
+
+                <a href="https://github.com/p1mo" target="_blank" rel="noopener noreferrer">
                     <app-icon name="gh-brand"></app-icon>
                     <span class="name">GitHub</span>
                 </a>
-                <a href="https://crates.io/users/p1mo" target="_blank">
-                    <app-icon name="crate-brand"></app-icon>
-                    <span class="name">crates.io</span>
-                </a>
-                <a href="https://buymeacoffee.com/p1mo" target="_blank">
+                <a href="https://buymeacoffee.com/p1mo" target="_blank" rel="noopener noreferrer">
                     <app-icon name="coffee-brand"></app-icon>
                     <span class="name">BuyMeACoffee</span>
                 </a>
-                <a href="https://apex.tracker.gg/apex/profile/origin/p1mo/legends" target="_blank">
+                <a href="https://apex.tracker.gg/apex/profile/origin/p1mo/legends" target="_blank" rel="noopener noreferrer">
                     <app-icon name="game-controller"></app-icon>
                     <span class="name">Apex Legends</span>
                 </a>
-            </span>
+
+                <!--
+                <a href="https://jsr.io/@p1mo" target="_blank" rel="noopener noreferrer">
+                    <app-icon name="jsr-brand"></app-icon>
+                    <span class="name">jsr.io</span>
+                </a>
+                <a href="https://www.npmjs.com/~p1mo" target="_blank" rel="noopener noreferrer">
+                    <app-icon name="npm-brand"></app-icon>
+                    <span class="name">npmjs.com</span>
+                </a>
+                <a href="https://crates.io/users/p1mo" target="_blank" rel="noopener noreferrer">
+                    <app-icon name="crate-brand"></app-icon>
+                    <span class="name">crates.io</span>
+                </a>
+                -->
+
+            </nav>
         </div>
-        <div class="image">
+        <div class="image" aria-hidden="true" >
             {{{programmer_svg}}}
         </div>
-    </div>
+    </section>
 
-    <div class="skill-list">
-        <div class="title">Skills</div>
+    <section class="skill-list" aria-labelledby="skills-title">
+        <h2 class="title" id="skills-title">Skills</h2>
         <div data-select-group class="items">
             {{#each skill_list}}
-                <a data-selectable href="#" hx-get="/skill/{{this.uiid}}" class="item" hx-target="#skill_content">
+                <button type="button" data-selectable class="item" aria-pressed="false" aria-controls="skill_content" hx-get="/skill/{{this.uiid}}" hx-target="#skill_content">
                     {{{this.icon}}}
                     <span class="name">{{this.name}}</span>
-                </a>
+                </button>
             {{/each}}
         </div>
-        <div class="console" id="skill_content"></div>
-    </div>
+        <div class="console" id="skill_content" aria-live="polite"></div>
+    </section>
 
-    <div class="langs">
-        <span class="title">I Speak</span>
-        <span class="image">{{{langs_svg}}}</span>
-    </div>
+    <section class="langs" aria-labelledby="langs-title">
+        <h2 class="title" id="langs-title">I Speak</h2>
+        <div class="image">{{{langs_svg}}}</div>
+    </section>
 
-    <div class="contact">
-        <span class="title">Questions or Something in Mind?</span>
-        <span class="text">Let’s Talk <app-icon name="at"></app-icon> <a href="mailto:contact@p1mo.dev">contact@p1mo.dev</a></span>
-    </div>
+    <!--
+    <section class="stared">
+        <span class="title">
+            <a href="https://github.com/p1mo/p1mo.dev" target="_blank" rel="noopener noreferrer"><app-icon name="gh-brand"></app-icon><span>p1mo/p1mo.dev</span></a>
+            <span>got starred by</span>
+        </span>
+        <span class="items">
+            #
+        </span>
+    </section>
+    -->
 
+    <section class="contact" aria-labelledby="contact-title">
+        <h2 class="title" id="contact-title">Questions or Something in Mind?</h2>
+        <p class="text">Let’s Talk</p>
+        <a class="mail" href="mailto:p1mo@vemox.de">
+            <app-icon name="at"></app-icon>
+            <span>p1mo@vemox.de</span>
+        </a>
+    </section>
+
+    <easter-egg src="/easter-egg/0" tap-target=".tap-trigger"></easter-egg>
 </div>

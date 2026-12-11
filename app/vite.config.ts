@@ -5,8 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   publicDir: "public",
   input: {
-    "index": "index.html",
-    "domains": "domains.html"
+    "index": "_entrys/index.html",
+    "domains": "_entrys/domains.html"
   },
   build: {
     emptyOutDir: true,

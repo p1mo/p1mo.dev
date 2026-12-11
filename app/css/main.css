@@ -2,6 +2,7 @@
 
 @import "./fonts.css";
 @import "./default.css";
+@import "./easter-egg.css";
 
 
 @import "./pages/history.css";
@@ -74,31 +75,204 @@ body {
 
 
 header {
-  @apply flex justify-center items-center w-screen h-20;
+  @apply relative z-50 flex justify-center items-center w-full h-20;
+  animation: header-in 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 header .center {
-  @apply flex flex-row justify-center items-center;
+  @apply relative flex flex-row justify-between lg:justify-center items-center w-full;
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
 }
+
 
 header .logo {
   font-family: var(--bungee);
-  @apply flex justify-center items-center w-37.5 lg:w-50 h-20;
+  @apply flex justify-start lg:justify-center items-center w-auto lg:w-50 h-20;
   @apply text-lg font-normal;
 }
 
 header .logo span {
-  @apply text-(--primary);
+  @apply inline-block text-(--primary);
+  animation: dot-drop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 250ms both;
+  transition: translate 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+header .logo:hover span {
+  translate: 0 -4px;
+}
+
+
+
+
+
+header .tools {
+  @apply flex items-center gap-1 lg:pr-5;
+}
+
+header :is(.theme, .menu) {
+  @apply relative flex justify-center items-center w-10 h-10 rounded-full cursor-pointer text-(--text);
+  @apply hover:bg-(--background-1) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, color 200ms ease, scale 150ms ease;
+}
+
+header :is(.theme, .menu):active {
+  scale: 0.92;
+}
+
+header .menu {
+  @apply lg:hidden;
+}
+
+
+
+
+
+header :is(.theme, .menu) app-icon {
+  @apply absolute block w-5 h-5;
+  transition: opacity 200ms ease, rotate 350ms cubic-bezier(0.34, 1.56, 0.64, 1), scale 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+header :is(.theme, .menu) app-icon svg {
+  @apply w-full h-full;
+}
+
+header .theme .moon {
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.5;
+}
+
+:root[data-theme="dark"] header .theme .sun {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.5;
+}
+
+:root[data-theme="dark"] header .theme .moon {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
+}
+
+@media (hover: hover) {
+  :root:not([data-theme="dark"]) header .theme:hover .sun { rotate: 45deg; }
+  :root[data-theme="dark"] header .theme:hover .moon { rotate: -15deg; }
+}
+
+header .menu .close {
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.5;
+}
+
+header[data-open] .menu .open {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.5;
+}
+
+header[data-open] .menu .close {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
+}
+
+
+
+
+
 header nav {
-  @apply flex justify-center items-center w-[calc(100%-150px)] lg:w-[calc(100%-400px)] h-20;
+  @apply absolute top-full flex flex-col p-2 rounded-xl;
+  @apply bg-(--background-1) border border-(--background-2) shadow-(--shadow);
+  left: max(0.75rem, env(safe-area-inset-left));
+  right: max(0.75rem, env(safe-area-inset-right));
+  transform-origin: top;
+
+  opacity: 0;
+  translate: 0 -8px;
+  scale: 0.98;
+  visibility: hidden;
+  transition: opacity 180ms ease, translate 200ms ease, scale 200ms ease, visibility 0s linear 200ms;
+}
+
+header[data-open] nav {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  visibility: visible;
+  transition: opacity 200ms ease, translate 350ms cubic-bezier(0.22, 1, 0.36, 1), scale 350ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
 }
 
 header nav a {
-  @apply flex justify-center items-center mx-10 lg:mx-10 my-10;
-  @apply text-xl lg:text-sm font-semibold hover:text-(--primary);
+  @apply relative flex justify-between items-center h-12 px-4 rounded-lg;
+  @apply text-base font-semibold text-(--text) hover:bg-(--background-2) active:bg-(--background-2);
+  @apply focus-visible:outline-2 focus-visible:outline-(--primary);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 200ms ease, background-color 200ms ease;
 }
+
+header nav a[aria-current="page"] {
+  @apply text-(--primary);
+}
+
+header nav a[aria-current="page"]::after {
+  content: "";
+  @apply w-1.5 h-1.5 rounded-full bg-(--primary);
+}
+
+header nav a.mail {
+  font-family: var(--robo-mono);
+  @apply justify-center mt-1 border-t border-(--background-2) rounded-t-none text-sm text-(--secondary);
+}
+
+
+
+
+
+@media (width >= 64rem) {
+  header .center {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  header nav,
+  header[data-open] nav {
+    @apply static flex-row justify-center items-center w-[calc(100%-400px)] h-20 p-0 rounded-none;
+    @apply bg-transparent border-0 shadow-none;
+    opacity: 1;
+    translate: none;
+    scale: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  header nav a {
+    @apply justify-center h-auto mx-10 my-10 px-0 rounded-sm text-sm hover:bg-transparent active:bg-transparent;
+    @apply hover:text-(--primary) focus-visible:outline-offset-4;
+  }
+
+  header nav a::after,
+  header nav a[aria-current="page"]::after {
+    content: "";
+    @apply absolute left-0 -bottom-1 w-full h-0.5 rounded-full bg-(--primary);
+    scale: 0 1;
+    transform-origin: right;
+    transition: scale 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  header nav a:is(:hover, :focus-visible)::after,
+  header nav a[aria-current="page"]::after {
+    scale: 1 1;
+    transform-origin: left;
+  }
+
+  header nav a.mail {
+    display: none;
+  }
+}
+
 
 header .email {
   @apply hidden lg:flex justify-center items-center w-37.5 lg:w-50 h-20;
@@ -109,6 +283,28 @@ header .email a {
   @apply text-sm font-semibold text-(--secondary) hover:underline hover:underline-offset-2;
 }
 
+
+
+
+
+@keyframes header-in {
+  from { opacity: 0; translate: 0 -12px; }
+}
+
+@keyframes dot-drop {
+  from { opacity: 0; translate: 0 -14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header,
+  header *,
+  header *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
 
 
 
@@ -125,18 +321,34 @@ main {
 
 
 
-
-
 footer {
-  @apply flex justify-center items-center w-screen h-20;
-  @apply text-sm font-semibold text-(--background-3);
+  @apply w-full mt-auto;
+  padding-bottom: env(safe-area-inset-bottom); /* clear of the home bar (viewport-fit=cover) */
 }
 
 footer .center {
-  @apply flex flex-col justify-center items-center w-full;
+  @apply flex justify-center items-center w-full max-w-6xl mx-auto py-8 sm:py-6;
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
 }
 
-footer .center p,
-footer .center .copy {
-  @apply inline-flex leading-8 text-(--secondary);
+/* copyright + version */
+footer .copy {
+  font-family: var(--robo-mono);
+  @apply flex items-center gap-2 text-xs font-semibold text-(--text)/60;
+}
+
+footer .copy .version {
+  @apply px-2 py-0.5 rounded-full border border-(--background-2) bg-(--background-1) text-(--secondary);
+}
+
+footer .copy .version:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  footer *,
+  footer *::after {
+    transition: none !important;
+  }
 }

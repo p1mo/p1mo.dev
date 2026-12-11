@@ -1,52 +1,143 @@
 [
-    [
-        {
-            "title"     : "p1mo.dev",
-            "site"      : "p1mo.dev",
-            "desc"      : "Personal Portfolio (Martin Bus aka p1mo)",
-            "main"      : true,
-            "online"    : true
-        }
-    ],
-    [
-        {
-            "title"     : "Vemox",
-            "logo"      : "vemox",
-            "site"      : "vemox.de",
-            "info"      : "11.2026",
-            "discord"   : "https://discord.gg/fvjXKUwv8v",
-            "desc"      : "Responsible for managing and overseeing the following brands: blockz.dev, keoku.xyz, vexa.cx",
-            "main"      : true,
-            "online"    : false
-        }
-    ],
-    [
-        {
-            "title"     : "BLOCKz",
-            "logo"      : "block",
-            "site"      : "blockz.dev",
-            "info"      : "12.2026",
-            "discord"   : "https://discord.gg/ht3z6qA7pT",
-            "desc"      : "Tools, Services, IoT and Embedded focused.",
-            "online"    : false
-        },
-        {
-            "title"     : "KEOKU",
-            "logo"      : "keoku",
-            "site"      : "keoku.xyz",
-            "info"      : "02.2027",
-            "discord"   : "https://discord.gg/zxmP7FKh6k",
-            "desc"      : "GPU Rendered APP Framework & UI Components",
-            "online"    : false
-        },
-        {
-            "title"     : "VEXA",
-            "logo"      : "vexa",
-            "site"      : "vexa.cx",
-            "info"      : "11.2026",
-            "discord"   : "https://discord.gg/EkTcj3kgmH",
-            "desc"      : "AI focused Services, Tools and Applications",
-            "online"    : false
-        }
-    ]
+    {
+        "title"     : "p1mo.dev",
+        "site"      : "p1mo.dev",
+        "desc"      : "Personal Portfolio (Martin Bus aka p1mo)",
+        "main"      : true,
+        "online"    : true
+    },
+    {
+        "title"     : "Vemox",
+        "logo"      : "vemox",
+        "site"      : "vemox.de",
+        "info"      : "WIP",
+        "discord"   : "https://discord.gg/fvjXKUwv8v",
+        "desc"      : "Responsible for managing and overseeing the following brands: blockz.dev, keoku.xyz, vexa.cx",
+        "main"      : true,
+        "online"    : false,
+        "tasks": [
+            {
+                "name": "Website",
+                "tasks": [
+                    { "name": "Design", "done": true },
+                    { "name": "Templates", "done": true },
+                    { "name": "Backend", "done": true },
+                    { "name": "Blog", "done": true },
+                    { "name": "Projects Integration", "done": true },
+                    { "name": "Products", "done": false },
+                    { "name": "Services", "done": false }
+                ]
+            },
+            { 
+                "name": "Authentication System",
+                "tasks": [
+                    { "name": "Backend", "done": true },
+                    { "name": "Sessions", "done": true },
+                    { "name": "Providers", "done": false },
+                    { "name": "Private API", "done": true },
+                    { "name": "Public API", "done": false }
+                ]
+            },
+            { 
+                "name": "Payment System",
+                "tasks": [
+                    { "name": "Backend", "done": true },
+                    { "name": "Products", "done": false },
+                    { "name": "Customers", "done": false },
+                    { "name": "Bridge", "done": false },
+                    { "name": "Private API", "done": false },
+                    { "name": "Public API", "done": false }
+                ]
+            },
+            { 
+                "name": "User Portal",
+                "tasks": [
+                    { "name": "Design", "done": true },
+                    { "name": "Templates", "done": true },
+                    { "name": "Backend", "done": true },
+                    { "name": "Products Integration", "done": false },
+                    { "name": "Services Integration", "done": false },
+                    { "name": "Private API", "done": false },
+                    { "name": "Public API", "done": false }
+                ]
+            }
+        ]
+    },
+    {
+        "title"     : "BLOCKz",
+        "logo"      : "blockz",
+        "site"      : "blockz.dev",
+        "info"      : "03.2027",
+        "discord"   : "https://discord.gg/ht3z6qA7pT",
+        "desc"      : "Tools, Services, IoT and Embedded focused.",
+        "online"    : false,
+        "tasks": [
+            { "name": "Plan & Ideas", "done": true },
+            { "name": "Crates", "done": true },
+            { "name": "Services", "done": false },
+            {
+                "name": "Website",
+                "tasks": [
+                    { "name": "Design", "done": false },
+                    { "name": "Templates", "done": false },
+                    { "name": "Backend", "done": false },
+                    { "name": "Products", "done": false },
+                    { "name": "Services", "done": false }
+                ]
+            }
+        ]
+    },
+    {
+        "title"     : "KEOKU",
+        "logo"      : "keoku",
+        "site"      : "keoku.xyz",
+        "info"      : "05.2027",
+        "discord"   : "https://discord.gg/zxmP7FKh6k",
+        "desc"      : "GPU Rendered APP Framework & UI Components",
+        "online"    : false,
+        "tasks": [
+            { "name": "Plan & Ideas", "done": true },
+            { "name": "Crates", "done": false },
+            {
+                "name": "Website",
+                "tasks": [
+                    { "name": "Design", "done": false },
+                    { "name": "Templates", "done": false },
+                    { "name": "Backend", "done": false },
+                    { "name": "Products", "done": false },
+                    { "name": "Services", "done": false }
+                ]
+            }
+        ]
+    },
+    {
+        "title"     : "VEXA",
+        "logo"      : "vexa",
+        "site"      : "vexa.cx",
+        "info"      : "02.2027",
+        "discord"   : "https://discord.gg/EkTcj3kgmH",
+        "desc"      : "AI focused Services, Tools and Applications",
+        "online"    : false,
+        "tasks": [
+            { "name": "Plan & Ideas", "done": true },
+            { "name": "Crates", "done": true },
+            {
+                "name": "Services",
+                "tasks": [
+                    { "name": "Rest API", "done": false },
+                    { "name": "Tools API", "done": false }
+                ]
+            },
+            {
+                "name": "Website",
+                "tasks": [
+                    { "name": "Design", "done": false },
+                    { "name": "Templates", "done": false },
+                    { "name": "Backend", "done": false },
+                    { "name": "Products Integration", "done": false },
+                    { "name": "Services Integration", "done": false }
+                ]
+            }
+        ]
+    }
 ]

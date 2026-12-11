@@ -51,9 +51,25 @@
       "source": "phosphor",
       "icon": "browser"
     },
+    "sun": {
+      "source": "phosphor",
+      "icon": "sun"
+    },
+    "moon": {
+      "source": "phosphor",
+      "icon": "moon"
+    },
     "student": {
       "source": "phosphor",
       "icon": "student"
+    },
+    "menu": {
+      "source": "phosphor",
+      "icon": "list"
+    },
+    "close": {
+      "source": "phosphor",
+      "icon": "x"
     },
 
 
@@ -66,10 +82,6 @@
       "source": "simpleicons",
       "icon": "buymeacoffee"
     },
-    "crate-brand": {
-      "source": "phosphor",
-      "icon": "package"
-    },
     "discord-brand": {
       "source": "simpleicons",
       "icon": "discord"
@@ -77,6 +89,18 @@
     "steam-brand": {
       "source": "simpleicons",
       "icon": "steam"
+    },
+    "crate-brand": {
+      "source": "phosphor",
+      "icon": "package"
+    },
+    "jsr-brand": {
+      "source": "simpleicons",
+      "icon": "jsr"
+    },
+    "npm-brand": {
+      "source": "simpleicons",
+      "icon": "npm"
     },
 
 

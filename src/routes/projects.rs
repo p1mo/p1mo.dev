@@ -1,15 +1,15 @@
-use crate::{Error, EngineDepotExt, JsonDBDepotExt};
+use crate::{Error, JsonDBDepotExt, AssetsKind};
+use sawe::TemplatesDepotExt;
 
-
+use sawe::salvo;
 use salvo::prelude::*;
 
 
 
 
 
-type ProjectList = Vec<ProjectListItems>;
 
-type ProjectListItems = Vec<Project>;
+type ProjectList = Vec<Project>;
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 struct Project {
@@ -19,7 +19,15 @@ struct Project {
     site: String,
     desc: String,
     main: Option<bool>,
-    online: Option<bool>
+    online: Option<bool>,
+    tasks: Option<Vec<ProjectTask>>
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+struct ProjectTask {
+    name: String,
+    done: Option<bool>,
+    tasks: Option<Vec<ProjectTask>>
 }
 
 #[handler]
@@ -30,39 +38,38 @@ pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
     let rerender = {
         projects
             .iter()
-            .map(|items| {
-                items.iter().map(|item| {
+            .map(|item| {
                     if let Some(ref name) = item.logo {
                         match name.as_str() {
                             logo => {
                                 return Some(Project {
                                     title: item.title.clone(),
-                                    logo: match depot.assets(format!("__LOGO_{}__", logo.to_uppercase())) {
-                                        Some(logo) => match String::from_utf8(logo.to_vec()).ok() {
-                                            Some(svg) => Some(svg),
-                                            None => None,
-                                        },
-                                        None => None,
-                                    },
+                                    logo: Some(
+                                        depot.tpl_render(
+                                            AssetsKind::Logos,
+                                            format!("{}.svg", logo.to_lowercase()).as_str(),
+                                            &serde_json::json!({}),
+                                        ).ok()?
+                                    ),
                                     site: item.site.clone(),
                                     desc: item.desc.clone(),
                                     info: item.info.clone(),
                                     main: item.main,
-                                    online: item.online
+                                    online: item.online,
+                                    tasks: item.tasks.clone()
                                 });
                             }
                         }
                     }
                     Some(item.clone())
-                }).collect::<Vec<Option<Project>>>()
-            }).collect::<Vec<Vec<Option<Project>>>>()
+            }).collect::<Vec<Option<Project>>>()
     };
 
-    let template = depot.template("projects/base.hbs", serde_json::json!({
+    let template = depot.tpl_render(AssetsKind::Templates, "projects/base.hbs", &serde_json::json!({
         "projects": rerender
     }))?;
 
-    Ok(Text::Html(depot.index(&serde_json::json!({
+    Ok(Text::Html(depot.tpl_render(AssetsKind::Entrys, "index.html", &serde_json::json!({
         "content": template,
         "version": format!("v{}", env!("CARGO_PKG_VERSION")),
     }))?))

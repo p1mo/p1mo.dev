@@ -6,60 +6,431 @@
 
 
 .project-container {
-    @apply flex flex-row flex-wrap justify-around items-center w-full h-auto gap-5 px-3 lg:gap-20 mb-20;
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-8 w-full max-w-6xl mx-auto px-4 mb-20;
 }
+
+
+
+
+
+
+.project-container :is(.main, .sub) {
+    @apply relative flex flex-col items-center gap-3 p-6 text-center;
+    @apply bg-(--background-1) rounded-xl border border-(--background-2) border-b-2 border-b-(--secondary);
+    transition: translate 250ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 250ms ease, background-color 200ms ease;
+}
+
+.project-container :is(.main, .sub):hover {
+    @apply bg-(--background-2) shadow-(--shadow);
+    translate: 0 -3px;
+}
+
+.project-container :is(.main, .sub) .logo {
+    @apply flex justify-center items-center w-16 h-16 rounded-2xl;
+    @apply bg-(--background-0) border border-(--background-2);
+}
+
+.project-container :is(.main, .sub) .logo svg,
+.project-container :is(.main, .sub) .logo app-icon {
+    @apply block w-9 h-9;
+}
+
+.project-container :is(.main, .sub) .logo app-icon {
+    @apply text-(--background-3);
+}
+
+.project-container :is(.main, .sub) .logo app-icon svg {
+    @apply w-full h-full m-0 p-0;
+}
+
+.project-container :is(.main, .sub) .title {
+    @apply flex flex-wrap justify-center items-center gap-2 mt-1;
+    @apply text-lg font-semibold text-(--primary);
+}
+
+.project-container :is(.main, .sub) .title .tag {
+    @apply inline-flex justify-center items-center py-px px-1.5;
+    @apply text-[11px] font-bold uppercase tracking-wide bg-(--secondary) text-(--background-1) rounded-sm;
+}
+
+.project-container :is(.main, .sub) .desc {
+    @apply text-sm leading-relaxed text-(--text)/80 whitespace-pre-line;
+}
+
+.project-container :is(.main, .sub) .site {
+    @apply flex justify-center items-center gap-1 w-full pt-4 mt-auto border-t border-(--background-3);
+}
+
+.project-container :is(.main, .sub) .site a {
+    @apply inline-flex justify-center items-center w-10 h-10 rounded-full;
+    @apply text-(--primary) hover:text-(--secondary) hover:bg-(--background-0);
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
+    transition: color 200ms ease, background-color 200ms ease;
+}
+
+.project-container :is(.main, .sub) .site app-icon {
+    @apply inline-flex justify-center items-center w-5 h-5;
+}
+
+.project-container :is(.main, .sub) .site app-icon svg {
+    @apply w-full h-full;
+}
+
+.project-container :is(.main, .sub) .site .info {
+    @apply inline-flex items-center gap-2 h-10 px-3;
+    @apply text-xs font-semibold uppercase tracking-wider text-(--secondary);
+}
+
+.project-container :is(.main, .sub) .site .info::before {
+    content: "";
+    @apply w-1.5 h-1.5 rounded-full bg-(--secondary);
+}
+
+
+
+
+
+
+
+
+.project-container :is(.main, .sub) .progress {
+    @apply w-full mt-1 text-left;
+    interpolate-size: allow-keywords;
+}
+
+.project-container :is(.main, .sub) .progress summary {
+    counter-reset: done left;
+    @apply flex flex-col gap-2 py-1 rounded-lg cursor-pointer list-none select-none;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--primary);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.project-container :is(.main, .sub) .progress summary::-webkit-details-marker {
+    display: none;
+}
+
+.project-container :is(.main, .sub) .progress .bar {
+    @apply flex gap-0.5 w-full h-1.5 shrink-0;
+}
+
+.project-container :is(.main, .sub) .progress .bar .group {
+    display: contents;
+}
+
+.project-container :is(.main, .sub) .progress .bar .group > i:first-child,
+.project-container :is(.main, .sub) .progress .bar .group + i {
+    @apply ml-1;
+}
+
+.project-container :is(.main, .sub) .progress .bar i {
+    counter-increment: left;
+    @apply flex-1 min-w-0.5 rounded-full bg-(--background-3);
+}
+
+.project-container :is(.main, .sub) .progress .bar i.done {
+    counter-increment: done;
+    @apply bg-(--primary);
+}
+
+.project-container :is(.main, .sub) .progress .count {
+    font-family: var(--robo-mono);
+    @apply flex justify-between items-center h-4 text-xs leading-4 font-semibold text-(--text)/60;
+}
+
+.project-container :is(.main, .sub) .progress .count::before {
+    content: counter(done) " done \00B7  " counter(left) " left";
+}
+
+.project-container :is(.main, .sub) .progress .count::after {
+    content: "";
+    @apply w-2 h-2 mr-0.5 border-r-2 border-b-2 border-current rotate-45 -translate-y-0.5;
+    transition: rotate 450ms cubic-bezier(0.32, 0.72, 0, 1), translate 450ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.project-container :is(.main, .sub) .progress[open] .count::after {
+    @apply -rotate-135 translate-y-0.5;
+}
+
+.project-container :is(.main, .sub) .progress:not(:has(.bar i:not(.done))) .count {
+    @apply text-(--primary);
+}
+
+.project-container :is(.main, .sub) .progress:not(:has(.bar i:not(.done))) .count::before {
+    content: "\2713  Finished";
+}
+
+
+
+.project-container :is(.main, .sub) .progress .tasks {
+    @apply flex flex-col gap-2.5 pt-4;
+}
+
+.project-container :is(.main, .sub) .progress .tasks li {
+    display: grid;
+    grid-template-columns: 1rem 1fr auto;
+    column-gap: 0.625rem;
+    align-items: start;
+    @apply text-sm leading-5 text-(--text);
+}
+
+.project-container :is(.main, .sub) .progress .tasks li::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1;
+    @apply box-border w-4 h-4 mt-0.5 rounded-full border-[1.5px] border-(--text)/25;
+    transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.project-container :is(.main, .sub) .progress .tasks li > .name {
+    grid-column: 2;
+    grid-row: 1;
+    @apply min-w-0 break-words;
+}
+
+.project-container :is(.main, .sub) .progress .tasks li.done::before,
+.project-container :is(.main, .sub) .progress .tasks li.parent:not(:has(.subtasks li:not(.done)))::before {
+    @apply border-(--primary) bg-(--primary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='white'/%3E%3Cpath d='M4.75 8.25l2.25 2.25 4.25-4.75' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='white'/%3E%3Cpath d='M4.75 8.25l2.25 2.25 4.25-4.75' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask-mode: luminance;
+}
+
+.project-container :is(.main, .sub) .progress .tasks li.done > .name,
+.project-container :is(.main, .sub) .progress .tasks li.parent:not(:has(.subtasks li:not(.done))) > .name {
+    @apply text-(--text)/45 line-through decoration-(--text)/25;
+}
+
+.project-container :is(.main, .sub) .progress .tasks li.parent:has(.subtasks li.done):has(.subtasks li:not(.done))::before {
+    @apply border-(--primary);
+    background: radial-gradient(circle, var(--primary) 0 3px, transparent 3.5px);
+}
+
+.project-container :is(.main, .sub) .progress .tasks li.parent {
+    counter-reset: sub-done sub-total;
+}
+
+.project-container :is(.main, .sub) .progress .tasks .sub-count {
+    grid-column: 3;
+    grid-row: 1;
+    font-family: var(--robo-mono);
+    @apply h-5 px-1.5 rounded-full bg-(--background-2) text-[11px] leading-5 font-semibold tabular-nums text-(--text)/60;
+}
+
+.project-container :is(.main, .sub) .progress .tasks .sub-count::before {
+    content: counter(sub-done) "/" counter(sub-total);
+}
+
+.project-container :is(.main, .sub) .progress .tasks li.parent:not(:has(.subtasks li:not(.done))) .sub-count {
+    @apply text-(--primary);
+}
+
+.project-container :is(.main, .sub) .progress .tasks .subtasks {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    @apply relative flex flex-col gap-1.5 mt-2 pl-6.5;
+}
+
+.project-container :is(.main, .sub) .progress .tasks .subtasks::before {
+    content: "";
+    @apply absolute left-[7.5px] top-0 bottom-2 w-px bg-(--background-3);
+}
+
+.project-container :is(.main, .sub) .progress .tasks .subtasks li {
+    counter-increment: sub-total;
+    grid-template-columns: 0.875rem 1fr;
+    column-gap: 0.5rem;
+    @apply text-[13px] leading-[18px];
+}
+
+.project-container :is(.main, .sub) .progress .tasks .subtasks li.done {
+    counter-increment: sub-total sub-done;
+}
+
+.project-container :is(.main, .sub) .progress .tasks .subtasks li::before {
+    @apply w-3.5 h-3.5 mt-0.5;
+}
+
+.project-container :is(.main, .sub) .progress[open] .tasks > li {
+    animation: project-task-in 450ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+
+.project-container :is(.main, .sub) .progress[open] .tasks > li:nth-child(1) { animation-delay: 150ms; }
+.project-container :is(.main, .sub) .progress[open] .tasks > li:nth-child(2) { animation-delay: 190ms; }
+.project-container :is(.main, .sub) .progress[open] .tasks > li:nth-child(3) { animation-delay: 230ms; }
+.project-container :is(.main, .sub) .progress[open] .tasks > li:nth-child(4) { animation-delay: 270ms; }
+.project-container :is(.main, .sub) .progress[open] .tasks > li:nth-child(5) { animation-delay: 310ms; }
+.project-container :is(.main, .sub) .progress[open] .tasks > li:nth-child(n+6) { animation-delay: 350ms; }
+
+@keyframes project-task-in {
+    from { opacity: 0; translate: 0 8px; filter: blur(4px); }
+}
+
+
+
+.project-container :is(.main, .sub) .progress::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 450ms cubic-bezier(0.32, 0.72, 0, 1), content-visibility 450ms allow-discrete;
+}
+
+.project-container :is(.main, .sub) .progress[open]::details-content {
+    block-size: auto;
+}
+
+
+
+@media (width >= 40rem) {
+    .project-container :is(.main, .sub) .progress {
+        @apply h-11;
+        background: inherit; /* card color, passed on to the panel (hover / dark mode too) */
+    }
+
+    .project-container :is(.main, .sub) .progress::details-content,
+    .project-container :is(.main, .sub) .progress[open]::details-content {
+        block-size: auto;
+        overflow: visible;
+        background: inherit;
+        transition: content-visibility 450ms allow-discrete;
+    }
+
+    .project-container :is(.main, .sub) .progress .tasks {
+        @apply absolute inset-0 z-20 px-6 pt-20 pb-6 overflow-y-auto rounded-[calc(0.75rem-1px)];
+        overscroll-behavior: auto; /* when the list ends, the page keeps scrolling */
+        -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+        mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+        background: inherit;
+        opacity: 0;
+        transition: opacity 200ms ease;
+    }
+
+    .project-container :is(.main, .sub) .progress[open] .tasks {
+        opacity: 1;
+    }
+
+    @starting-style {
+        .project-container :is(.main, .sub) .progress[open] .tasks {
+            opacity: 0;
+        }
+    }
+
+    .project-container :is(.main, .sub) .progress[open] summary {
+        @apply absolute top-0 inset-x-0 z-30 px-6 pt-6 pb-3;
+    }
+
+    .project-container :is(.main, .sub):has(.progress) > :not(.progress) {
+        transition: opacity 300ms ease 150ms, filter 300ms ease 150ms;
+    }
+
+    .project-container :is(.main, .sub):has(.progress[open]) > :not(.progress) {
+        opacity: 0;
+        filter: blur(4px);
+        transition: opacity 200ms ease, filter 200ms ease;
+    }
+
+    @supports (anchor-name: --a) and (anchor-scope: all) {
+        .project-container :is(.main, .sub) {
+            anchor-scope: --progress;
+        }
+
+        .project-container :is(.main, .sub) .progress {
+            anchor-name: --progress;
+        }
+
+        .project-container :is(.main, .sub) .progress summary,
+        .project-container :is(.main, .sub) .progress[open] summary {
+            position: absolute;
+            z-index: 20;
+            background: inherit;
+            transition:
+                top 550ms cubic-bezier(0.32, 0.72, 0, 1),
+                bottom 550ms cubic-bezier(0.32, 0.72, 0, 1),
+                left 550ms cubic-bezier(0.32, 0.72, 0, 1),
+                right 550ms cubic-bezier(0.32, 0.72, 0, 1),
+                padding 550ms cubic-bezier(0.32, 0.72, 0, 1),
+                border-radius 550ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .project-container :is(.main, .sub) .progress summary {
+            top: anchor(--progress top);
+            bottom: anchor(--progress bottom);
+            left: anchor(--progress left);
+            right: anchor(--progress right);
+            padding: 0.25rem 0;
+            border-radius: 0.5rem;
+        }
+
+        .project-container :is(.main, .sub) .progress[open] summary {
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem;
+            border-radius: calc(0.75rem - 1px);
+        }
+
+        .project-container :is(.main, .sub) .progress .tasks {
+            inset: 5.25rem 0.75rem 0.75rem;
+            z-index: 30;
+            padding: 0 0.75rem 1.5rem;
+            border-radius: 0;
+            background: none;
+            transition: opacity 150ms ease;
+        }
+
+        .project-container :is(.main, .sub) .progress[open] .tasks {
+            transition: opacity 250ms ease 200ms;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-container :is(.main, .sub) .progress summary,
+    .project-container :is(.main, .sub) .progress[open] summary,
+    .project-container :is(.main, .sub) .progress .tasks,
+    .project-container :is(.main, .sub) .progress[open] .tasks,
+    .project-container :is(.main, .sub) .progress::details-content,
+    .project-container :is(.main, .sub) .progress[open]::details-content,
+    .project-container :is(.main, .sub) .progress .count::after,
+    .project-container :is(.main, .sub) > :not(.progress),
+    .project-container :is(.main, .sub):has(.progress[open]) > :not(.progress) {
+        transition: none;
+    }
+
+    .project-container :is(.main, .sub) .progress[open] .tasks > li {
+        animation: none;
+    }
+}
+
+
+
 
 
 
 
 
 .project-container .main {
-    @apply flex flex-col w-[60%] lg:w-[50%] mx-[20%] lg:mx-[25%] h-auto drop-shadow-md;
-    @apply bg-(--background-1) hover:bg-(--background-2) rounded-xl border-b-2 border-(--secondary) transition-colors;
+    @apply sm:col-span-2 lg:col-span-3 w-full max-w-2xl mx-auto gap-4 py-10 px-8;
 }
 
 .project-container .main .logo {
-    @apply flex justify-center items-center w-full h-20;
+    @apply w-20 h-20;
 }
 
-.project-container .main .logo svg {
-    @apply w-12 h-12;
-}
-
+.project-container .main .logo svg,
 .project-container .main .logo app-icon {
-    @apply inline w-12 h-12 text-(--background-3);
-}
-
-.project-container .main .logo app-icon svg {
-    @apply w-full h-full m-0 p-0;
+    @apply w-12 h-12;
 }
 
 .project-container .main .title {
-    @apply flex justify-center items-center w-full h-20;
-    @apply text-lg font-semibold text-(--primary);
-}
-
-.project-container .main .title .tag {
-    @apply inline-flex justify-center items-center py-px px-1 mx-4;
-    @apply text-[12px] font-bold bg-(--secondary) text-(--background-1) rounded-sm;
+    @apply text-xl;
 }
 
 .project-container .main .desc {
-    @apply text-center whitespace-break-spaces p-4;
-}
-
-.project-container .main .site {
-    @apply flex justify-center items-center w-full h-20;
-}
-
-.project-container .main .site .info {
-    @apply flex justify-center items-center w-full h-20;
-    @apply text-sm font-semibold text-(--secondary);
+    @apply text-base max-w-prose;
 }
 
 .project-container .main .site app-icon {
-    @apply inline-flex justify-center items-center w-7 h-7 mx-1;
-    @apply text-(--primary) hover:text-(--secondary) transition-colors;
+    @apply w-6 h-6;
 }
 
 
@@ -68,51 +439,29 @@
 
 
 
-.project-container .sub {
-    @apply flex flex-col w-[30%] lg:w-[25%] h-full drop-shadow-md;
-    @apply bg-(--background-1) hover:bg-(--background-2) rounded-xl border-b-2 border-(--secondary) transition-colors;
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .project-container :is(.main, .sub) {
+            animation: project-in linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+        }
+    }
 }
 
-.project-container .sub .logo {
-    @apply flex justify-center items-center w-full h-20;
+@keyframes project-in {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
 }
 
-.project-container .sub .logo svg {
-    @apply w-12 h-12;
-}
+@media (prefers-reduced-motion: reduce) {
+    .project-container :is(.main, .sub),
+    .project-container :is(.main, .sub) .site a {
+        transition: none;
+    }
 
-.project-container .sub .logo app-icon {
-    @apply inline w-10 h-10 text-(--background-3);
+    .project-container :is(.main, .sub):hover {
+        translate: none;
+    }
 }
-
-.project-container .sub .logo app-icon svg {
-    @apply w-full h-full m-0 p-0;
-}
-
-.project-container .sub .title {
-    @apply flex flex-col lg:flex-row justify-center items-center w-full h-20;
-    @apply text-lg font-semibold text-(--primary);
-}
-
-.project-container .sub .title .tag {
-    @apply inline-flex justify-center items-center py-px px-1 mx-4;
-    @apply text-[12px] font-bold bg-(--secondary) text-(--background-1) rounded-sm;
-}
-
-.project-container .sub .desc {
-    @apply block text-center whitespace-break-spaces p-4;
-}
-
-.project-container .sub .site {
-    @apply flex justify-center items-center w-full h-20;
-}
-
-.project-container .sub .site .info {
-    @apply flex justify-center items-center w-full h-20;
-    @apply text-sm font-semibold text-(--secondary);
-}
-
-.project-container .sub .site app-icon {
-    @apply inline-flex justify-center items-center w-4 h-4 text-(--primary) ml-1;
-}
-

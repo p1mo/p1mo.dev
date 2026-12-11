@@ -4,6 +4,7 @@ use crate::Error;
 pub struct Config {
     pub host: String,
     pub port: i16,
+    pub tlsd : String,
     pub parker: Option<Parker>,
 }
 

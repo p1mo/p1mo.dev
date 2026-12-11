@@ -1,30 +1,43 @@
 mod catcher;
 pub use catcher::init_catcher;
 
+mod eastergg;
 mod history;
 mod home;
 mod projects;
 
-use crate::{Error, EngineDepotExt, JsonDBDepotExt, Language};
+use crate::{AssetsKind, Error, JsonDBDepotExt, Language};
 
+use sawe::TemplatesDepotExt;
+
+use sawe::salvo;
 use salvo::prelude::*;
 
 #[handler]
-pub async fn assets_endpoint(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
-    let path = req.uri().path().strip_prefix("/").unwrap();
-    if let Some(mime) = mime_guess::from_path(path).first() {
-        res.add_header("Content-Type", mime.essence_str(), true)?;
-    }
-    Ok(res.write_body(depot.assets(path).unwrap())?)
+pub async fn assets_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) -> Result<(), crate::Error> {
+    let file = req.uri().path().strip_prefix("/").unwrap();
+    res.add_header("Content-Type", mime_guess::from_path(file).first().unwrap().essence_str(), true).unwrap();
+    res.write_body(depot.tpl_find(AssetsKind::Assets, file)?).unwrap();
+    Ok(())
 }
 
 #[handler]
-pub async fn icons_endpoint(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
-    let path = req.uri().path().strip_prefix("/").unwrap();
-    if let Some(mime) = mime_guess::from_path(path).first() {
-        res.add_header("Content-Type", mime.essence_str(), true)?;
+pub async fn icons_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) {
+    let file = req.uri().path().strip_prefix("/icons/").unwrap().strip_suffix(".svg").unwrap();
+    match depot.icons_find(AssetsKind::Icons, file) {
+        Ok(data) => {
+            res.add_header("Content-Type", "image/svg+xml", true).unwrap();
+            res.write_body(data).unwrap();
+        },
+        Err(_) => {
+            #[cfg(debug_assertions)]
+            println!("icon not found: {}", file);
+
+            res.add_header("Content-Type", "image/svg+xml", true).unwrap();
+            res.status_code(StatusCode::NOT_FOUND);
+            res.write_body(vec![]).unwrap();
+        },
     }
-    Ok(res.write_body(depot.icons(path).unwrap())?)
 }
 
 #[handler]
@@ -65,7 +78,19 @@ pub fn router() -> Router {
         })
         // Website Routes
         .push({
+            let eid = regex::Regex::new(r"^[0-9]+$").unwrap();
+            salvo::routing::PathFilter::register_wisp_regex("eid", eid);
+
             Router::with_hoop(Compression::new().enable_gzip(CompressionLevel::Minsize))
+                .push(Router::with_path("easter-egg/{id:eid}").get(eastergg::init_default))
+                .push(Router::new().get(home::init_default))
+                .push(Router::with_path("history").get(history::init_default))
+                .push(Router::with_path("projects").get(projects::init_default))
+        })
+        // Website Routes
+        .push({
+            Router::with_hoop(Compression::new().enable_gzip(CompressionLevel::Minsize))
+                .push(Router::with_path("easter-egg").get(eastergg::init_default))
                 .push(Router::new().get(home::init_default))
                 .push(Router::with_path("history").get(history::init_default))
                 .push(Router::with_path("projects").get(projects::init_default))
