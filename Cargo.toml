@@ -5,7 +5,7 @@ version = "0.2.0"
 edition = "2024"
 
 [build-dependencies]
-sawe = { version = "0.1.10", features = ["templates-build"] }
+sawe = { version = "0.1.11", features = ["templates-build"] }
 
 [dependencies]
 anyhow = "1.0.105"
