@@ -26,5 +26,5 @@ serde = { version = "1.0.230", features = ["derive"] }
 
 reqwest = { version = "0.13.5", features = ["json", "stream", "socks", "rustls", "zstd", "gzip", "brotli", "deflate"] }
 
-sawe = { version = "0.1.10", features = [ "all" ] }
+sawe = { version = "0.1.11", features = [ "all" ] }
 salvo = { version = "1.2.1", default-features = false, features = [ "catch-panic", "compression" ] }
