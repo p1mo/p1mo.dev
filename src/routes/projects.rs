@@ -30,6 +30,14 @@ struct ProjectTask {
     tasks: Option<Vec<ProjectTask>>
 }
 
+
+#[sawe::sitemap(
+    name = "Projects",
+    description = "An overview of p1mo's projects, showcasing ideas, creations, and development across different technologies.",
+    changefreq = "weekly",
+    priority = 1,
+    lastmod = "2026-12-11",
+)]
 #[handler]
 pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
 

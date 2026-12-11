@@ -8,7 +8,13 @@ use salvo::prelude::*;
 
 
 
-
+#[sawe::sitemap(
+    name = "Home",
+    description = "A personal introduction to p1mo, highlighting his passion for programming, interests, and latest work.",
+    changefreq = "weekly",
+    priority = 1,
+    lastmod = "2026-12-11",
+)]
 #[handler]
 pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
 

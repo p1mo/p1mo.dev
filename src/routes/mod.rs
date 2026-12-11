@@ -12,6 +12,7 @@ use sawe::TemplatesDepotExt;
 
 use sawe::salvo;
 use salvo::prelude::*;
+use salvo::rate_limiter::{BasicQuota, FixedGuard, MokaStore, RateLimiter, RemoteIpIssuer};
 
 #[handler]
 pub async fn assets_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) -> Result<(), crate::Error> {
@@ -59,6 +60,14 @@ async fn skill_finder(req: &mut Request, depot: &mut Depot, res: &mut Response) 
 }
 
 pub fn router() -> Router {
+
+    let limiter = RateLimiter::new(
+        FixedGuard::new(),
+        MokaStore::new(),
+        RemoteIpIssuer,
+        BasicQuota::per_second(5),
+    );
+
     Router::new()
         // ASSETS gzip Compressed
         .push({
@@ -81,16 +90,12 @@ pub fn router() -> Router {
             let eid = regex::Regex::new(r"^[0-9]+$").unwrap();
             salvo::routing::PathFilter::register_wisp_regex("eid", eid);
 
-            Router::with_hoop(Compression::new().enable_gzip(CompressionLevel::Minsize))
+            Router::with_hoop(limiter)
                 .push(Router::with_path("easter-egg/{id:eid}").get(eastergg::init_default))
-                .push(Router::new().get(home::init_default))
-                .push(Router::with_path("history").get(history::init_default))
-                .push(Router::with_path("projects").get(projects::init_default))
         })
         // Website Routes
         .push({
             Router::with_hoop(Compression::new().enable_gzip(CompressionLevel::Minsize))
-                .push(Router::with_path("easter-egg").get(eastergg::init_default))
                 .push(Router::new().get(home::init_default))
                 .push(Router::with_path("history").get(history::init_default))
                 .push(Router::with_path("projects").get(projects::init_default))

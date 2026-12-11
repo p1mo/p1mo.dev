@@ -20,7 +20,13 @@ struct History {
     space: Option<bool>
 }
 
-
+#[sawe::sitemap(
+    name = "History",
+    description = "A personal journey through p1mo's programming beginnings, early experiences, and evolution as a developer.",
+    changefreq = "weekly",
+    priority = 1,
+    lastmod = "2026-12-11",
+)]
 #[handler]
 pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
 

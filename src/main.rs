@@ -9,6 +9,7 @@ mod jsondb;
 mod parker;
 
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 
 
@@ -24,8 +25,13 @@ pub use jsondb::JsonDBDepotExt;
 use sawe::salvo;
 use sawe::tokio;
 use sawe::Templates;
+use sawe::RouterSitemap;
 
 use salvo::prelude::*;
+
+
+
+static SITEMAP_XML: OnceLock<String> = OnceLock::new();
 
 
 
@@ -47,6 +53,27 @@ pub fn create_tls_sub(input: impl AsRef<std::path::Path>, sub: &str) -> Result<P
     }
     Ok(s)
 }
+
+
+
+#[handler]
+async fn sitemap_xml(res: &mut Response) {
+    if let Some(xml) = SITEMAP_XML.get() {
+        res.render(Text::Xml(xml));
+    } else {
+        res.status_code(
+            salvo::http::StatusCode::INTERNAL_SERVER_ERROR,
+        );
+        res.render("Sitemap has not been initialized.");
+    }
+}
+
+
+#[handler]
+async fn robots_txt(res: &mut Response) {
+    res.render(Text::Plain(include_str!("../app/www/robots.txt")));
+}
+
 
 
 #[tokio::main(flavor = "multi_thread")]
@@ -75,13 +102,25 @@ async fn main() -> anyhow::Result<()> {
 
         let kind = ServerKind::Website;
 
+        let router = {
+            let rtr = {
+                Router::new()
+                    .hoop(CatchPanic::new())
+                    .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
+                    .hoop(affix_state::inject(engine.clone()))
+                    .hoop(affix_state::inject(jsondb::JsonDB::new()))
+                    .push(routes::router())
+            };
+            let sitemap = rtr.sitemap("https://p1mo.dev")?;
+            tracing::debug!("sitemap: {} URLs", sitemap.len());
+            SITEMAP_XML.set(sitemap.to_xml()).expect("Sitemap already initialized");
+            rtr
+        };
+
         let w = sawe::WebServer::new(
-            Router::new()
-                //.hoop(CatchPanic::new())
-                .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
-                .hoop(affix_state::inject(engine.clone()))
-                .hoop(affix_state::inject(jsondb::JsonDB::new()))
-                .push(routes::router()), 
+            router
+                .push(Router::with_path("robots.txt").get(robots_txt))
+                .push(Router::with_path("sitemap.xml").get(sitemap_xml)), 
             routes::init_catcher(kind, engine.clone())?, 
             None,
             format!("{}:{}", conf.host, conf.port).as_str(), 
