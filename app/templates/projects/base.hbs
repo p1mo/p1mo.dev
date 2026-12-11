@@ -1,66 +1,66 @@
-<h1 class="history-h1">My Projects</h1>
+<h1 class="project-h1" tap-target>My Projects</h1>
 <div class="project-container">
-{{#each projects}}
-    {{#each this}}
-        {{#if this.main}}
-            <div class="main">
+    {{#each projects}}
+        <article class="{{#if this.main}}main{{else}}sub{{/if}}">
+            <span class="logo">
                 {{#if (eq this.logo null)}}
-                    <span class="logo">
-                        <app-icon name="portfolio"></app-icon>
-                    </span>
+                    <app-icon name="portfolio"></app-icon>
                 {{else}}
-                    <span class="logo">{{{this.logo}}}</span>
+                    {{{this.logo}}}
                 {{/if}}
-                <span class="title">
-                    {{this.title}}
-                    {{#unless (eq this.info null)}}
-                        <span class="tag">{{this.info}}</span>
-                    {{/unless}}
-                </span>
-                <span class="desc">{{this.desc}}</span>
-                <span class="site">
-                    {{#if this.online}}
-                        {{#if this.site}}
-                            <a href="https://{{this.site}}" target="_blank"><app-icon name="globe"></app-icon></a>
-                        {{/if}}
-                        {{#if this.discord}}
-                            <a href="https://{{this.discord}}" target="_blank"><app-icon name="discord-brand"></app-icon></a>
-                        {{/if}}
-                    {{else}}
-                        <span class="info">OFFLINE</span>
+            </span>
+            <h2 class="title">
+                {{this.title}}
+                {{#unless (eq this.info null)}}
+                    <span class="tag">{{this.info}}</span>
+                {{/unless}}
+            </h2>
+            <p class="desc">{{this.desc}}</p>
+            {{#if this.tasks}}
+                <details class="progress">
+                    <summary>
+                        <span class="bar" aria-hidden="true">
+                            {{#each this.tasks}}
+                                {{#if this.tasks}}
+                                    <span class="group">{{#each this.tasks}}<i class="{{#if this.done}}done{{/if}}" title="{{this.name}}"></i>{{/each}}</span>
+                                {{else}}
+                                    <i class="{{#if this.done}}done{{/if}}" title="{{this.name}}"></i>
+                                {{/if}}
+                            {{/each}}
+                        </span>
+                        <span class="count"></span>
+                    </summary>
+                    <ul class="tasks">
+                        {{#each this.tasks}}
+                            {{#if this.tasks}}
+                                <li class="parent">
+                                    <span class="name">{{this.name}}</span>
+                                    <ul class="subtasks">
+                                        {{#each this.tasks}}
+                                            <li class="{{#if this.done}}done{{/if}}"><span class="name">{{this.name}}</span></li>
+                                        {{/each}}
+                                    </ul>
+                                    <span class="sub-count" aria-hidden="true"></span>
+                                </li>
+                            {{else}}
+                                <li class="{{#if this.done}}done{{/if}}"><span class="name">{{this.name}}</span></li>
+                            {{/if}}
+                        {{/each}}
+                    </ul>
+                </details>
+            {{/if}}
+            <div class="site">
+                {{#if this.online}}
+                    {{#if this.site}}
+                        <a href="https://{{this.site}}" target="_blank" rel="noopener noreferrer" title="Website" aria-label="{{this.title}} website"><app-icon name="globe"></app-icon></a>
                     {{/if}}
-                </span>
-            </div>
-        {{else}}
-            <div class="sub">
-                {{#if (eq this.logo null)}}
-                    <span class="logo">
-                        <app-icon name="portfolio"></app-icon>
-                    </span>
+                    {{#if this.discord}}
+                        <a href="https://{{this.discord}}" target="_blank" rel="noopener noreferrer" title="Discord" aria-label="{{this.title}} Discord"><app-icon name="discord-brand"></app-icon></a>
+                    {{/if}}
                 {{else}}
-                    <span class="logo">{{{this.logo}}}</span>
+                    <span class="info">Offline</span>
                 {{/if}}
-                <span class="title">
-                    {{this.title}}
-                    {{#unless (eq this.info null)}}
-                        <span class="tag">{{this.info}}</span>
-                    {{/unless}}
-                </span>
-                <span class="desc">{{this.desc}}</span>
-                <span class="site">
-                    {{#if this.online}}
-                        {{#if this.site}}
-                            <a href="https://{{this.site}}" target="_blank"><app-icon name="globe"></app-icon></a>
-                        {{/if}}
-                        {{#if this.discord}}
-                            <a href="https://{{this.discord}}" target="_blank"><app-icon name="discord-brand"></app-icon></a>
-                        {{/if}}
-                    {{else}}
-                        <span class="info">OFFLINE</span>
-                    {{/if}}
-                </span>
             </div>
-        {{/if}}
+        </article>
     {{/each}}
-{{/each}}
 </div>

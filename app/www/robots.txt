@@ -1,0 +1,40 @@
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Disallow: /easter-egg/
+Allow: /
+
+User-agent: Bingbot
+Disallow: /easter-egg/
+Allow: /
+
+User-agent: GPTBot
+Disallow: /easter-egg/
+Allow: /
+Allow: /home
+Allow: /projects
+Allow: /history
+
+User-agent: OAI-SearchBot
+Disallow: /easter-egg/
+Allow: /
+Allow: /home
+Allow: /projects
+Allow: /history
+
+User-agent: ClaudeBot
+Disallow: /easter-egg/
+Allow: /
+Allow: /home
+Allow: /projects
+Allow: /history
+
+User-agent: CCBot
+Disallow: /easter-egg/
+Allow: /
+Allow: /home
+Allow: /projects
+Allow: /history
+
+Sitemap: https://p1mo.dev/sitemap.xml

@@ -1,103 +1,151 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 960" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 120 1330 690" fill="none" aria-hidden="true" focusable="false" xmlns:c2pa="http://c2pa.org/manifest">
 
   <defs>
     <style>
-      :root { color-scheme: light; }
-      .line { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-      .screen { fill: none; stroke: currentColor; stroke-width: 4; stroke-linejoin: round; }
-      .code { fill: currentColor; opacity: .42; }
-      .code-dark { fill: currentColor; opacity: .72; }
-      .cursor { fill: currentColor; animation: blink 1.05s steps(2, start) infinite; }
-      .code-a { transform-box: fill-box; transform-origin: left center; animation: typeA 4.6s ease-in-out infinite; }
-      .code-b { transform-box: fill-box; transform-origin: left center; animation: typeB 5.2s ease-in-out infinite; }
-      .person { transform-box: view-box; transform-origin: 800px 460px; animation: breathe 4.8s ease-in-out infinite; }
-      .head { transform-box: view-box; transform-origin: 780px 245px; animation: head 4.8s ease-in-out infinite; }
-      @keyframes blink { 0%, 48% { opacity: 1; } 49%, 100% { opacity: 0; } }
-      @keyframes typeA { 0%, 12%, 100% { transform: scaleX(.92); opacity: .78; } 25%, 70% { transform: scaleX(1); opacity: 1; } }
-      @keyframes typeB { 0%, 18%, 100% { transform: scaleX(.88); opacity: .72; } 34%, 76% { transform: scaleX(1); opacity: 1; } }
-      @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.4px); } }
-      @keyframes head { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-.45deg); } }
+      /* every color comes from the inherited CSS color (currentColor) */
+      .pg-line { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .pg-thin { stroke-width: 3; }
+      .pg-fine { stroke-width: 2.4; }
+      .pg-code { fill: currentColor; opacity: .42; }
+      .pg-code-dark { fill: currentColor; opacity: .72; }
+      .pg-soft { opacity: .55; }
+
+      /* code rows are typed one after another, then rewritten */
+      .pg-row { transform-box: fill-box; transform-origin: left center; animation: pg-type 7s ease-out infinite; }
+      .pg-row:nth-child(2) { animation-delay: .3s; }
+      .pg-row:nth-child(3) { animation-delay: .6s; }
+      .pg-row:nth-child(4) { animation-delay: .9s; }
+      .pg-row:nth-child(5) { animation-delay: 1.2s; }
+      .pg-row:nth-child(6) { animation-delay: 1.5s; }
+      .pg-row:nth-child(7) { animation-delay: 1.8s; }
+      .pg-row:nth-child(8) { animation-delay: 2.1s; }
+      .pg-screen-b .pg-row { animation-duration: 8s; }
+
+      .pg-cursor { fill: currentColor; animation: pg-blink 1.05s steps(1) infinite; }
+
+      .pg-person { transform-box: view-box; transform-origin: 800px 460px; animation: pg-breathe 4.8s ease-in-out infinite; }
+      /* the head looks from one screen to the other */
+      .pg-head { transform-box: view-box; transform-origin: 780px 300px; animation: pg-look 9s ease-in-out infinite; }
+
+      .pg-steam { transform-box: fill-box; transform-origin: center bottom; animation: pg-steam 3.2s ease-in-out infinite; }
+      .pg-steam--2 { animation-delay: -1.6s; }
+      .pg-leaf { transform-box: view-box; transform-origin: 440px 504px; animation: pg-sway 6s ease-in-out infinite; }
+
+      @keyframes pg-type {
+        0%   { transform: scaleX(0); }
+        6%   { transform: scaleX(1); }
+        86%  { transform: scaleX(1); opacity: 1; }
+        94%, 100% { transform: scaleX(1); opacity: 0; }
+      }
+      @keyframes pg-blink { 50% { opacity: 0; } }
+      @keyframes pg-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.4px); } }
+      @keyframes pg-look {
+        0%, 18%, 100% { transform: rotate(0deg); }
+        28%, 46%      { transform: rotate(-3deg); }
+        58%, 78%      { transform: rotate(2.5deg); }
+      }
+      @keyframes pg-steam {
+        0%   { opacity: 0; transform: translateY(6px) scaleY(.8); }
+        40%  { opacity: .7; }
+        100% { opacity: 0; transform: translateY(-14px) scaleY(1.1); }
+      }
+      @keyframes pg-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
+
       @media (prefers-reduced-motion: reduce) {
-        .cursor, .code-a, .code-b, .person, .head { animation: none !important; }
+        .pg-row, .pg-cursor, .pg-person, .pg-head, .pg-steam, .pg-leaf { animation: none; }
+        .pg-steam { opacity: .5; }
       }
     </style>
-    <mask id="personCutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="960">
+    <mask id="pgPersonCutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="960">
       <rect width="1600" height="960" fill="white"/>
       <path fill="black" d="M737 291 C740 322 732 334 718 345 C705 356 684 360 666 366 C646 371 634 383 625 404 L574 515 C565 534 571 553 590 559 L623 559 C638 559 642 550 640 535 L638 478 C637 460 647 450 665 450 L935 450 C953 450 963 460 962 478 L960 535 C958 550 962 559 977 559 L1010 559 C1029 553 1035 534 1026 515 L975 404 C966 383 954 371 934 366 C916 360 895 356 882 345 C868 334 860 322 863 291 Z"/>
     </mask>
+    <mask id="pgPlantCutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="960">
+      <rect width="1600" height="960" fill="white"/>
+      <ellipse cx="440" cy="460" rx="36" ry="34" fill="black"/>
+      <rect x="415" y="500" width="50" height="45" rx="6" fill="black"/>
+    </mask>
   </defs>
 
-  <!-- Two simple code monitors -->
-  <g aria-hidden="true">
-    <path class="screen" d="M700 232 L482 215 Q474 214 474 224 L481 432 Q482 443 493 443 L607 428"/>
-    <path class="line" d="M699 242 L501 230 Q493 229 493 239 L499 419 Q499 429 509 428 L605 419"/>
-    <path class="screen" d="M860 232 L1078 215 Q1086 214 1086 224 L1079 432 Q1078 443 1067 443 L953 428"/>
-    <path class="line" d="M861 242 L1059 230 Q1067 229 1067 239 L1061 419 Q1061 429 1051 428 L955 419"/>
+  <!-- monitors -->
+  <path class="pg-line" d="M700 232 L482 215 Q474 214 474 224 L481 432 Q482 443 493 443 L607 428"/>
+  <path class="pg-line" d="M699 242 L501 230 Q493 229 493 239 L499 419 Q499 429 509 428 L605 419"/>
+  <path class="pg-line" d="M860 232 L1078 215 Q1086 214 1086 224 L1079 432 Q1078 443 1067 443 L953 428"/>
+  <path class="pg-line" d="M861 242 L1059 230 Q1067 229 1067 239 L1061 419 Q1061 429 1051 428 L955 419"/>
 
-    <!-- Left screen prompt and code -->
-    <path class="line" stroke-width="3" d="M519 258 l12 7 -12 7 M534 258 l12 7 -12 7"/>
-    <g class="code-a">
-      <rect class="code-dark" x="558" y="257" width="7" height="56" rx="2"/>
-      <rect class="code" x="572" y="259" width="24" height="7" rx="2"/>
-      <rect class="code" x="602" y="259" width="38" height="7" rx="2"/>
-      <rect class="code" x="646" y="259" width="10" height="7" rx="2"/>
-      <rect class="code" x="572" y="273" width="15" height="7" rx="2"/>
-      <rect class="code" x="592" y="273" width="25" height="7" rx="2"/>
-      <rect class="code" x="622" y="273" width="27" height="7" rx="2"/>
-      <rect class="code" x="572" y="288" width="49" height="7" rx="2"/>
-      <rect class="code-dark" x="572" y="302" width="29" height="7" rx="2"/>
-    </g>
-    <rect class="cursor" x="558" y="257" width="7" height="7" rx="1"/>
+  <!-- left screen: prompt + code -->
+  <path class="pg-line pg-thin" d="M519 258 l12 7 -12 7 M534 258 l12 7 -12 7"/>
+  <g class="pg-screen-a">
+    <rect class="pg-row pg-code" x="572" y="259" width="84" height="7" rx="2"/>
+    <rect class="pg-row pg-code" x="572" y="273" width="77" height="7" rx="2"/>
+    <rect class="pg-row pg-code" x="584" y="288" width="49" height="7" rx="2"/>
+    <rect class="pg-row pg-code" x="584" y="302" width="62" height="7" rx="2"/>
+    <rect class="pg-row pg-code-dark" x="572" y="316" width="29" height="7" rx="2"/>
+    <rect class="pg-row pg-code" x="519" y="340" width="70" height="7" rx="2"/>
+    <rect class="pg-row pg-code" x="519" y="354" width="78" height="7" rx="2"/>
+    <rect class="pg-row pg-code" x="519" y="368" width="52" height="7" rx="2"/>
+  </g>
+  <rect class="pg-cursor" x="558" y="257" width="7" height="12" rx="1"/>
 
-    <!-- Right screen code -->
-    <g class="code-b">
-      <rect class="code-dark" x="884" y="263" width="7" height="34" rx="2"/>
-      <rect class="code" x="899" y="265" width="32" height="8" rx="2"/>
-      <rect class="code" x="937" y="265" width="18" height="8" rx="2"/>
-      <rect class="code" x="961" y="265" width="33" height="8" rx="2"/>
-      <rect class="code" x="899" y="281" width="20" height="8" rx="2"/>
-      <rect class="code" x="925" y="281" width="70" height="8" rx="2"/>
-      <rect class="code" x="899" y="296" width="72" height="8" rx="2"/>
-    </g>
-    <rect class="cursor" x="884" y="263" width="7" height="7" rx="1"/>
+  <!-- right screen: code -->
+  <g class="pg-screen-b">
+    <rect class="pg-row pg-code-dark" x="899" y="265" width="56" height="8" rx="2"/>
+    <rect class="pg-row pg-code" x="913" y="281" width="82" height="8" rx="2"/>
+    <rect class="pg-row pg-code" x="913" y="296" width="60" height="8" rx="2"/>
+    <rect class="pg-row pg-code" x="927" y="311" width="74" height="8" rx="2"/>
+    <rect class="pg-row pg-code" x="913" y="326" width="40" height="8" rx="2"/>
+    <rect class="pg-row pg-code-dark" x="899" y="341" width="24" height="8" rx="2"/>
+    <rect class="pg-row pg-code" x="899" y="366" width="112" height="8" rx="2"/>
+  </g>
+  <rect class="pg-cursor" x="884" y="263" width="7" height="12" rx="1"/>
+
+  <!-- desks -->
+  <path class="pg-line" mask="url(#pgPlantCutout)" d="M579 480 L472 480 Q460 480 449 488 L388 533 L388 542 Q388 553 400 553 L557 555"/>
+  <path class="pg-line" d="M1021 480 L1128 480 Q1140 480 1151 488 L1212 533 L1212 542 Q1212 553 1200 553 L1043 555"/>
+  <path class="pg-line" d="M405 566 L405 751 Q405 780 377 780 L138 780"/>
+  <path class="pg-line" d="M1147 566 L1147 751 Q1147 780 1175 780 L1415 780"/>
+  <path class="pg-line" d="M405 566 Q405 564 412 564 L557 564"/>
+  <path class="pg-line" d="M1043 564 L1139 564 Q1147 564 1147 572"/>
+
+  <!-- cannabis plant on the left corner of the desk -->
+  <path class="pg-line pg-thin" d="M417 504 H463 M421 504 L426 537 Q427 541 431 541 L449 541 Q453 541 454 537 L459 504"/>
+  <g class="pg-leaf">
+    <path class="pg-line pg-fine" d="M440 504 L440 467"/>
+    <path class="pg-line pg-fine" d="M440 496 Q427 492 418 482 Q431 481 440 490"/>
+    <path class="pg-line pg-fine" d="M440 488 Q453 484 462 474 Q449 473 440 482"/>
+    <path class="pg-line pg-fine" d="M440 466 Q446.0 447.1 440.0 424.0 Q434.0 447.1 440 466 Z"/>
+    <path class="pg-line pg-fine" d="M440 466 Q437.2 448.2 422.7 432.1 Q427.2 453.3 440 466 Z"/>
+    <path class="pg-line pg-fine" d="M440 466 Q452.8 453.3 457.3 432.1 Q442.8 448.2 440 466 Z"/>
+    <path class="pg-line pg-fine" d="M440 466 Q431.5 454.5 415.1 449.2 Q426.1 462.4 440 466 Z"/>
+    <path class="pg-line pg-fine" d="M440 466 Q453.9 462.4 464.9 449.2 Q448.5 454.5 440 466 Z"/>
+    <path class="pg-line pg-fine" d="M440 466 Q431.9 462.6 422.0 466.0 Q431.9 469.4 440 466 Z"/>
+    <path class="pg-line pg-fine" d="M440 466 Q448.1 469.4 458.0 466.0 Q448.1 462.6 440 466 Z"/>
   </g>
 
-  <!-- Desk surfaces and outer supports -->
-  <g aria-hidden="true">
-    <path class="line" d="M579 480 L472 480 Q460 480 449 488 L388 533 L388 542 Q388 553 400 553 L557 555"/>
-    <path class="line" d="M1021 480 L1128 480 Q1140 480 1151 488 L1212 533 L1212 542 Q1212 553 1200 553 L1043 555"/>
-    <path class="line" d="M405 566 L405 751 Q405 780 377 780 L138 780"/>
-    <path class="line" d="M1147 566 L1147 751 Q1147 780 1175 780 L1415 780"/>
-    <path class="line" d="M405 566 Q405 564 412 564 L557 564"/>
-    <path class="line" d="M1043 564 L1139 564 Q1147 564 1147 572"/>
+  <!-- coffee on the right desk -->
+  <path class="pg-line pg-thin" d="M1090 506 H1122 M1092 506 L1094 533 Q1095 538 1100 538 L1112 538 Q1117 538 1118 533 L1120 506"/>
+  <path class="pg-line pg-thin" d="M1120 513 Q1132 512 1131 521 Q1130 530 1118 529"/>
+  <path class="pg-line pg-thin pg-steam pg-soft" d="M1100 496 q-6 -8 0 -16 q6 -8 0 -16"/>
+  <path class="pg-line pg-thin pg-steam pg-steam--2 pg-soft" d="M1112 496 q-6 -8 0 -16 q6 -8 0 -16"/>
+
+  <!-- chair (masked so it never crosses the figure) -->
+  <g mask="url(#pgPersonCutout)">
+    <path class="pg-line" d="M649 573 Q643 500 647 478 Q650 452 674 452 L882 452 Q906 452 910 478 Q914 500 907 573"/>
+    <path class="pg-line" d="M661 573 Q656 504 659 483 Q662 468 680 468 L876 468 Q894 468 898 483 Q901 504 895 573"/>
+    <path class="pg-line" d="M588 588 Q613 580 629 586 Q646 592 648 611 L660 753 Q661 777 649 779 Q638 781 631 758 L608 633 Q605 628 594 632 Q574 636 569 621 Q563 605 578 601 L607 601"/>
+    <path class="pg-line" d="M1012 588 Q987 580 971 586 Q954 592 952 611 L940 753 Q939 777 951 779 Q962 781 969 758 L992 633 Q995 628 1006 632 Q1026 636 1031 621 Q1037 605 1022 601 L993 601"/>
   </g>
 
-  <!-- Chair back, arms and lower supports; hidden beneath the transparent figure -->
-  <g aria-hidden="true" mask="url(#personCutout)">
-    <path class="line" d="M649 573 Q643 500 647 478 Q650 452 674 452 L882 452 Q906 452 910 478 Q914 500 907 573"/>
-    <path class="line" d="M661 573 Q656 504 659 483 Q662 468 680 468 L876 468 Q894 468 898 483 Q901 504 895 573"/>
-    <path class="line" d="M588 588 Q613 580 629 586 Q646 592 648 611 L660 753 Q661 777 649 779 Q638 781 631 758 L608 633 Q605 628 594 632 Q574 636 569 621 Q563 605 578 601 L607 601"/>
-    <path class="line" d="M1012 588 Q987 580 971 586 Q954 592 952 611 L940 753 Q939 777 951 779 Q962 781 969 758 L992 633 Q995 628 1006 632 Q1026 636 1031 621 Q1037 605 1022 601 L993 601"/>
+  <!-- programmer -->
+  <g class="pg-person">
+    <path class="pg-line" d="M737 291 Q740 323 722 340 Q704 357 672 365 Q646 371 633 389 Q621 406 605 445 L573 515 Q564 533 576 550 Q583 560 602 559 L623 558 Q640 557 640 539 L638 477 Q638 456 655 450 Q675 443 700 451"/>
+    <path class="pg-line" d="M823 291 Q820 323 838 340 Q856 357 888 365 Q914 371 927 389 Q939 406 955 445 L987 515 Q996 533 984 550 Q977 560 958 559 L937 558 Q920 557 920 539 L922 477 Q922 456 905 450 Q885 443 860 451"/>
   </g>
 
-  <!-- Programmer silhouette with gentle breathing motion -->
-  <g class="person">
-    <!-- Transparent silhouette; a mask prevents chair lines from crossing the figure. -->
-    <!-- Neck, shoulders and arms -->
-    <path class="line" d="M737 291 Q740 323 722 340 Q704 357 672 365 Q646 371 633 389 Q621 406 605 445 L573 515 Q564 533 576 550 Q583 560 602 559 L623 558 Q640 557 640 539 L638 477 Q638 456 655 450 Q675 443 700 451"/>
-    <path class="line" d="M823 291 Q820 323 838 340 Q856 357 888 365 Q914 371 927 389 Q939 406 955 445 L987 515 Q996 533 984 550 Q977 560 958 559 L937 558 Q920 557 920 539 L922 477 Q922 456 905 450 Q885 443 860 451"/>
+  <g class="pg-head">
+    <path class="pg-line" d="M728 202 Q710 192 719 179 Q733 164 762 155 Q782 148 785 155 Q780 169 797 168 Q824 165 837 181 Q851 198 840 231 L829 274 Q820 309 783 316 Q746 317 730 290 Q721 272 716 244 Q710 224 728 202 Z"/>
+    <path class="pg-line" d="M728 202 Q742 188 751 192 Q760 197 747 202 Q734 207 719 203"/>
+    <path class="pg-line" d="M716 251 Q706 241 701 250 Q696 262 707 278 Q715 289 730 292"/>
+    <path class="pg-line" d="M841 248 Q851 241 852 252 Q852 269 837 284 Q831 290 823 291"/>
   </g>
-
-  <!-- Head and ears, subtly moving -->
-  <g class="head">
-    <path class="line" d="M728 202 Q710 192 719 179 Q733 164 762 155 Q782 148 785 155 Q780 169 797 168 Q824 165 837 181 Q851 198 840 231 L829 274 Q820 309 783 316 Q746 317 730 290 Q721 272 716 244 Q710 224 728 202 Z"/>
-    <path class="line" d="M728 202 Q742 188 751 192 Q760 197 747 202 Q734 207 719 203"/>
-    <path class="line" d="M716 251 Q706 241 701 250 Q696 262 707 278 Q715 289 730 292"/>
-    <path class="line" d="M841 248 Q851 241 852 252 Q852 269 837 284 Q831 290 823 291"/>
-  </g>
-
-  <!-- Tiny active typing/cursor accent on both terminals -->
-  <g aria-hidden="true" opacity=".0">
-    <circle cx="800" cy="430" r="2"/>
-  </g>
-</svg>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiMWJmMmIxYS1lZjRhLTQ4YjAtYWM0YS1iZDBlZWVlYjI5YjEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOVLjihAtOw8u4eWkh1VFQgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozZmVlOWVjYi01ZTVkLTRjMTMtOTE5Mi1mMDZhMGYyZTlkNDFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoDWGRsFEGDMmnhw+PqdFMzAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg4P0KIS1mVFlFyVb54Dhqmrg907lX0pMEDw35akw/bz6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaM3k36KPGKUGQBhYGsnR80YAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKP5mn26KIVB751dAHyIZgcKu7cxYjikgmhoBRvM5pZ6ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSX7Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmIxYmYyYjFhLWVmNGEtNDhiMC1hYzRhLWJkMGVlZWViMjliMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjE3ZGEzNjEzLTEwOGYtNDU1Ni05M2UyLWRkNTQwMjhiOWJmYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDg/QohLWZUWUXJVvngOGqauD3TuVfSkwQPDflqTD9vPqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg29QV8efYVp9P317jcd6fFrkGjpNcNUhg2reaN+Aatq+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggxj4Y5K0qzRGeuT5Xwx3ssKyrNJ/tsh+V43MIMX6XBGx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQHNE6lc6MCFFRlDpFjDLmdvBcuE6ggRBuS5H+D47aEtWZ4jfvzK3hyQDacmR1ZSLVGWZNiRPsfkzqhVIVLGPo1c=</c2pa:manifest></metadata></svg>

@@ -4,52 +4,145 @@
     @apply text-2xl font-normal text-(--primary);
 }
 
-
-
-
 .history-container {
-    @apply flex flex-col items-center gap-10 lg:gap-3 w-full min-h-full mb-10;
+    --spine: 1.25rem;
+    @apply relative flex flex-col w-[calc(100%-2rem)] max-w-5xl mx-auto mb-32;
 }
 
-
-
-
-.history-container > app-icon {
-    @apply w-5 h-5;
+@media (width >= 64rem) {
+    .history-container {
+        --spine: 50%;
+    }
 }
 
-.history-container .card{
-    @apply ml-0 lg:ml-[52.5%] mr-0 lg:mr-[2.5%];
+.history-container::before,
+.history-container::after {
+    content: "";
+    left: var(--spine);
+    @apply absolute top-0 bottom-0 w-0.5 -translate-x-1/2 rounded-full;
 }
 
-.history-container .card:nth-child(odd) {
-    @apply mr-0 lg:mr-[52.5%] ml-0 lg:ml-[2.5%];
+.history-container::before {
+    @apply bg-(--background-3);
 }
 
-
-
+.history-container::after {
+    @apply hidden bg-(--primary);
+    transform-origin: top;
+}
 
 .history-container .card {
-    @apply flex flex-col justify-center items-center w-[90%] lg:w-[45%] min-h-52 p-1;
-    @apply bg-(--background-1) rounded-xl drop-shadow-md;
+    --fx: 0px;
+    --fy: 24px;
+    @apply relative grid pb-16;
+    grid-template-columns: 2.5rem 1fr;
+    grid-template-areas:
+        "node time"
+        "node body";
 }
 
-.history-container .card .title {
-    @apply flex justify-center items-center w-full h-20;
-    @apply text-lg font-semibold text-(--primary);
+.history-container .card::before {
+    content: "";
+    grid-area: node;
+    @apply relative z-10 justify-self-center w-5 h-5 mt-px rounded-full;
+    @apply border-2 border-(--primary) bg-(--background-0);
+    transition: background-color 200ms ease, scale 200ms ease;
 }
 
 .history-container .card .time {
-    @apply flex flex-col justify-center items-center w-full h-10;
-    @apply text-sm font-semibold text-(--secondary);
+    grid-area: time;
+    font-family: var(--robo-mono);
+    @apply mb-3 text-xs font-semibold leading-5 tracking-wide text-(--secondary);
+}
+
+.history-container .card .body {
+    grid-area: body;
+    @apply relative p-6 rounded-xl bg-(--background-1) border border-(--background-2);
+    transition: translate 250ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 250ms ease, border-color 200ms ease;
+}
+
+.history-container .card .title {
+    @apply flex items-center gap-2 text-base lg:text-lg font-semibold text-(--text);
+}
+
+.history-container .card .icon {
+    @apply inline-flex justify-center items-center text-(--primary);
+}
+
+.history-container .card .icon :is(svg, app-icon) {
+    @apply block w-4 h-4;
 }
 
 .history-container .card .desc {
-    @apply text-center whitespace-break-spaces p-3;
+    @apply mt-2 text-sm leading-relaxed text-(--text)/70 whitespace-pre-line;
 }
 
-.history-container .card .desc a {
-    @apply text-(--secondary) hover:underline hover:underline-offset-2;
+.history-container .desc a {
+    @apply font-medium text-(--primary) underline decoration-dotted underline-offset-4 hover:decoration-solid;
+}
+
+
+.history-container .card:hover .body {
+    @apply border-(--primary)/40 shadow-(--shadow);
+    translate: 0 -2px;
+}
+
+.history-container .card:hover::before {
+    @apply bg-(--primary);
+    scale: 1.15;
+}
+
+@media (width >= 64rem) {
+    .history-container .card {
+        @apply pb-24;
+        grid-template-columns: 1fr 6rem 1fr;
+    }
+
+    .history-container .card + .card {
+        margin-top: -5rem;
+    }
+
+    .history-container .card::before {
+        @apply mt-[1.625rem];
+    }
+
+    .history-container .card .time {
+        @apply mb-0 pt-[1.65rem] text-sm;
+    }
+
+    .history-container .card:nth-child(odd of .card) {
+        --fx: -32px;
+        --fy: 0px;
+        grid-template-areas: "body node time";
+    }
+
+    .history-container .card:nth-child(even of .card) {
+        --fx: 32px;
+        --fy: 0px;
+        grid-template-areas: "time node body";
+    }
+
+    .history-container .card:nth-child(even of .card) .time {
+        @apply text-right;
+    }
+
+    .history-container .card .body::after {
+        content: "";
+        @apply absolute top-[2.25rem] w-[calc(3rem-0.625rem)] h-0.5 bg-(--background-3);
+        transition: background-color 200ms ease;
+    }
+
+    .history-container .card:nth-child(odd of .card) .body::after {
+        @apply left-full;
+    }
+
+    .history-container .card:nth-child(even of .card) .body::after {
+        @apply right-full;
+    }
+
+    .history-container .card:hover .body::after {
+        @apply bg-(--primary);
+    }
 }
 
 
@@ -57,44 +150,91 @@
 
 
 .history-container .space {
-    @apply flex flex-col justify-center items-center w-[50%] min-h-52 mx-auto my-20;
-    @apply text-(--secondary);
+    --fx: 0px;
+    --fy: 16px;
+    @apply relative z-10 flex flex-col items-center w-full mt-8 mb-20 lg:mt-12 lg:mb-28 py-4 text-center bg-(--background-0);
 }
 
-.history-container .space app-icon {
-    @apply w-16 h-16 mt-5 mb-1;
-}
-
-.history-container .space .title {
-    @apply flex justify-center items-center w-full h-20;
-    @apply text-lg font-semibold;
+.history-container .space:first-child {
+    @apply mt-0;
 }
 
 .history-container .space .time {
-    @apply flex flex-col justify-center items-center w-full h-10;
-    @apply text-sm font-semibold;
+    font-family: var(--robo-mono);
+    @apply px-3 py-0.5 rounded-full border border-(--background-3) bg-(--background-0);
+    @apply text-xs font-semibold tracking-wide text-(--secondary);
+}
+
+.history-container .space .body {
+    @apply flex flex-col items-center w-full mt-4;
+}
+
+.history-container .space .title {
+    font-family: var(--bungee);
+    @apply flex items-center gap-3 px-6 bg-(--background-0);
+    @apply text-2xl lg:text-3xl font-normal text-(--primary);
+}
+
+.history-container .space .icon {
+    @apply inline-flex justify-center items-center text-(--secondary);
+}
+
+.history-container .space .icon :is(svg, app-icon) {
+    @apply block w-7 h-7;
 }
 
 .history-container .space .desc {
-    @apply text-center whitespace-break-spaces p-3;
+    @apply max-w-md mt-3 px-4 py-1 bg-(--background-0) text-sm leading-relaxed text-(--text)/70 whitespace-pre-line;
 }
 
-.history-container .space .line {
-    margin: 10px 0;
-    width: 100%;
-    height: 10px;
-    background: currentColor;
 
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 C12.5 5 12.5 1 25 1 S37.5 5 50 5 S62.5 9 75 9 S87.5 5 100 5 S112.5 1 125 1 S137.5 5 150 5 S162.5 9 175 9 S187.5 5 200 5' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 200% 100% repeat-x;
 
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 C12.5 5 12.5 1 25 1 S37.5 5 50 5 S62.5 9 75 9 S87.5 5 100 5 S112.5 1 125 1 S137.5 5 150 5 S162.5 9 175 9 S187.5 5 200 5' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 200% 100% repeat-x;
 
-    animation: wave 10s linear infinite;
+
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .history-container {
+            view-timeline: --history block;
+        }
+
+        .history-container::after {
+            display: block;
+            animation: spine linear both;
+            animation-timeline: --history;
+            animation-range: cover 50vh cover calc(100% - 50vh);
+        }
+
+        .history-container .card .body,
+        .history-container .card .time,
+        .history-container .space .time,
+        .history-container .space .title,
+        .history-container .space .desc {
+            animation: reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 70%;
+        }
+    }
 }
 
-@keyframes wave {
-  to {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
+@keyframes spine {
+    from { scale: 1 0; }
+    to   { scale: 1 1; }
+}
+
+@keyframes reveal {
+    from { opacity: 0; transform: translate(var(--fx), var(--fy)); }
+    to   { opacity: 1; transform: none; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .history-container .card::before,
+    .history-container .card .body {
+        transition: none;
+    }
+
+    .history-container .card:hover .body {
+        translate: none;
+    }
 }

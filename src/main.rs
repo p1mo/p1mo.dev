@@ -1,20 +1,17 @@
 mod config;
-mod engine;
 mod github;
+mod hasher;
 mod routes;
-mod server;
 mod skills;
 mod logger;
 
 mod jsondb;
 mod parker;
 
-pub use engine::ArcEngine;
-pub use engine::Engine;
-pub use engine::EngineDepotExt;
+use std::path::PathBuf;
+use std::sync::OnceLock;
 
-pub use server::webserver;
-pub use server::ServerKind;
+
 
 pub use skills::Language;
 
@@ -25,10 +22,57 @@ pub use jsondb::JsonDBDepotExt;
 
 
 
+use sawe::salvo;
+use sawe::tokio;
+use sawe::Templates;
+use sawe::RouterSitemap;
+
 use salvo::prelude::*;
 
 
 
+static SITEMAP_XML: OnceLock<String> = OnceLock::new();
+
+
+
+#[derive(PartialEq)]
+pub enum AssetsKind {
+    Icons,
+    Logos,
+    Assets,
+    Entrys,
+    Statics,
+    Templates,
+}
+
+
+pub fn create_tls_sub(input: impl AsRef<std::path::Path>, sub: &str) -> Result<PathBuf, Error> {
+    let s = input.as_ref().join(sub);
+    if !s.exists() {
+        std::fs::create_dir_all(&s)?;
+    }
+    Ok(s)
+}
+
+
+
+#[handler]
+async fn sitemap_xml(res: &mut Response) {
+    if let Some(xml) = SITEMAP_XML.get() {
+        res.render(Text::Xml(xml));
+    } else {
+        res.status_code(
+            salvo::http::StatusCode::INTERNAL_SERVER_ERROR,
+        );
+        res.render("Sitemap has not been initialized.");
+    }
+}
+
+
+#[handler]
+async fn robots_txt(res: &mut Response) {
+    res.render(Text::Plain(include_str!("../app/www/robots.txt")));
+}
 
 
 
@@ -41,31 +85,79 @@ async fn main() -> anyhow::Result<()> {
 
     let conf = config::load_config(std::env::var("P1MO_CONFIG").unwrap_or("config.json".to_string()))?;
 
+    let engine = {
+        let templs = Templates::new_with_icons(AssetsKind::Icons, sawe::embedded_icons!());
+        let mut guard = templs.write().unwrap();
+        guard.add(AssetsKind::Assets, sawe::embed_dir!("temp/app/assets", true))?;
+        guard.add(AssetsKind::Entrys, sawe::embed_dir!("temp/app/_entrys"))?;
+        guard.add(AssetsKind::Logos, sawe::embed_dir!("app/logos"))?;
+        guard.add(AssetsKind::Templates, sawe::embed_dir!("app/templates"))?;
+        drop(guard);
+        templs
+    };
+
+    //println!("{}", hasher::encode(""));
 
     let website = tokio::spawn({
-        webserver(ServerKind::Website, format!("{}:{}", conf.host, conf.port), {
-            Router::new()
-                .hoop(affix_state::inject(Engine::default()?))
-                .hoop(affix_state::inject(jsondb::JsonDB::new()))
-                .push(routes::router())
-        })
+
+        let kind = ServerKind::Website;
+
+        let router = {
+            let rtr = {
+                Router::new()
+                    .hoop(CatchPanic::new())
+                    .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
+                    .hoop(affix_state::inject(engine.clone()))
+                    .hoop(affix_state::inject(jsondb::JsonDB::new()))
+                    .push(routes::router())
+            };
+            let sitemap = rtr.sitemap("https://p1mo.dev")?;
+            tracing::debug!("sitemap: {} URLs", sitemap.len());
+            SITEMAP_XML.set(sitemap.to_xml()).expect("Sitemap already initialized");
+            rtr
+        };
+
+        let w = sawe::WebServer::new(
+            router
+                .push(Router::with_path("robots.txt").get(robots_txt))
+                .push(Router::with_path("sitemap.xml").get(sitemap_xml)), 
+            routes::init_catcher(kind, engine.clone())?, 
+            None,
+            format!("{}:{}", conf.host, conf.port).as_str(), 
+            create_tls_sub(conf.tlsd.clone(), "web")?,
+            None,
+        )?;
+        
+        w.run()
+
     });
 
     let parker_join = match conf.parker {
         Some(park) => {
             Some(tokio::spawn({
-                webserver(ServerKind::Parker, format!("{}:{}", park.host, park.port), {
+                let kind = ServerKind::Parker;
+
+                let w = sawe::WebServer::new(
                     Router::new()
-                        .hoop(affix_state::inject(Engine::default()?))
+                        //.hoop(CatchPanic::new())
+                        .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
+                        .hoop(affix_state::inject(engine.clone()))
                         .hoop(affix_state::inject(jsondb::JsonDB::new()))
-                        .push(parker::router())
-                })
+                        .push(parker::router()), 
+                    routes::init_catcher(kind, engine)?, 
+                    None,
+                    format!("{}:{}", park.host, park.port).as_str(), 
+                    create_tls_sub(conf.tlsd, "park")?,
+                    None,
+                )?;
+                
+                w.run()
             }))
         },
         None => None,
     };
 
-    let (wres, pres) = tokio::join!(website, server::optional_task(parker_join));
+    let (wres, pres) = tokio::join!(website, optional_task(parker_join));
 
     tracing::info!("webserver: {:?}", wres??);
     tracing::info!("parking:   {:?}", pres?);
@@ -74,6 +166,25 @@ async fn main() -> anyhow::Result<()> {
 
 }
 
+
+
+
+#[derive(Debug, Clone)]
+pub enum ServerKind {
+    Parker,
+    Website
+}
+
+pub type OptinalJoinHandle = Option<sawe::tokio::task::JoinHandle<Result<(), sawe::ServerError>>>;
+
+pub async fn optional_task(
+    task: OptinalJoinHandle,
+) -> Result<Option<()>, sawe::ServerError> {
+    match task {
+        Some(handle) => Ok(Some(handle.await??)),
+        None => Ok(None),
+    }
+}
 
 
 
@@ -97,13 +208,17 @@ pub enum Error {
     #[error(transparent)]
     SerdeJson(#[from] serde_json::Error),
     #[error(transparent)]
-    TemplateError(#[from] handlebars::TemplateError),
-    #[error(transparent)]
-    RenderError(#[from] handlebars::RenderError),
-    #[error(transparent)]
-    UfsError(#[from] ufs::Error),
-    #[error(transparent)]
     SalvoError(#[from] salvo::Error),
+    #[error(transparent)]
+    SaweError(#[from] sawe::Error),
+    #[error(transparent)]
+    SaweServerError(#[from] sawe::ServerError),
+    #[error(transparent)]
+    SaweTemplatesError(#[from] sawe::TemplatesError),
+    #[error(transparent)]
+    SaweHandlebarsTemplateError(#[from] sawe::handlebars::TemplateError),
+    #[error(transparent)]
+    SaweHandlebarsRenderError(#[from] sawe::handlebars::RenderError),
     #[error(transparent)]
     Join(#[from] tokio::task::JoinError),
 

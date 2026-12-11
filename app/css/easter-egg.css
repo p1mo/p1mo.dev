@@ -1,0 +1,141 @@
+
+
+easter-egg {
+    display: none; /* closed; the open state below switches to flex */
+    @apply fixed m-0 items-center gap-3 w-[min(26rem,calc(100%-2rem))] p-3 pr-2 rounded-2xl overflow-hidden;
+    @apply bg-(--background-1) border border-(--background-2) shadow-(--shadow) text-(--text);
+    inset: auto auto max(1rem, env(safe-area-inset-bottom)) 50%;
+
+    opacity: 0;
+    translate: -50% 1rem;
+    scale: 0.96;
+    transition:
+        opacity 250ms ease,
+        translate 450ms cubic-bezier(0.32, 0.72, 0, 1),
+        scale 450ms cubic-bezier(0.32, 0.72, 0, 1),
+        display 450ms allow-discrete,
+        overlay 450ms allow-discrete;
+}
+
+easter-egg:popover-open {
+    display: flex;
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+}
+
+@starting-style {
+    easter-egg:popover-open {
+        opacity: 0;
+        translate: -50% 1rem;
+        scale: 0.96;
+    }
+}
+
+easter-egg .egg-icon {
+    @apply flex shrink-0 justify-center items-center w-11 h-11 rounded-xl text-xl;
+    @apply bg-(--background-0) border border-(--background-2);
+}
+
+easter-egg:popover-open .egg-icon {
+    animation: egg-wobble 900ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms both;
+}
+
+easter-egg .egg-text {
+    @apply flex flex-col items-start min-w-0 gap-0.5;
+}
+
+easter-egg .egg-title {
+    font-family: var(--bungee);
+    @apply text-sm font-normal text-(--primary);
+}
+
+easter-egg .egg-message {
+    font-family: var(--robo-mono);
+    @apply text-xs font-semibold leading-relaxed text-(--text)/70;
+}
+
+easter-egg .egg-link {
+    font-family: var(--robo-mono);
+    @apply mt-1 text-xs font-semibold text-(--secondary) underline underline-offset-2 decoration-(--secondary)/40;
+    @apply hover:decoration-(--secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) rounded-sm;
+}
+
+easter-egg .egg-close {
+    @apply flex shrink-0 justify-center items-center w-9 h-9 ml-auto rounded-full cursor-pointer text-(--text)/60;
+    @apply hover:bg-(--background-2) hover:text-(--text) focus-visible:outline-2 focus-visible:outline-(--primary);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+easter-egg .egg-close app-icon {
+    @apply block w-4 h-4;
+}
+
+easter-egg::after {
+    content: "";
+    @apply absolute left-0 bottom-0 w-full h-0.5 bg-(--primary);
+    transform-origin: left;
+}
+
+easter-egg:popover-open::after {
+    animation: egg-timer var(--egg-duration, 7s) linear forwards;
+}
+
+easter-egg:is(:hover, :has(:focus-visible))::after {
+    animation-play-state: paused;
+}
+
+:root[data-egg-open] .home-container .heading .image .pg-head {
+    animation: egg-nod 500ms ease-in-out 4;
+}
+
+:root[data-egg-open] .home-container .heading .image .pg-leaf {
+    animation: egg-dance 400ms ease-in-out 6;
+}
+
+:root[data-egg-open] .home-container .heading .info .title {
+    animation: egg-shimmer 1.6s ease-in-out 2;
+}
+
+@keyframes egg-timer {
+    from { scale: 1 1; }
+    to   { scale: 0 1; }
+}
+
+@keyframes egg-wobble {
+    0%   { rotate: 0deg; scale: 0.6; }
+    40%  { rotate: -14deg; scale: 1.1; }
+    70%  { rotate: 10deg; }
+    100% { rotate: 0deg; scale: 1; }
+}
+
+@keyframes egg-nod {
+    0%, 100% { rotate: 0deg; }
+    50%      { rotate: 5deg; translate: 0 4px; }
+}
+
+@keyframes egg-dance {
+    0%, 100% { rotate: -8deg; }
+    50%      { rotate: 8deg; }
+}
+
+@keyframes egg-shimmer {
+    0%, 100% { color: var(--primary); }
+    50%      { color: var(--secondary); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    easter-egg {
+        transition: opacity 150ms ease, display 150ms allow-discrete, overlay 150ms allow-discrete;
+        translate: -50% 0;
+        scale: 1;
+    }
+
+    easter-egg:popover-open .egg-icon,
+    :root[data-egg-open] .home-container .heading .image .pg-head,
+    :root[data-egg-open] .home-container .heading .image .pg-leaf,
+    :root[data-egg-open] .home-container .heading .info .title {
+        animation: none;
+    }
+}

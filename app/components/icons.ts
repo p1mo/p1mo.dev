@@ -7,6 +7,7 @@ class AppIconElement extends HTMLElement {
 
     constructor() {
         super();
+        this.attachShadow({ mode: 'open' });
     }
 
     connectedCallback() {
@@ -39,7 +40,6 @@ class AppIconElement extends HTMLElement {
             svg.documentElement.style.stroke = "currentColor";
         }
 
-        this.attachShadow({ mode: 'open' });
         if (this.shadowRoot !== null){
             this.shadowRoot.innerHTML  = svg.documentElement.outerHTML;
         }

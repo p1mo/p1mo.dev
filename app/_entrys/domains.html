@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>p1mo.dev - domains</title>
+    <meta name="description" content="Domain Parking Website by p1mo.dev">
+
+    <!-- Search engine indexing -->
+    <meta name="robots" content="index, follow">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://p1mo.dev/">
+
+    <!-- Optional: Open Graph metadata for social sharing -->
+    <meta property="og:title" content="p1mo.dev - domains">
+    <meta property="og:description" content="Domain Parking Website by p1mo.dev">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://domains.p1mo.dev/">
+    <meta property="og:image" content="../static/preview.png">
+
+    <link rel="shortcut icon" href="../assets/avatar.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/domains.css">
+</head>
+<body>
+    <main class="park">
+        <div class="backdrop" aria-hidden="true"></div>
+
+        <section class="term" style="--len: {{len domain}}" aria-labelledby="park-domain">
+            <header class="term-bar">
+                <span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="term-title">domain park</span>
+                <span class="term-tty" aria-hidden="true">tty1</span>
+            </header>
+
+            <div class="term-body">
+                <p class="t-line">
+                    <span class="t-prompt">guest@park</span><span class="t-path">:~$</span>
+                    <span class="type type-verb">whois</span> <span class="type type-arg">{{domain}}</span>
+                </p>
+
+                <dl class="t-out">
+                    <div class="t-row"><dt>status</dt><dd><span class="t-dot" aria-hidden="true"></span>parked</dd></div>
+                    <div class="t-row"><dt>holder</dt><dd>p1mo.dev</dd></div>
+                    <div class="t-row"><dt>info</dt><dd>p1mo.dev</dd></div>
+                </dl>
+
+                <h1 id="park-domain" class="domain">
+                    <span class="type domain-text">{{domain}}</span><span class="cursor" aria-hidden="true"></span>
+                </h1>
+
+                <p class="t-line t-last">
+                    <span class="t-prompt">guest@park</span><span class="t-path">:~$</span>
+                    open <a class="t-link" href="https://p1mo.dev" target="_blank" rel="noopener">p1mo.dev</a>
+                    <span class="t-comment"># for more infos</span>
+                </p>
+            </div>
+
+            <footer class="term-status" aria-hidden="true">
+                <span class="ts-mode">park</span>
+                <span class="ts-win">0:whois*</span>
+                <span class="ts-clock" data-clock>--:--:--</span>
+            </footer>
+        </section>
+
+    </main>
+    <script src="../scripts/domains.ts" type="module"></script>
+</body>
+</html>

@@ -1,48 +1,55 @@
-app-icon {
-    margin: 0;
-    padding: 0;
-    width: 20px;
-    height: 20px;
+
+:root,
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --text: #14201f;
+
+    --background-0: #fbfaf7;
+    --background-1: #f3f1ec;
+    --background-2: #ebe8e1;
+    --background-3: #e1ddd4;
+
+    --primary: #287A74;
+    --secondary: #A14646;
+
+    --shadow: rgba(20, 32, 31, 0.08) 0 10px 15px -3px, rgba(20, 32, 31, 0.04) 0 4px 6px -2px;
 }
 
-app-icon svg {
-    margin: 0;
-    padding: 0;
+:root[data-theme="dark"] {
+    color-scheme: dark;
 
-    width: 100%;
-    height: 100%;
-}
+    --text: #e3e9ec;
 
-
-:root {
-    --text: #fefefe;
-    
-    --background-0: #090c13;
-    --background-1: #080a10;
-    --background-2: #06080d;
-    --background-3: #05070a;
+    --background-0: #071115;
+    --background-1: #0e191d;
+    --background-2: #162126;
+    --background-3: #222d32;
 
     --primary: #73EC8B;
     --secondary: #D2FF72;
 
-    --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+    --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
 }
 
-@media (prefers-color-scheme: light) {
-    :root {
-        --text: #000f1c;
-    
-        --background-0: #fefefe;
-        --background-1: #ededed;
-        --background-2: #dcdcdc;
-        --background-3: #cbcbcb;
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
 
-        --primary: #287A74;
-        --secondary: #A14646;
+        --text: #e3e9ec;
 
-        --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+        --background-0: #071115;
+        --background-1: #0e191d;
+        --background-2: #162126;
+        --background-3: #222d32;
+
+        --primary: #63acb4;
+        --secondary: #e48683;
+
+        --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
     }
 }
+
 
 
 :root {
@@ -57,4 +64,11 @@ app-icon svg {
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
 }

@@ -1,4 +1,4 @@
 
 fn main() {
-    uiicons::build().unwrap();
+    sawe::build().unwrap();
 }

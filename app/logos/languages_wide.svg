@@ -1,113 +1,171 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 1200 360"
-     role="img"
-     color="inherit"
-     fill="none"
-     style="color: inherit">
+<svg class="lg-root" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true" focusable="false" xmlns:c2pa="http://c2pa.org/manifest">
 
   <defs>
     <style>
-      /* All visible color comes from the SVG's inherited CSS color. */
-      svg { color: inherit; }
-      .line {
-        fill: none;
-        stroke: currentColor;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+      /* one file, two layouts: phones / desktop (64rem, like Tailwind lg) */
+      .lg-root { display: block; width: 100%; height: auto; aspect-ratio: 602 / 432; overflow: visible; }
+      .lg-desktop { display: none; }
+      @media (width >= 64rem) {
+        .lg-root { aspect-ratio: 1202 / 302; }
+        .lg-mobile { display: none; }
+        .lg-desktop { display: inline; }
       }
-      .text {
-        fill: currentColor;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      }
-      .muted { opacity: .58; }
-      .faint { opacity: .22; }
-      .card-outline { opacity: .42; }
-      .icon-outline { opacity: .62; }
-      .accent { opacity: .48; }
 
-      .card-motion {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: card-float 6s ease-in-out infinite;
-      }
-      .card-motion--2 { animation-delay: -2s; }
-      .card-motion--3 { animation-delay: -4s; }
-      .connector-motion {
-        stroke-dasharray: 3 9;
-        animation: connector-flow 10s linear infinite;
-      }
-      .connector-motion--2 { animation-delay: -5s; }
-      .node-motion { animation: node-pulse 2.8s ease-in-out infinite; }
-      .node-motion--2 { animation-delay: -1.4s; }
+      /* the site's own variables (inline SVG), currentColor as fallback when used on its own */
+      .lg-card       { fill: var(--background-1, transparent); stroke: var(--background-2, currentColor); stroke-width: 1; vector-effect: non-scaling-stroke; }
+      .lg-card-on    { fill: var(--background-2, transparent); stroke: var(--primary, currentColor); }
+      .lg-badge      { fill: var(--background-0, transparent); stroke: var(--background-2, currentColor); stroke-width: 1; vector-effect: non-scaling-stroke; }
+      .lg-badge-on   { fill: var(--primary, currentColor); }
+      .lg-code       { fill: var(--text, currentColor); fill-opacity: .55; }
+      .lg-code-on    { fill: var(--background-0, #fff); }
+      .lg-name       { fill: var(--text, currentColor); font-weight: 600; }
+      .lg-primary    { fill: var(--primary, currentColor); }
+      .lg-muted      { fill: var(--text, currentColor); fill-opacity: .55; }
+      .lg-mono       { font-family: var(--robo-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); }
+      .lg-sans       { font-family: inherit; }
+      .lg-bold       { font-weight: 700; }
+      .lg-big        { font-weight: 600; }
+      .lg-track      { stroke: var(--background-3, currentColor); stroke-width: 3; stroke-linecap: round; opacity: .9; }
+      .lg-bar        { stroke: var(--primary, currentColor); stroke-width: 3; stroke-linecap: round; transform-box: fill-box; transform-origin: left center; transform: scaleX(0); opacity: 0; }
+      .lg-blink      { fill: var(--primary, currentColor); opacity: .85; animation: lg-blink 1.05s steps(1) infinite; }
 
-      @keyframes card-float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-4px); }
+      /* one language every 4 s: type, hold, delete, next */
+      .lg-word  { clip-path: inset(0 100% 0 0); animation: lg-type 12s infinite; animation-timing-function: steps(var(--n)); }
+      .lg-caret { opacity: 0; animation: lg-caret 12s infinite, lg-show 12s infinite; animation-timing-function: steps(var(--n)), steps(1); }
+      .lg-slot  { opacity: 0; animation: lg-show 12s infinite; }
+      .lg-card-on.lg-slot, .lg-badge-on.lg-slot, .lg-code-on.lg-slot { animation: lg-fade 12s infinite; }
+      .lg-bar   { animation: lg-bar 12s linear infinite; }
+
+      @keyframes lg-type {
+        0%          { clip-path: inset(0 100% 0 0); }
+        10%, 25%    { clip-path: inset(0 0 0 0); }
+        31.6%, 100% { clip-path: inset(0 100% 0 0); }
       }
-      @keyframes connector-flow {
-        to { stroke-dashoffset: -120; }
+      @keyframes lg-caret {
+        0%          { transform: translateX(0); }
+        10%, 25%    { transform: translateX(var(--w)); }
+        31.6%, 100% { transform: translateX(0); }
       }
-      @keyframes node-pulse {
-        0%, 100% { opacity: .3; }
-        50% { opacity: .9; }
+      @keyframes lg-show {
+        0%, 33.2%    { opacity: 1; animation-timing-function: steps(1, end); }
+        33.33%, 100% { opacity: 0; }
       }
+      @keyframes lg-fade {
+        0%           { opacity: 0; }
+        2%, 31.5%    { opacity: 1; }
+        33.33%, 100% { opacity: 0; }
+      }
+      @keyframes lg-bar {
+        0%           { transform: scaleX(0); opacity: 1; }
+        33.2%        { transform: scaleX(1); opacity: 1; }
+        33.33%, 100% { transform: scaleX(0); opacity: 0; }
+      }
+      @keyframes lg-blink { 50% { opacity: 0; } }
+
+      /* reduced motion: English, nothing moves */
       @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { animation: none !important; }
+        .lg-word, .lg-caret, .lg-slot, .lg-bar, .lg-blink { animation: none !important; }
+        .lg-word.lg-en { clip-path: none; }
+        .lg-slot.lg-en { opacity: 1; }
+        .lg-caret.lg-en { opacity: 1; transform: translateX(var(--w)); }
+        .lg-slot:not(.lg-en), .lg-word:not(.lg-en), .lg-caret:not(.lg-en) { display: none; }
       }
     </style>
   </defs>
 
-  <!-- Connectors are behind the cards. -->
-  <g class="line muted" stroke-width="2">
-    <path class="connector-motion" d="M352 180 H450"/>
-    <path class="connector-motion connector-motion--2" d="M750 180 H848"/>
-  </g>
-  <g class="node-motion">
-    <circle cx="401" cy="180" r="4" fill="currentColor"/>
-  </g>
-  <g class="node-motion node-motion--2">
-    <circle cx="799" cy="180" r="4" fill="currentColor"/>
-  </g>
+  <!-- phones: greeting card on top, language cards in a row -->
+  <svg class="lg-mobile" viewBox="-1 -1 602 432" width="100%" height="100%" overflow="visible">
+    <rect class="lg-card" x="0" y="0" width="600" height="250" rx="16"/>
+    <text class="lg-mono lg-muted" style="font-size:20px" x="32" y="52" textLength="228" lengthAdjust="spacingAndGlyphs" xml:space="preserve">$ say hello --lang </text>
+    <text class="lg-mono lg-bold lg-primary lg-slot" style="font-size:20px;animation-delay:0s" x="260" y="52" textLength="24" lengthAdjust="spacingAndGlyphs">de</text>
+    <text class="lg-mono lg-bold lg-primary lg-slot" style="font-size:20px;animation-delay:4s" x="260" y="52" textLength="24" lengthAdjust="spacingAndGlyphs">en</text>
+    <text class="lg-mono lg-bold lg-primary lg-slot" style="font-size:20px;animation-delay:8s" x="260" y="52" textLength="24" lengthAdjust="spacingAndGlyphs">pl</text>
+    <text class="lg-mono lg-big lg-primary lg-word lg-de" style="font-size:56px;--n:9;animation-delay:0s" x="32" y="148" textLength="302.40" lengthAdjust="spacingAndGlyphs">Guten Tag</text>
+    <text class="lg-mono lg-big lg-primary lg-word lg-en" style="font-size:56px;--n:11;animation-delay:4s" x="32" y="148" textLength="369.60" lengthAdjust="spacingAndGlyphs">Hello there</text>
+    <text class="lg-mono lg-big lg-primary lg-word lg-pl" style="font-size:56px;--n:5;animation-delay:8s" x="32" y="148" textLength="168" lengthAdjust="spacingAndGlyphs">Cześć</text>
+    <g class="lg-caret lg-de" style="--n:9;--w:302.40px;animation-delay:0s,0s"><rect class="lg-blink" x="36.03" y="103.20" width="23.52" height="52.64" rx="3"/></g>
+    <g class="lg-caret lg-en" style="--n:11;--w:369.60px;animation-delay:4s,4s"><rect class="lg-blink" x="36.03" y="103.20" width="23.52" height="52.64" rx="3"/></g>
+    <g class="lg-caret lg-pl" style="--n:5;--w:168px;animation-delay:8s,8s"><rect class="lg-blink" x="36.03" y="103.20" width="23.52" height="52.64" rx="3"/></g>
+    <text class="lg-mono lg-muted lg-slot lg-de" style="font-size:18px;animation-delay:0s" x="32" y="204">// good day</text>
+    <text class="lg-mono lg-muted lg-slot lg-en" style="font-size:18px;animation-delay:4s" x="32" y="204">// hello there</text>
+    <text class="lg-mono lg-muted lg-slot lg-pl" style="font-size:18px;animation-delay:8s" x="32" y="204">// hi</text>
+    <rect class="lg-card" x="0" y="270" width="186" height="160" rx="14"/>
+    <rect class="lg-card lg-card-on lg-slot lg-de" style="animation-delay:0s" x="0" y="270" width="186" height="160" rx="14"/>
+    <rect class="lg-badge" x="69" y="292" width="48" height="48" rx="10"/>
+    <rect class="lg-badge-on lg-slot lg-de" style="animation-delay:0s" x="69" y="292" width="48" height="48" rx="10"/>
+    <text class="lg-mono lg-bold lg-code" style="font-size:19.2px" x="93" y="322.72" text-anchor="middle">DE</text>
+    <text class="lg-mono lg-bold lg-code-on lg-slot lg-de" style="font-size:19.2px;animation-delay:0s" x="93" y="322.72" text-anchor="middle">DE</text>
+    <text class="lg-sans lg-name" style="font-size:24px" x="93" y="376" text-anchor="middle">Deutsch</text>
+    <text class="lg-sans lg-muted" style="font-size:19px" x="93" y="402" text-anchor="middle">Guten Tag</text>
+    <path class="lg-track" d="M20 416 H166"/>
+    <path class="lg-bar lg-de" style="animation-delay:0s" d="M20 416 H166"/>
+    <rect class="lg-card" x="207" y="270" width="186" height="160" rx="14"/>
+    <rect class="lg-card lg-card-on lg-slot lg-en" style="animation-delay:4s" x="207" y="270" width="186" height="160" rx="14"/>
+    <rect class="lg-badge" x="276" y="292" width="48" height="48" rx="10"/>
+    <rect class="lg-badge-on lg-slot lg-en" style="animation-delay:4s" x="276" y="292" width="48" height="48" rx="10"/>
+    <text class="lg-mono lg-bold lg-code" style="font-size:19.2px" x="300" y="322.72" text-anchor="middle">EN</text>
+    <text class="lg-mono lg-bold lg-code-on lg-slot lg-en" style="font-size:19.2px;animation-delay:4s" x="300" y="322.72" text-anchor="middle">EN</text>
+    <text class="lg-sans lg-name" style="font-size:24px" x="300" y="376" text-anchor="middle">English</text>
+    <text class="lg-sans lg-muted" style="font-size:19px" x="300" y="402" text-anchor="middle">Hello there</text>
+    <path class="lg-track" d="M227 416 H373"/>
+    <path class="lg-bar lg-en" style="animation-delay:4s" d="M227 416 H373"/>
+    <rect class="lg-card" x="414" y="270" width="186" height="160" rx="14"/>
+    <rect class="lg-card lg-card-on lg-slot lg-pl" style="animation-delay:8s" x="414" y="270" width="186" height="160" rx="14"/>
+    <rect class="lg-badge" x="483" y="292" width="48" height="48" rx="10"/>
+    <rect class="lg-badge-on lg-slot lg-pl" style="animation-delay:8s" x="483" y="292" width="48" height="48" rx="10"/>
+    <text class="lg-mono lg-bold lg-code" style="font-size:19.2px" x="507" y="322.72" text-anchor="middle">PL</text>
+    <text class="lg-mono lg-bold lg-code-on lg-slot lg-pl" style="font-size:19.2px;animation-delay:8s" x="507" y="322.72" text-anchor="middle">PL</text>
+    <text class="lg-sans lg-name" style="font-size:24px" x="507" y="376" text-anchor="middle">Polski</text>
+    <text class="lg-sans lg-muted" style="font-size:19px" x="507" y="402" text-anchor="middle">Cześć</text>
+    <path class="lg-track" d="M434 416 H580"/>
+    <path class="lg-bar lg-pl" style="animation-delay:8s" d="M434 416 H580"/>
+  </svg>
 
-  <!-- Deutsch -->
-  <g transform="translate(52 102)">
-    <g class="card-motion">
-      <rect class="line card-outline" x="1" y="1" width="298" height="154" rx="23" stroke-width="2.2"/>
-      <circle class="line icon-outline" cx="58" cy="65" r="27" stroke-width="2"/>
-      <text class="text" x="58" y="71" text-anchor="middle" font-size="17" font-weight="700" letter-spacing=".4">DE</text>
-      <text class="text" x="103" y="64" font-size="24" font-weight="650" letter-spacing="-.5">Deutsch</text>
-      <text class="text muted" x="103" y="91" font-size="16" font-weight="450">Guten Tag</text>
-      <path class="line faint" d="M26 117 H274" stroke-width="1.5"/>
-      <path class="line accent" d="M27 133 H91" stroke-width="2.4"/>
-      <circle cx="274" cy="133" r="3.5" fill="currentColor" class="accent"/>
-    </g>
-  </g>
-
-  <!-- English -->
-  <g transform="translate(450 102)">
-    <g class="card-motion card-motion--2">
-      <rect class="line card-outline" x="1" y="1" width="298" height="154" rx="23" stroke-width="2.2"/>
-      <circle class="line icon-outline" cx="58" cy="65" r="27" stroke-width="2"/>
-      <text class="text" x="58" y="71" text-anchor="middle" font-size="17" font-weight="700" letter-spacing=".4">EN</text>
-      <text class="text" x="103" y="64" font-size="24" font-weight="650" letter-spacing="-.5">English</text>
-      <text class="text muted" x="103" y="91" font-size="16" font-weight="450">Hello there</text>
-      <path class="line faint" d="M26 117 H274" stroke-width="1.5"/>
-      <path class="line accent" d="M27 133 H91" stroke-width="2.4"/>
-      <circle cx="274" cy="133" r="3.5" fill="currentColor" class="accent"/>
-    </g>
-  </g>
-
-  <!-- Polski -->
-  <g transform="translate(848 102)">
-    <g class="card-motion card-motion--3">
-      <rect class="line card-outline" x="1" y="1" width="298" height="154" rx="23" stroke-width="2.2"/>
-      <circle class="line icon-outline" cx="58" cy="65" r="27" stroke-width="2"/>
-      <text class="text" x="58" y="71" text-anchor="middle" font-size="17" font-weight="700" letter-spacing=".4">PL</text>
-      <text class="text" x="103" y="64" font-size="24" font-weight="650" letter-spacing="-.5">Polski</text>
-      <text class="text muted" x="103" y="91" font-size="16" font-weight="450">Cześć</text>
-      <path class="line faint" d="M26 117 H274" stroke-width="1.5"/>
-      <path class="line accent" d="M27 133 H91" stroke-width="2.4"/>
-      <circle cx="274" cy="133" r="3.5" fill="currentColor" class="accent"/>
-    </g>
-  </g>
-</svg>
+  <!-- desktop: greeting card left, language cards stacked right -->
+  <svg class="lg-desktop" viewBox="-1 -1 1202 302" width="100%" height="100%" overflow="visible">
+    <rect class="lg-card" x="0" y="0" width="760" height="300" rx="16"/>
+    <text class="lg-mono lg-muted" style="font-size:20px" x="44" y="62" textLength="228" lengthAdjust="spacingAndGlyphs" xml:space="preserve">$ say hello --lang </text>
+    <text class="lg-mono lg-bold lg-primary lg-slot" style="font-size:20px;animation-delay:0s" x="272" y="62" textLength="24" lengthAdjust="spacingAndGlyphs">de</text>
+    <text class="lg-mono lg-bold lg-primary lg-slot" style="font-size:20px;animation-delay:4s" x="272" y="62" textLength="24" lengthAdjust="spacingAndGlyphs">en</text>
+    <text class="lg-mono lg-bold lg-primary lg-slot" style="font-size:20px;animation-delay:8s" x="272" y="62" textLength="24" lengthAdjust="spacingAndGlyphs">pl</text>
+    <text class="lg-mono lg-big lg-primary lg-word lg-de" style="font-size:76px;--n:9;animation-delay:0s" x="44" y="176" textLength="410.40" lengthAdjust="spacingAndGlyphs">Guten Tag</text>
+    <text class="lg-mono lg-big lg-primary lg-word lg-en" style="font-size:76px;--n:11;animation-delay:4s" x="44" y="176" textLength="501.60" lengthAdjust="spacingAndGlyphs">Hello there</text>
+    <text class="lg-mono lg-big lg-primary lg-word lg-pl" style="font-size:76px;--n:5;animation-delay:8s" x="44" y="176" textLength="228" lengthAdjust="spacingAndGlyphs">Cześć</text>
+    <g class="lg-caret lg-de" style="--n:9;--w:410.40px;animation-delay:0s,0s"><rect class="lg-blink" x="49.47" y="115.20" width="31.92" height="71.44" rx="3"/></g>
+    <g class="lg-caret lg-en" style="--n:11;--w:501.60px;animation-delay:4s,4s"><rect class="lg-blink" x="49.47" y="115.20" width="31.92" height="71.44" rx="3"/></g>
+    <g class="lg-caret lg-pl" style="--n:5;--w:228px;animation-delay:8s,8s"><rect class="lg-blink" x="49.47" y="115.20" width="31.92" height="71.44" rx="3"/></g>
+    <text class="lg-mono lg-muted lg-slot lg-de" style="font-size:20px;animation-delay:0s" x="44" y="236">// good day</text>
+    <text class="lg-mono lg-muted lg-slot lg-en" style="font-size:20px;animation-delay:4s" x="44" y="236">// hello there</text>
+    <text class="lg-mono lg-muted lg-slot lg-pl" style="font-size:20px;animation-delay:8s" x="44" y="236">// hi</text>
+    <rect class="lg-card" x="792" y="0" width="408" height="88" rx="14"/>
+    <rect class="lg-card lg-card-on lg-slot lg-de" style="animation-delay:0s" x="792" y="0" width="408" height="88" rx="14"/>
+    <rect class="lg-badge" x="816" y="22" width="44" height="44" rx="10"/>
+    <rect class="lg-badge-on lg-slot lg-de" style="animation-delay:0s" x="816" y="22" width="44" height="44" rx="10"/>
+    <text class="lg-mono lg-bold lg-code" style="font-size:17.6px" x="838" y="50.16" text-anchor="middle">DE</text>
+    <text class="lg-mono lg-bold lg-code-on lg-slot lg-de" style="font-size:17.6px;animation-delay:0s" x="838" y="50.16" text-anchor="middle">DE</text>
+    <text class="lg-sans lg-name" style="font-size:22px" x="880" y="42" text-anchor="start">Deutsch</text>
+    <text class="lg-sans lg-muted" style="font-size:16px" x="880" y="66" text-anchor="start">Guten Tag</text>
+    <path class="lg-track" d="M816 76 H1176"/>
+    <path class="lg-bar lg-de" style="animation-delay:0s" d="M816 76 H1176"/>
+    <rect class="lg-card" x="792" y="106" width="408" height="88" rx="14"/>
+    <rect class="lg-card lg-card-on lg-slot lg-en" style="animation-delay:4s" x="792" y="106" width="408" height="88" rx="14"/>
+    <rect class="lg-badge" x="816" y="128" width="44" height="44" rx="10"/>
+    <rect class="lg-badge-on lg-slot lg-en" style="animation-delay:4s" x="816" y="128" width="44" height="44" rx="10"/>
+    <text class="lg-mono lg-bold lg-code" style="font-size:17.6px" x="838" y="156.16" text-anchor="middle">EN</text>
+    <text class="lg-mono lg-bold lg-code-on lg-slot lg-en" style="font-size:17.6px;animation-delay:4s" x="838" y="156.16" text-anchor="middle">EN</text>
+    <text class="lg-sans lg-name" style="font-size:22px" x="880" y="148" text-anchor="start">English</text>
+    <text class="lg-sans lg-muted" style="font-size:16px" x="880" y="172" text-anchor="start">Hello there</text>
+    <path class="lg-track" d="M816 182 H1176"/>
+    <path class="lg-bar lg-en" style="animation-delay:4s" d="M816 182 H1176"/>
+    <rect class="lg-card" x="792" y="212" width="408" height="88" rx="14"/>
+    <rect class="lg-card lg-card-on lg-slot lg-pl" style="animation-delay:8s" x="792" y="212" width="408" height="88" rx="14"/>
+    <rect class="lg-badge" x="816" y="234" width="44" height="44" rx="10"/>
+    <rect class="lg-badge-on lg-slot lg-pl" style="animation-delay:8s" x="816" y="234" width="44" height="44" rx="10"/>
+    <text class="lg-mono lg-bold lg-code" style="font-size:17.6px" x="838" y="262.16" text-anchor="middle">PL</text>
+    <text class="lg-mono lg-bold lg-code-on lg-slot lg-pl" style="font-size:17.6px;animation-delay:8s" x="838" y="262.16" text-anchor="middle">PL</text>
+    <text class="lg-sans lg-name" style="font-size:22px" x="880" y="254" text-anchor="start">Polski</text>
+    <text class="lg-sans lg-muted" style="font-size:16px" x="880" y="278" text-anchor="start">Cześć</text>
+    <path class="lg-track" d="M816 288 H1176"/>
+    <path class="lg-bar lg-pl" style="animation-delay:8s" d="M816 288 H1176"/>
+  </svg>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkMzNlZTRiMy03MTJmLTQ2OGItOGM0OC1kNmMyNWZjYjlhZGIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAi/2tKNymGt64Wi+Sb8/pIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozMGViNTIxMS0yYjFjLTQ1Y2QtYTA3YS1kZmRlYmFhNTgxZWJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo/DoQKkj1fmmY5c2JlsKE0gAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggIvMEFdXQr5zV2S4wak6jz2Ke0+ySjvv+CGqHq4Dr4T6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaCrbXKXDzUu41/tTUQMcH/8AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDrtGRYes9lN+fr8IaQ3w0n/eB9wQxR+o+Na6VZugbg9ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTplZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQzM2VlNGIzLTcxMmYtNDY4Yi04YzQ4LWQ2YzI1ZmNiOWFkYi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjMyYjEwNWM5LTU0NWEtNGYxNS1hZWM4LWE0NGVkMzc5MmYzMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAi8wQV1dCvnNXZLjBqTqPPYp7T7JKO+/4IaoergOvhPqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggrQFfSZuBQ7qe4kdrGxmVuElZ7L3aDMHJV80Znh4WHmaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggRBiOVccimu15ylLfvGvdbCFbHtBsI/DSGlpy/thpzjp0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQF71sNVfNLaupCZtNKdezeNsBDVUluDW0xN0ybChcV+DLJdV2CtxQOkkpH+8PZgZemPbDGhcJ197Fjdrq0ubKWU=</c2pa:manifest></metadata></svg>

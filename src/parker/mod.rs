@@ -1,5 +1,8 @@
-use crate::{Error, EngineDepotExt};
+use crate::{Error, AssetsKind};
 
+use sawe::TemplatesDepotExt;
+
+use sawe::salvo;
 use salvo::prelude::*;
 
 
@@ -10,7 +13,7 @@ pub async fn init_default(req: &mut Request, depot: &mut Depot) -> Result<Text<S
 
     let domain = req.headers().get(salvo::http::header::HOST).and_then(|value| value.to_str().ok()).unwrap_or("");
 
-    Ok(Text::Html(depot.index(&serde_json::json!({
+    Ok(Text::Html(depot.tpl_render(AssetsKind::Entrys, "domains.html", &serde_json::json!({
         "domain": domain,
         "version": format!("v{}", env!("CARGO_PKG_VERSION")),
     }))?))

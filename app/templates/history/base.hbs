@@ -1,26 +1,17 @@
-<h1 class="history-h1">My History</h1>
-<div class="history-container">
+<h1 class="history-h1" tap-target>My History</h1>
+<ol class="history-container">
     {{#each history}}
-        {{#if this.space}}
-        <div class="space">
-            <div class="line"></div>
-            {{#if this.icon}}
-                {{{this.icon}}}
-            {{/if}}
-            <span class="title">{{{this.title}}}</span>
+        <li class="{{#if this.space}}space{{else}}card{{/if}}">
             <span class="time">{{this.time}}</span>
-            <span class="desc">{{{this.desc}}}</span>
-            <div class="line"></div>
-        </div>
-        {{else}}
-        <div class="card">
-            {{#if this.icon}}
-                {{{this.icon}}}
-            {{/if}}
-            <span class="title">{{{this.title}}}</span>
-            <span class="time">{{this.time}}</span>
-            <span class="desc">{{{this.desc}}}</span>
-        </div>
-        {{/if}}
+            <div class="body">
+                <h2 class="title">
+                    {{#if this.icon}}
+                        <span class="icon" aria-hidden="true">{{{this.icon}}}</span>
+                    {{/if}}
+                    <span>{{{this.title}}}</span>
+                </h2>
+                <div class="desc">{{{this.desc}}}</div>
+            </div>
+        </li>
     {{/each}}
-</div>
+</ol>
