@@ -23,6 +23,14 @@ pub async fn assets_endpoint(req: &mut Request, res: &mut Response, depot: &mut 
 }
 
 #[handler]
+pub async fn statics_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) -> Result<(), crate::Error> {
+    let file = req.uri().path().strip_prefix("/").unwrap();
+    res.add_header("Content-Type", mime_guess::from_path(file).first().unwrap().essence_str(), true).unwrap();
+    res.write_body(depot.tpl_find(AssetsKind::Statics, file)?).unwrap();
+    Ok(())
+}
+
+#[handler]
 pub async fn icons_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) {
     let file = req.uri().path().strip_prefix("/icons/").unwrap().strip_suffix(".svg").unwrap();
     match depot.icons_find(AssetsKind::Icons, file) {
@@ -73,7 +81,7 @@ pub fn router() -> Router {
         .push({
             Router::with_hoop(Compression::new().enable_gzip(CompressionLevel::Minsize))
                 .push(Router::with_path("assets/{filename}").get(assets_endpoint))
-                .push(Router::with_path("static/{filename}").get(assets_endpoint))
+                .push(Router::with_path("static/{filename}").get(statics_endpoint))
         })
         // ASSETS no Compression
         .push({

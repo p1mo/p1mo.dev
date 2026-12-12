@@ -89,6 +89,7 @@ async fn main() -> anyhow::Result<()> {
         let templs = Templates::new_with_icons(AssetsKind::Icons, sawe::embedded_icons!());
         let mut guard = templs.write().unwrap();
         guard.add(AssetsKind::Assets, sawe::embed_dir!("temp/app/assets", true))?;
+        guard.add(AssetsKind::Statics, sawe::embed_dir!("temp/app/static", true))?;
         guard.add(AssetsKind::Entrys, sawe::embed_dir!("temp/app/_entrys"))?;
         guard.add(AssetsKind::Logos, sawe::embed_dir!("app/logos"))?;
         guard.add(AssetsKind::Templates, sawe::embed_dir!("app/templates"))?;

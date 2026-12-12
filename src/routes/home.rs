@@ -22,7 +22,7 @@ pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
 
     let content = depot.tpl_render(AssetsKind::Templates, "home/base.hbs", &serde_json::json!({
         "skill_list": skill_list,
-        "programmer_svg"  : depot.tpl_render(AssetsKind::Logos, "animated_programmer.svg", &serde_json::json!({}))?,
+        "programmer_svg"  : depot.tpl_render(AssetsKind::Logos, "christmas_programmer.svg", &serde_json::json!({}))?,
         "langs_svg"  : depot.tpl_render(AssetsKind::Logos, "languages_wide.svg", &serde_json::json!({}))?,
     }))?;
 

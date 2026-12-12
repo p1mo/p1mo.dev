@@ -50,7 +50,7 @@ html {
 }
 
 body {
-  @apply flex justify-center flex-wrap w-screen min-h-screen;
+  @apply flex justify-center flex-wrap w-screen min-h-screen select-none;
   @apply overflow-x-hidden bg-(--background-0) text-(--text);
 }
 

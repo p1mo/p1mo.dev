@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-labelledby="t" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">Blockz</title>
+  <style>
+    .s{fill:none;stroke:var(--primary, #D3343A);stroke-width:32;stroke-linecap:butt;stroke-linejoin:miter}
+    #m{stroke-dasharray:588.5;stroke-dashoffset:588.5;animation:draw 1.0s cubic-bezier(.65,0,.35,1) 0.05s forwards}
+    #st{stroke-dasharray:32;stroke-dashoffset:32;animation:draw .28s cubic-bezier(.16,1,.3,1) 0.46s forwards}
+    @keyframes draw{to{stroke-dashoffset:0}}
+    @media (prefers-reduced-motion:reduce){#m,#st{stroke-dashoffset:0;animation:none}}
+  </style>
+  <path id="st" class="s" d="M168 152H136"/>
+  <path id="m" class="s" d="M80 72H168A40 40 0 0 1 168 152H176A48 48 0 0 1 176 248H96V112"/>
+</svg>
