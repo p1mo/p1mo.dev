@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-labelledby="t" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">Keoku</title>
+  <defs><clipPath id="out"><rect x="116" y="0" width="320" height="320"/></clipPath></defs>
+  <style>
+    .p{opacity:0;transform:translateY(18px);animation:rise .7s cubic-bezier(.22,1,.36,1) forwards}
+    .p3{animation-delay:.02s}.p2{animation-delay:.08s}.p1{animation-delay:.14s}
+    .c{transform:translateX(-160px);animation:slide .75s cubic-bezier(.22,1,.36,1) .2s forwards}
+    .d{fill:#0D4A50}.k{fill:#16C2B0}
+    @keyframes rise{to{opacity:1;transform:none}}
+    @keyframes slide{to{transform:none}}
+    @media (prefers-color-scheme:dark){.d{fill:#E6FBF8}}
+    @media (prefers-reduced-motion:reduce){.p,.c{opacity:1;transform:none;animation:none}}
+  </style>
+  <g class="d">
+    <g class="p p1"><rect x="60" y="56" width="52" height="61.33" rx="10"/></g>
+    <g class="p p3"><rect x="60" y="202.67" width="52" height="61.33" rx="10"/></g>
+  </g>
+  <g class="k">
+    <g class="p p2"><rect x="60" y="129.33" width="52" height="61.33" rx="10"/></g>
+    <g clip-path="url(#out)"><path class="c" d="M203 61H252L190 160L252 259H203L142 160Z" stroke="#16C2B0" stroke-width="10" stroke-linejoin="round"/></g>
+  </g>
+</svg>
