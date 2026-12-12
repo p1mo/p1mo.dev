@@ -1,55 +1,59 @@
-
 :root,
 :root[data-theme="light"] {
     color-scheme: light;
 
-    --text: #14201f;
+    --text: #271d16;
 
-    --background-0: #fbfaf7;
-    --background-1: #f3f1ec;
-    --background-2: #ebe8e1;
-    --background-3: #e1ddd4;
+    --background-0: #fdf9f4;
+    --background-1: #f6f0e8;
+    --background-2: #ede5da;
+    --background-3: #e1d7ca;
 
-    --primary: #287A74;
-    --secondary: #A14646;
+    --primary: #7e4e26;
+    --secondary: #397421;
 
-    --shadow: rgba(20, 32, 31, 0.08) 0 10px 15px -3px, rgba(20, 32, 31, 0.04) 0 4px 6px -2px;
+    --shadow: rgba(39, 29, 22, 0.08) 0 10px 15px -3px, rgba(39, 29, 22, 0.04) 0 4px 6px -2px;
 }
 
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    --text: #e3e9ec;
+    --text: #eee7dc;
 
-    --background-0: #071115;
-    --background-1: #0e191d;
-    --background-2: #162126;
-    --background-3: #222d32;
+    --background-0: #150f0b;
+    --background-1: #1f1813;
+    --background-2: #2a221c;
+    --background-3: #3a312a;
 
-    --primary: #73EC8B;
-    --secondary: #D2FF72;
+    --primary: #dca87c;
+    --secondary: #8cd472;
 
-    --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    --shadow: rgba(0, 0, 0, 0.45) 0 10px 15px -3px, rgba(0, 0, 0, 0.3) 0 4px 6px -2px;
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
         color-scheme: dark;
 
-        --text: #e3e9ec;
+        --text: #eee7dc;
 
-        --background-0: #071115;
-        --background-1: #0e191d;
-        --background-2: #162126;
-        --background-3: #222d32;
+        --background-0: #150f0b;
+        --background-1: #1f1813;
+        --background-2: #2a221c;
+        --background-3: #3a312a;
 
-        --primary: #63acb4;
-        --secondary: #e48683;
+        --primary: #dca87c;
+        --secondary: #8cd472;
 
-        --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+        --shadow: rgba(0, 0, 0, 0.45) 0 10px 15px -3px, rgba(0, 0, 0, 0.3) 0 4px 6px -2px;
     }
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
 
 
 :root {
@@ -64,11 +68,4 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-}
-
-
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
 }

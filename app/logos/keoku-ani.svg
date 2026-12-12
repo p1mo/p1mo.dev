@@ -5,10 +5,9 @@
     .p{opacity:0;transform:translateY(18px);animation:rise .7s cubic-bezier(.22,1,.36,1) forwards}
     .p3{animation-delay:.02s}.p2{animation-delay:.08s}.p1{animation-delay:.14s}
     .c{transform:translateX(-160px);animation:slide .75s cubic-bezier(.22,1,.36,1) .2s forwards}
-    .d{fill:#0D4A50}.k{fill:#16C2B0}
+    .d{fill:var(--primary, #0D4A50)}.k{fill:var(--secondary, #16C2B0)}
     @keyframes rise{to{opacity:1;transform:none}}
     @keyframes slide{to{transform:none}}
-    @media (prefers-color-scheme:dark){.d{fill:#E6FBF8}}
     @media (prefers-reduced-motion:reduce){.p,.c{opacity:1;transform:none;animation:none}}
   </style>
   <g class="d">
@@ -17,6 +16,6 @@
   </g>
   <g class="k">
     <g class="p p2"><rect x="60" y="129.33" width="52" height="61.33" rx="10"/></g>
-    <g clip-path="url(#out)"><path class="c" d="M203 61H252L190 160L252 259H203L142 160Z" stroke="#16C2B0" stroke-width="10" stroke-linejoin="round"/></g>
+    <g clip-path="url(#out)"><path class="c" d="M203 61H252L190 160L252 259H203L142 160Z" stroke="var(--secondary, #16C2B0)" stroke-width="10" stroke-linejoin="round"/></g>
   </g>
 </svg>
