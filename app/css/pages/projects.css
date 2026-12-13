@@ -242,7 +242,7 @@
 .project-container :is(.main, .sub) .progress .tasks .subtasks li {
     grid-template-columns: 0.875rem 1fr;
     column-gap: 0.5rem;
-    @apply text-[13px] leading-[18px];
+    @apply text-[13px] leading-4.5;
 }
 
 .project-container :is(.main, .sub) .progress .tasks .subtasks > li:is(.done, .parent:not(:has(li:not(.parent):not(.done)))) {
