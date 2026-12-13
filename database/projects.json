@@ -24,9 +24,9 @@
                     { "name": "Templates", "done": true },
                     { "name": "Backend", "done": true },
                     { "name": "Blog", "done": true },
-                    { "name": "Projects Integration", "done": true },
                     { "name": "Products", "done": false },
-                    { "name": "Services", "done": false }
+                    { "name": "Services", "done": false },
+                    { "name": "Payment Integration", "done": false }
                 ]
             },
             { 
@@ -122,7 +122,8 @@
                     { "name": "Templates", "done": false },
                     { "name": "Backend", "done": true },
                     { "name": "Products", "done": false },
-                    { "name": "Services", "done": false }
+                    { "name": "Services", "done": false },
+                    { "name": "Payment Integration", "done": false }
                 ]
             }
         ]
@@ -137,7 +138,40 @@
         "online"    : false,
         "tasks": [
             { "name": "Plan & Ideas", "done": true },
-            { "name": "Crates", "done": false },
+            {
+                "name": "Crate",
+                "tasks": [
+                    { "name": "Windowing", "done": true },
+                    { "name": "Components", "done": false },
+                    {
+                        "name": "Support",
+                        "tasks": [
+                            { "name": "Linux", "done": false },
+                            { "name": "Windows", "done": false },
+                            { "name": "MacOs", "done": false },
+                            { "name": "Android", "done": false },
+                            { "name": "IOS", "done": false }
+                        ]
+                    },
+                    {
+                        "name": "Cli",
+                        "tasks": [
+                            { "name": "Create Project", "done": false },
+                            { "name": "Updater", "done": false },
+                            { "name": "Publisher", "done": false },
+                            {
+                                "name": "Developer Tools",
+                                "tasks": [
+                                    { "name": "Hot-Reload", "done": false },
+                                    { "name": "Inspector", "done": false },
+                                    { "name": "Console", "done": false },
+                                    { "name": "Emulators", "done": false }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
             {
                 "name": "Website",
                 "tasks": [
@@ -164,8 +198,36 @@
             {
                 "name": "Services",
                 "tasks": [
-                    { "name": "Rest API", "done": false },
-                    { "name": "Tools API", "done": false }
+                    {
+                        "name": "REST API",
+                        "tasks": [
+                            { "name": "Deep Research", "done": false },
+                            { "name": "Web Converter", "done": false }
+                        ]
+                    },
+                    {
+                        "name": "LLM Endpoint",
+                        "tasks": [
+                            { "name": "REST API", "done": false },
+                            { "name": "Cli", "done": false }
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "Agent",
+                "tasks": [
+                    { "name": "Engine", "done": true },
+                    { "name": "Router", "done": false },
+                    {
+                        "name": "Runners",
+                        "tasks": [
+                            { "name": "Daemon", "done": true },
+                            { "name": "Cli", "done": true },
+                            { "name": "Desktop", "done": false },
+                            { "name": "Mobile", "done": false }
+                        ]
+                    }
                 ]
             },
             {
@@ -174,8 +236,9 @@
                     { "name": "Design", "done": false },
                     { "name": "Templates", "done": false },
                     { "name": "Backend", "done": false },
-                    { "name": "Products Integration", "done": false },
-                    { "name": "Services Integration", "done": false }
+                    { "name": "Products", "done": false },
+                    { "name": "Services", "done": false },
+                    { "name": "Payment Integration", "done": false }
                 ]
             }
         ]
