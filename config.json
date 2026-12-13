@@ -1,9 +1,12 @@
 {
     "host": "0.0.0.0",
     "port": 2222,
-    "tlsd": "tls",
+    "tls_cert": "tls/web/certs.pem",
+    "tls_key": "tls/web/key.pem",
     "parker": {
         "host": "0.0.0.0",
-        "port": 2223
+        "port": 2223,
+        "tls_cert": "tls/park/certs.pem",
+        "tls_key": "tls/park/key.pem"
     }
 }

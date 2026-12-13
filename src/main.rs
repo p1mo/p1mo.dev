@@ -56,6 +56,7 @@ pub fn create_tls_sub(input: impl AsRef<std::path::Path>, sub: &str) -> Result<P
 
 
 
+
 #[handler]
 async fn sitemap_xml(res: &mut Response) {
     if let Some(xml) = SITEMAP_XML.get() {
@@ -67,7 +68,6 @@ async fn sitemap_xml(res: &mut Response) {
         res.render("Sitemap has not been initialized.");
     }
 }
-
 
 #[handler]
 async fn robots_txt(res: &mut Response) {
@@ -104,7 +104,7 @@ async fn main() -> anyhow::Result<()> {
         let kind = ServerKind::Website;
 
         let router = {
-            let rtr = {
+            let mut rtr = {
                 Router::new()
                     .hoop(CatchPanic::new())
                     .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
@@ -115,17 +115,18 @@ async fn main() -> anyhow::Result<()> {
             let sitemap = rtr.sitemap("https://p1mo.dev")?;
             tracing::debug!("sitemap: {} URLs", sitemap.len());
             SITEMAP_XML.set(sitemap.to_xml()).expect("Sitemap already initialized");
+            rtr = rtr.push(Router::with_path("robots.txt").get(robots_txt));
+            rtr = rtr.push(Router::with_path("sitemap.xml").get(sitemap_xml));
             rtr
         };
 
         let w = sawe::WebServer::new(
-            router
-                .push(Router::with_path("robots.txt").get(robots_txt))
-                .push(Router::with_path("sitemap.xml").get(sitemap_xml)), 
+            router, 
             routes::init_catcher(kind, engine.clone())?, 
             None,
             format!("{}:{}", conf.host, conf.port).as_str(), 
-            create_tls_sub(conf.tlsd.clone(), "web")?,
+            conf.tls_cert,
+            conf.tls_key,
             None,
         )?;
         
@@ -138,17 +139,23 @@ async fn main() -> anyhow::Result<()> {
             Some(tokio::spawn({
                 let kind = ServerKind::Parker;
 
-                let w = sawe::WebServer::new(
-                    Router::new()
-                        //.hoop(CatchPanic::new())
+                let router = {
+                    let rtr = Router::new()
+                        .hoop(CatchPanic::new())
                         .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
                         .hoop(affix_state::inject(engine.clone()))
                         .hoop(affix_state::inject(jsondb::JsonDB::new()))
-                        .push(parker::router()), 
+                        .push(parker::router());
+                    rtr
+                };
+
+                let w = sawe::WebServer::new(
+                    router, 
                     routes::init_catcher(kind, engine)?, 
                     None,
                     format!("{}:{}", park.host, park.port).as_str(), 
-                    create_tls_sub(conf.tlsd, "park")?,
+                park.tls_cert,
+                park.tls_key,
                     None,
                 )?;
                 

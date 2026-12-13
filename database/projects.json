@@ -77,11 +77,50 @@
             { "name": "Crates", "done": true },
             { "name": "Services", "done": false },
             {
+                "name": "Firmware",
+                "tasks": [
+                    { "name": "Backend", "done": true },
+                    { "name": "REST API", "done": true },
+                    { "name": "Authentication (API KEY)", "done": true },
+                    {
+                        "name": "Flasher",
+                        "tasks": [
+                            { "name": "Cli", "done": true },
+                            { "name": "Desktop", "done": false },
+                            { "name": "Web", "done": false }
+                        ]
+                    },
+                    {
+                        "name": "Displays & More",
+                        "tasks": [
+                            { "name": "Displays", "done": true },
+                            { "name": "Relays", "done": true },
+                            { "name": "Water Pumps", "done": true }
+                        ]
+                    },
+                    {
+                        "name": "Sensors",
+                        "tasks": [
+                            { "name": "Air", "done": true },
+                            { "name": "Water", "done": true },
+                            { "name": "Temperature", "done": true }
+                        ]
+                    },
+                    {
+                        "name": "Device Support",
+                        "tasks": [
+                            { "name": "ESP32-C Series", "done": true },
+                            { "name": "ESP32-S Series", "done": true }
+                        ]
+                    }
+                ]
+            },
+            {
                 "name": "Website",
                 "tasks": [
-                    { "name": "Design", "done": false },
+                    { "name": "Design", "done": true },
                     { "name": "Templates", "done": false },
-                    { "name": "Backend", "done": false },
+                    { "name": "Backend", "done": true },
                     { "name": "Products", "done": false },
                     { "name": "Services", "done": false }
                 ]
