@@ -201,8 +201,8 @@
                     {
                         "name": "REST API",
                         "tasks": [
-                            { "name": "Deep Research", "done": false },
-                            { "name": "Web Converter", "done": false }
+                            { "name": "Deep Research", "done": true },
+                            { "name": "Web Converter", "done": true }
                         ]
                     },
                     {
