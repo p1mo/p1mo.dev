@@ -43,34 +43,23 @@ pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
 
     let projects = depot.find_db::<ProjectList>("projects.json").unwrap();
 
-    let rerender = {
+    let rerender: ProjectList = {
         projects
             .iter()
-            .map(|item| {
-                    if let Some(ref name) = item.logo {
-                        match name.as_str() {
-                            logo => {
-                                return Some(Project {
-                                    title: item.title.clone(),
-                                    logo: Some(
-                                        depot.tpl_render(
-                                            AssetsKind::Logos,
-                                            format!("{}.svg", logo.to_lowercase()).as_str(),
-                                            &serde_json::json!({}),
-                                        ).ok()?
-                                    ),
-                                    site: item.site.clone(),
-                                    desc: item.desc.clone(),
-                                    info: item.info.clone(),
-                                    main: item.main,
-                                    online: item.online,
-                                    tasks: item.tasks.clone()
-                                });
-                            }
-                        }
-                    }
-                    Some(item.clone())
-            }).collect::<Vec<Option<Project>>>()
+            .cloned()
+            .map(|mut project| {
+                project.logo = project.logo.as_deref().and_then(|name| {
+                    depot
+                        .tpl_render(
+                            AssetsKind::Logos,
+                            &format!("{}.svg", name.to_lowercase()),
+                            &serde_json::json!({}),
+                        )
+                        .ok()
+                });
+                project
+            })
+            .collect()
     };
 
     let template = depot.tpl_render(AssetsKind::Templates, "projects/base.hbs", &serde_json::json!({

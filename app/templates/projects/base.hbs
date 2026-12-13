@@ -1,3 +1,27 @@
+{{!-- one segment per leaf task, at any depth --}}
+{{#*inline "task-leaves"}}
+    {{#if this.tasks}}
+        {{#each this.tasks}}{{> task-leaves}}{{/each}}
+    {{else}}
+        <i class="{{#if this.done}}done{{/if}}" title="{{this.name}}"></i>
+    {{/if}}
+{{/inline}}
+
+{{!-- a task; a task with tasks renders itself again for each child --}}
+{{#*inline "task-node"}}
+    {{#if this.tasks}}
+        <li class="parent">
+            <span class="name">{{this.name}}</span>
+            <ul class="subtasks">
+                {{#each this.tasks}}{{> task-node}}{{/each}}
+            </ul>
+            <span class="sub-count" aria-hidden="true"></span>
+        </li>
+    {{else}}
+        <li class="{{#if this.done}}done{{/if}}"><span class="name">{{this.name}}</span></li>
+    {{/if}}
+{{/inline}}
+
 <h1 class="project-h1">My Projects</h1>
 <div class="project-container">
     {{#each projects}}
@@ -22,30 +46,16 @@
                         <span class="bar" aria-hidden="true">
                             {{#each this.tasks}}
                                 {{#if this.tasks}}
-                                    <span class="group">{{#each this.tasks}}<i class="{{#if this.done}}done{{/if}}" title="{{this.name}}"></i>{{/each}}</span>
+                                    <span class="group">{{> task-leaves}}</span>
                                 {{else}}
-                                    <i class="{{#if this.done}}done{{/if}}" title="{{this.name}}"></i>
+                                    {{> task-leaves}}
                                 {{/if}}
                             {{/each}}
                         </span>
                         <span class="count"></span>
                     </summary>
                     <ul class="tasks">
-                        {{#each this.tasks}}
-                            {{#if this.tasks}}
-                                <li class="parent">
-                                    <span class="name">{{this.name}}</span>
-                                    <ul class="subtasks">
-                                        {{#each this.tasks}}
-                                            <li class="{{#if this.done}}done{{/if}}"><span class="name">{{this.name}}</span></li>
-                                        {{/each}}
-                                    </ul>
-                                    <span class="sub-count" aria-hidden="true"></span>
-                                </li>
-                            {{else}}
-                                <li class="{{#if this.done}}done{{/if}}"><span class="name">{{this.name}}</span></li>
-                            {{/if}}
-                        {{/each}}
+                        {{#each this.tasks}}{{> task-node}}{{/each}}
                     </ul>
                 </details>
             {{/if}}

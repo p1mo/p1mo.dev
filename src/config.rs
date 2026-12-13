@@ -4,7 +4,8 @@ use crate::Error;
 pub struct Config {
     pub host: String,
     pub port: i16,
-    pub tlsd : String,
+    pub tls_cert: String,
+    pub tls_key: String,
     pub parker: Option<Parker>,
 }
 
@@ -12,6 +13,8 @@ pub struct Config {
 pub struct Parker {
     pub host: String,
     pub port: i16,
+    pub tls_cert: String,
+    pub tls_key: String,
 }
 
 pub fn load_config<P>(path: P) -> Result<Config, Error>
