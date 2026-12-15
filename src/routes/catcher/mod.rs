@@ -34,7 +34,7 @@ async fn catch_all(&self, req: &Request, depot: &Depot, res: &mut Response, ctrl
 
             let template = depot.tpl_render(AssetsKind::Templates, "errors.hbs", &if let Some(status) = res.status_code {
                 serde_json::json!({
-                    "code": status.to_string(),
+                    "code": status.as_u16(),
                     "text": status.canonical_reason(),
                     "desc": format!("[{}] {}", method, path)
                 })

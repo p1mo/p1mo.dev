@@ -1,5 +1,5 @@
 {
-  "$schema": "gen/uiicons.schema.json",
+  "$schema": "./.uiicons/uiicons.schema.json",
   "component": {
     "name": "ui-icon",
     "icon": "home",
@@ -30,14 +30,6 @@
     "at": {
       "source": "phosphor",
       "icon": "at"
-    },
-    "baby": {
-      "source": "phosphor",
-      "icon": "baby"
-    },
-    "baby-carriage": {
-      "source": "phosphor",
-      "icon": "baby-carriage"
     },
     "eye": {
       "source": "phosphor",
@@ -70,6 +62,62 @@
     "close": {
       "source": "phosphor",
       "icon": "x"
+    },
+
+    "expand": {
+      "source": "phosphor",
+      "icon": "arrows-out"
+    },
+    "arrow-up-right": {
+      "source": "phosphor",
+      "icon": "arrow-square-out"
+    },
+    "git-commit": {
+      "source": "phosphor",
+      "icon": "git-commit"
+    },
+    "image-broken": {
+      "source": "phosphor",
+      "icon": "image-broken"
+    },
+
+
+
+
+    "star": {
+      "source": "phosphor",
+      "icon": "star",
+      "kind": "fill"
+    },
+    "sparkle": {
+      "source": "phosphor",
+      "icon": "sparkle",
+      "kind": "fill"
+    },
+    "shooting-star": {
+      "source": "phosphor",
+      "icon": "star",
+      "kind": "fill"
+    },
+    "heart": {
+      "source": "phosphor",
+      "icon": "heart",
+      "kind": "fill"
+    },
+    "heart-half": {
+      "source": "phosphor",
+      "icon": "heart-half",
+      "kind": "fill"
+    },
+    "heart-break": {
+      "source": "phosphor",
+      "icon": "heart-break",
+      "kind": "fill"
+    },
+    "heartbeat": {
+      "source": "phosphor",
+      "icon": "heartbeat",
+      "kind": "fill"
     },
 
 
@@ -144,6 +192,14 @@
     "swift-lang": {
       "source": "simpleicons",
       "icon": "swift"
+    },
+    "py-lang": {
+      "source": "simpleicons",
+      "icon": "python"
+    },
+    "julia-lang": {
+      "source": "simpleicons",
+      "icon": "julia"
     }
   }
 }

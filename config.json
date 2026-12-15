@@ -8,5 +8,11 @@
         "port": 2223,
         "tls_cert": "tls/park/certs.pem",
         "tls_key": "tls/park/key.pem"
-    }
+    },
+    "github": [
+        "p1mo",
+        "fensziii",
+        "luffyxddev",
+        "zypher420"
+    ]
 }

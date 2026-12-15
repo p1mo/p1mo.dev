@@ -1,12 +1,5 @@
-.project-h1 {
-    font-family: var(--bungee);
-    @apply flex justify-center items-center w-full h-40;
-    @apply text-2xl font-normal text-(--primary);
-}
-
-
 .project-container {
-    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-8 w-full max-w-6xl mx-auto px-4 mb-20;
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-8 w-full max-w-6xl mx-auto mt-8 lg:mt-16 px-4 mb-20;
 }
 
 
@@ -184,7 +177,7 @@
 .project-container :is(.main, .sub) .progress .tasks li > .name {
     grid-column: 2;
     grid-row: 1;
-    @apply min-w-0 break-words;
+    @apply min-w-0 wrap-break-word;
 }
 
 .project-container :is(.main, .sub) .progress .tasks li.done::before,

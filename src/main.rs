@@ -7,8 +7,8 @@ mod logger;
 
 mod jsondb;
 mod parker;
+mod helpers;
 
-use std::path::PathBuf;
 use std::sync::OnceLock;
 
 
@@ -26,14 +26,21 @@ use sawe::salvo;
 use sawe::tokio;
 use sawe::Templates;
 use sawe::RouterSitemap;
+use sawe::Database;
+use sawe::InjectDatabase;
 
 use salvo::prelude::*;
-
 
 
 static SITEMAP_XML: OnceLock<String> = OnceLock::new();
 
 
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+pub enum DbKind {
+    Local,
+    Remote,
+}
 
 #[derive(PartialEq)]
 pub enum AssetsKind {
@@ -46,13 +53,6 @@ pub enum AssetsKind {
 }
 
 
-pub fn create_tls_sub(input: impl AsRef<std::path::Path>, sub: &str) -> Result<PathBuf, Error> {
-    let s = input.as_ref().join(sub);
-    if !s.exists() {
-        std::fs::create_dir_all(&s)?;
-    }
-    Ok(s)
-}
 
 
 
@@ -97,6 +97,21 @@ async fn main() -> anyhow::Result<()> {
         templs
     };
 
+    let database = {
+        let db = Database::new();
+        db.open(DbKind::Local, "sqlite://temp/p1mo.db?mode=rwc").await?;
+        helpers::apply_db_migration(db.get(&DbKind::Local).as_ref().unwrap()).await?;
+        db
+    };
+
+    let db = database.clone();
+
+    sawe::tokio::spawn(async move {
+
+        github::run_sync(db.get(&DbKind::Local).as_ref().unwrap(), conf.github).await.unwrap();
+
+    });
+
     //println!("{}", hasher::encode(""));
 
     let website = tokio::spawn({
@@ -107,6 +122,7 @@ async fn main() -> anyhow::Result<()> {
             let mut rtr = {
                 Router::new()
                     .hoop(CatchPanic::new())
+                    .hoop(InjectDatabase::new(database))
                     .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
                     .hoop(affix_state::inject(engine.clone()))
                     .hoop(affix_state::inject(jsondb::JsonDB::new()))
@@ -124,7 +140,7 @@ async fn main() -> anyhow::Result<()> {
             router, 
             routes::init_catcher(kind, engine.clone())?, 
             None,
-            format!("{}:{}", conf.host, conf.port).as_str(), 
+            format!("{}:{}", conf.host, helpers::set_public_port(conf.port)).as_str(), 
             conf.tls_cert,
             conf.tls_key,
             None,
@@ -208,17 +224,25 @@ pub enum Error {
     #[error(transparent)]
     VarError(#[from] std::env::VarError),
     #[error(transparent)]
+    Utf8Error(#[from] std::str::Utf8Error),
+    #[error(transparent)]
     FromUtf8Error(#[from] std::string::FromUtf8Error),
     #[error(transparent)]
     ParseUrlError(#[from] url::ParseError),
     #[error(transparent)]
+    UfsError(#[from] ufs::Error),
+    #[error(transparent)]
     Reqwest(#[from] reqwest::Error),
+    #[error(transparent)]
+    GlobSetError(#[from] globset::Error),
     #[error(transparent)]
     SerdeJson(#[from] serde_json::Error),
     #[error(transparent)]
     SalvoError(#[from] salvo::Error),
     #[error(transparent)]
     SaweError(#[from] sawe::Error),
+    #[error(transparent)]
+    SaweSQLxError(#[from] sawe::sqlx::Error),
     #[error(transparent)]
     SaweServerError(#[from] sawe::ServerError),
     #[error(transparent)]
