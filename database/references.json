@@ -57,46 +57,11 @@
 
     "timeline": [
         {
-            "date": "2022-03-15",
-            "title": "Started Software Development",
-            "description": "Began exploring programming, software engineering, and building practical applications.",
+            "date": "2026-10-20",
+            "title": "p1mo.dev",
+            "description": "Started building my personal developer portfolio at p1mo.dev.",
             "type": "milestone",
             "link": ""
-        },
-        {
-            "date": "2022-09-20",
-            "title": "First Open Source Project",
-            "description": "Published the first public project and started contributing to the developer community.",
-            "type": "release",
-            "link": "https://github.com/demo-user"
-        },
-        {
-            "date": "2023-05-10",
-            "title": "Exploring Systems Programming",
-            "description": "Started working extensively with Rust, focusing on performance, memory safety, and low-level development.",
-            "type": "milestone",
-            "link": ""
-        },
-        {
-            "date": "2024-02-18",
-            "title": "Released Developer Tools",
-            "description": "Published reusable libraries and utilities designed to simplify development workflows.",
-            "type": "release",
-            "link": "https://github.com/demo-user"
-        },
-        {
-            "date": "2025-06-12",
-            "title": "Expanded Into Full-Stack Development",
-            "description": "Combined backend engineering, frontend development, database architecture, and infrastructure.",
-            "type": "milestone",
-            "link": ""
-        },
-        {
-            "date": "2026-12-14",
-            "title": "Continuous Development",
-            "description": "Building production-oriented software, improving existing projects, and exploring new technologies.",
-            "type": "milestone",
-            "link": "https://github.com/demo-user"
         }
     ],
 
@@ -183,46 +148,9 @@
 
     "references": [
         {
-            "title": "Rust Programming Language",
+            "title": "Explore My Developer Portfolio",
             "type": "resource",
-            "note": "The official Rust website, language documentation, and learning resources."
-        },
-        {
-            "title": "The Rust Programming Language Book",
-            "url": "https://doc.rust-lang.org/book/",
-            "image": "/static/og-image-old.png",
-            "type": "resource",
-            "note": "Comprehensive guide to Rust fundamentals, ownership, concurrency, and advanced concepts."
-        },
-        {
-            "title": "TypeScript Documentation",
-            "url": "https://www.typescriptlang.org/docs/",
-            "type": "resource",
-            "note": "Official documentation for TypeScript, static typing, and modern JavaScript development."
-        },
-        {
-            "title": "MDN Web Docs",
-            "url": "https://developer.mozilla.org/",
-            "type": "resource",
-            "note": "Documentation and references for HTML, CSS, JavaScript, and web APIs."
-        },
-        {
-            "title": "Tauri",
-            "url": "https://tauri.app/",
-            "type": "resource",
-            "note": "Framework and documentation for building lightweight cross-platform desktop applications."
-        },
-        {
-            "title": "SQLx",
-            "url": "https://github.com/launchbadge/sqlx",
-            "type": "resource",
-            "note": "An asynchronous Rust SQL toolkit with compile-time checked queries."
-        },
-        {
-            "title": "GitHub",
-            "url": "https://github.com/",
-            "type": "resource",
-            "note": "Platform for open-source development, collaboration, and version control."
+            "note": "Discover my projects, open-source work, skills, and everything I'm building as a developer."
         }
     ]
 }
