@@ -1,179 +1,54 @@
 import "../components/icons.ts";
 
-import 'htmx.org';
 import "./easter-egg.ts";
-import { typeIn } from "./typers.ts";
+import "./header.ts";
+import "./refs.ts";
+import "./skills.ts";
+import "./images.ts";
+import "./themes.ts";
 
 
 
+const title = document.querySelector<HTMLElement>(".home-container .heading .info .title");
+const first = title?.querySelector<HTMLElement>(".first") ?? null;
+const last = title?.querySelector<HTMLElement>(".last") ?? null;
 
-// open a random skill on load (works with any number of skills)
-const items = document.querySelectorAll<HTMLElement>('.skill-list .items .item');
-const start = items[Math.floor(Math.random() * items.length)];
+const MIN = 28; // px: smaller than this and the name wraps between first and last name instead
+const MAX = 96; // px: a very short name does not grow beyond this
+const STROKE = 1.5; // px: the outline of the last name sticks out half of this on each side
+const GAP = 22; // px at a font size of 100px: the space between first and last name (0.22em, same as in the CSS)
 
-start?.addEventListener('htmx:after:init', () => start.click(), { once: true });
+const context = document.createElement("canvas").getContext("2d");
 
+const fit = (): void => {
+  if (!title || !context) return;
 
-// mark the clicked skill as selected
-document.addEventListener('htmx:after:request', (e) => {
-    const { ctx } = e.detail;
-    if (ctx.response?.status !== 200) return;
+  context.font = `100px ${getComputedStyle(title).fontFamily}`;
+  // the letters themselves, without side bearings: first name, the gap, last name
+  const a = context.measureText((first?.textContent ?? title.textContent ?? "").trim());
+  const b = context.measureText((last?.textContent ?? "").trim());
+  const ink = last
+    ? a.actualBoundingBoxLeft + a.width + GAP + b.actualBoundingBoxRight
+    : a.actualBoundingBoxLeft + a.actualBoundingBoxRight;
+  const available = title.parentElement?.clientWidth ?? 0; // the column: the h1 itself shrinks to its text
+  if (!ink || !available) return;
 
-    const root = ctx.sourceElement;
-    const group = root?.parentElement;
-    if (!root || !group?.matches('[data-select-group]')) return;
+  // quarter pixels: one pixel of font size is ~7px of width on a 10 letter name, too coarse to line up with the cards
+  const wanted = Math.floor(((100 * (available - STROKE)) / ink) * 4) / 4;
+  const fits = wanted >= MIN;
+  title.toggleAttribute("data-fit", fits); // one line only if it fits at MIN or more
+  // a name too long for one line goes back to the CSS size and wraps between first and last name
+  if (fits) title.style.setProperty("--name-size", `${Math.min(MAX, wanted)}px`);
+  else title.style.removeProperty("--name-size");
+};
 
-    for (const element of group.children) {
-        element.classList.remove('selected');
-        element.setAttribute('aria-pressed', 'false');
-    }
-    root.classList.add('selected');
-    root.setAttribute('aria-pressed', 'true');
-});
-
-
-// type the skill text in
-document.addEventListener('htmx:after:swap', (e) => {
-    const target = e.detail.ctx.target;
-    if (target instanceof HTMLElement && target.id === 'skill_content') {
-        typeIn(target, 8);
-    }
-});
-
-
-
-
-
-
-
-const root = document.documentElement;
-const header = document.querySelector<HTMLElement>("header");
-
-
-
-
-
-const menuButton = header?.querySelector<HTMLButtonElement>(".menu");
-const nav = header?.querySelector<HTMLElement>("nav");
-
-if (header && menuButton && nav) {
-  const desktop: MediaQueryList = window.matchMedia("(width >= 64rem)");
-
-  const isOpen = (): boolean => header.hasAttribute("data-open");
-
-  const setOpen = (open: boolean, focusButton = false): void => {
-    header.toggleAttribute("data-open", open);
-    menuButton.setAttribute("aria-expanded", String(open));
-    menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    if (!open && focusButton) menuButton.focus();
-  };
-
-  menuButton.addEventListener("click", () => setOpen(!isOpen()));
-
-  // close after picking a link
-  nav.addEventListener("click", (event: MouseEvent) => {
-    if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
+if (title) {
+  fit();
+  // Bungee changes the width once it has loaded. Until the name has its final size the column stays hidden (see the
+  // CSS), so nothing jumps; then everything fades in one after the other.
+  void document.fonts.ready.then(() => {
+    fit();
+    (title.parentElement ?? title).setAttribute("data-fitted", "");
   });
-
-  // close on click outside
-  document.addEventListener("click", (event: MouseEvent) => {
-    if (isOpen() && event.target instanceof Node && !header.contains(event.target)) setOpen(false);
-  });
-
-  // close on Escape and give focus back to the button
-  document.addEventListener("keydown", (event: KeyboardEvent) => {
-    if (event.key === "Escape" && isOpen()) setOpen(false, true);
-  });
-
-  // reset when resizing to desktop
-  desktop.addEventListener("change", (event: MediaQueryListEvent) => {
-    if (event.matches) setOpen(false);
-  });
-
-  // mark the current page
-  const clean = (path: string): string => path.replace(/\/$/, "") || "/";
-  const current: string = clean(location.pathname);
-
-  for (const link of nav.querySelectorAll<HTMLAnchorElement>("a:not(.mail)")) {
-    if (clean(new URL(link.href).pathname) === current) {
-      link.setAttribute("aria-current", "page");
-    }
-  }
+  new ResizeObserver(fit).observe(title.parentElement ?? title);
 }
-
-
-
-
-
-type Theme = "light" | "dark";
-
-const themeButton = header?.querySelector<HTMLButtonElement>(".theme");
-const systemDark: MediaQueryList = window.matchMedia("(prefers-color-scheme: dark)");
-const reduceMotion: MediaQueryList = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-const storedTheme = (): Theme | null => {
-  try {
-    const value = localStorage.getItem("theme");
-    return value === "light" || value === "dark" ? value : null;
-  } catch {
-    return null;
-  }
-};
-
-const storeTheme = (theme: Theme): void => {
-  try {
-    localStorage.setItem("theme", theme);
-  } catch {
-    // storage blocked (private mode etc.): the switch still works for this page
-  }
-};
-
-const currentTheme = (): Theme =>
-  root.dataset.theme === "dark" || root.dataset.theme === "light"
-    ? root.dataset.theme
-    : systemDark.matches ? "dark" : "light";
-
-const applyTheme = (theme: Theme): void => {
-  root.dataset.theme = theme;
-  themeButton?.setAttribute("aria-pressed", String(theme === "dark"));
-  themeButton?.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-};
-
-applyTheme(currentTheme());
-
-// follow the system setting until the visitor picks a theme
-systemDark.addEventListener("change", (event: MediaQueryListEvent) => {
-  if (!storedTheme()) applyTheme(event.matches ? "dark" : "light");
-});
-
-themeButton?.addEventListener("click", () => {
-  const next: Theme = currentTheme() === "dark" ? "light" : "dark";
-  storeTheme(next);
-
-  if (!("startViewTransition" in document) || reduceMotion.matches) {
-    applyTheme(next);
-    return;
-  }
-
-  // new theme grows as a circle out of the button (View Transitions API)
-  const box = themeButton.getBoundingClientRect();
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-
-  const transition = document.startViewTransition(() => applyTheme(next));
-  transition.ready
-    .then(() => {
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
-      );
-    })
-    .catch(() => {
-      // transition skipped: the theme is already applied
-    });
-});
-
-
-
-

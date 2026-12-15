@@ -2,7 +2,7 @@
     {
         "uiid": "rust",
         "icon": "<app-icon name=\"rust-lang\"></app-icon>",
-        "name": "⭐ Rust",
+        "name": "<app-icon name=\"heart\" red></app-icon> Rust",
         "desc": "A fast, memory-safe systems language that uses ownership and compile-time borrow checking instead of a garbage collector, preventing data races and many memory bugs while keeping C/C++-level performance.",
         "tags": [
             "preferred"
@@ -11,7 +11,7 @@
     {
         "uiid": "go",
         "icon": "<app-icon name=\"go-lang\"></app-icon>",
-        "name": "⭐ Go",
+        "name": "<app-icon name=\"star\" yellow></app-icon> Go",
         "desc": "A simple, compiled language designed for reliable and efficient software, with lightweight goroutines and channels making concurrency easy, plus fast builds and single-binary deployment.",
         "tags": [
             "preferred"
@@ -33,6 +33,20 @@
             "it's a Scripting Language",
             "use Go"
         ]
+    },
+    {
+        "uiid": "py",
+        "icon": "<app-icon name=\"py-lang\"></app-icon>",
+        "name": "Python",
+        "desc": "A high-level, interpreted scripting language with readable syntax, dynamic typing, and automatic memory management, widely used in automation, AI, data science, and backend development.",
+        "tags": []
+    },
+    {
+        "uiid": "julia",
+        "icon": "<app-icon name=\"julia-lang\"></app-icon>",
+        "name": "Julia",
+        "desc": "A high-level, dynamically typed, JIT-compiled language with automatic memory management and garbage collection, designed for high-performance scientific computing, numerical analysis, and data science.",
+        "tags": []
     },
     {
         "uiid": "ts",

@@ -2,8 +2,9 @@
 /.uiicons
 /public
 /target
+/temp
 node_modules
-/temp/app
+/temp/p1mo.db
 package-lock.json
 bun.lock
 Cargo.lock

@@ -1,0 +1,142 @@
+
+:root { --image-filter: none; }
+:root[data-theme="dark"] { --image-filter: brightness(0.82) saturate(0.92); }
+
+app-image {
+    @apply relative block overflow-hidden bg-(--background-1);
+    aspect-ratio: var(--ratio, auto);
+}
+
+app-image > img {
+    @apply absolute inset-0 size-full opacity-0 object-cover;
+    object-position: var(--pos, center);
+    filter: var(--image-filter);
+    transition: opacity 250ms ease;
+}
+
+app-image[fit="contain"] > img {
+    @apply object-contain;
+}
+
+app-image[data-state="ready"] > img {
+    @apply opacity-100;
+}
+
+app-image > .note {
+    @apply absolute inset-0 grid place-items-center overflow-hidden opacity-0 pointer-events-none select-none;
+    background-image:
+        linear-gradient(color-mix(in srgb, var(--rule, var(--background-3)) 20%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--rule, var(--background-3)) 20%, transparent) 1px, transparent 1px);
+    background-size: 0.5rem 0.5rem;
+    background-position: 0 0;
+}
+
+app-image[data-state="failed"] > .note {
+    @apply opacity-100;
+}
+
+app-image > .note .words {
+    font-family: var(--bungee);
+    @apply max-w-full px-3 text-center text-sm leading-5 text-(--primary) wrap-break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
+app-image > .note app-icon {
+    @apply inline-flex items-center justify-center size-4 text-(--text)/30;
+}
+
+app-image[data-view="short"] > .note .words {
+    @apply px-1 text-[10px] leading-3;
+    -webkit-line-clamp: 1;
+}
+
+app-image[data-view="icon"] > .note .words,
+app-image[data-view="text"] > .note app-icon,
+app-image[data-view="short"] > .note app-icon {
+    @apply hidden;
+}
+
+app-image[zoom][data-state="ready"],
+[data-gallery] app-image[data-state="ready"] {
+    @apply cursor-zoom-in;
+}
+
+app-image:focus-visible {
+    @apply outline-2 outline-offset-2 outline-(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    app-image > img { transition: none; }
+}
+
+
+
+html:has(dialog.shot-viewer[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+
+dialog.shot-viewer {
+    @apply m-auto p-0 border-0 bg-transparent text-(--text) max-w-none max-h-none overflow-visible;
+    width: min(94vw, 1600px);
+}
+
+dialog.shot-viewer::backdrop {
+    background: color-mix(in srgb, var(--background-0) 97%, transparent);
+    opacity: 1;
+    transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), display 500ms allow-discrete, overlay 500ms allow-discrete;
+}
+
+@starting-style {
+    dialog.shot-viewer[open]::backdrop { opacity: 0; }
+    dialog.shot-viewer[open] .count { opacity: 0; translate: 0 0.5rem; }
+    dialog.shot-viewer[open] .close { opacity: 0; translate: 0 0.5rem; }
+}
+
+dialog.shot-viewer[data-closing]::backdrop { opacity: 0; transition-duration: 420ms; }
+
+dialog.shot-viewer[data-closing] :is(.count, .close) {
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition-delay: 0ms;
+    transition-duration: 200ms;
+}
+
+dialog.shot-viewer img {
+    @apply block mx-auto w-auto h-auto max-w-full rounded-xl bg-(--background-1);
+    max-height: 88dvh;
+    cursor: pointer;
+    filter: var(--image-filter);
+    will-change: transform, clip-path;
+}
+
+dialog.shot-viewer .count {
+    font-family: var(--robo-mono);
+    @apply absolute left-0 -top-8 text-[11px] font-semibold tracking-wider tabular-nums text-(--text)/55;
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 400ms ease 350ms, translate 600ms cubic-bezier(0.16, 1, 0.3, 1) 350ms;
+}
+
+dialog.shot-viewer .close {
+    @apply absolute -top-10 right-0 size-9 rounded-md cursor-pointer text-(--text)/70;
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 400ms ease 400ms, translate 600ms cubic-bezier(0.16, 1, 0.3, 1) 400ms, color 150ms ease;
+}
+
+dialog.shot-viewer .close app-icon {
+    @apply absolute inset-0 m-auto inline-flex items-center justify-center size-4;
+}
+
+dialog.shot-viewer .close:is(:hover, :focus-visible) { @apply text-(--primary); }
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.shot-viewer::backdrop,
+    dialog.shot-viewer img,
+    dialog.shot-viewer .count,
+    dialog.shot-viewer .close { transition: none; }
+}

@@ -2,9 +2,17 @@
 
     <section class="heading">
         <div class="info">
-            <h1 class="title tap-target">Martin Bus</h1>
+            <h1 class="title">
+                <span class="first">Martin</span>
+                <span class="last">Bus</span>
+            </h1>
             <p class="sub">Software Engineer</p>
-            <p class="desc">Webservices, Desktop, Mobile and more.</p>
+            <p class="desc">
+                <span>Webservices</span>
+                <span>Desktop</span>
+                <span>Mobile</span>
+                <span>and more</span>
+            </p>
             <nav class="socials" aria-label="Profiles">
 
                 <a href="https://github.com/p1mo" target="_blank" rel="noopener noreferrer">
@@ -19,8 +27,6 @@
                     <app-icon name="game-controller"></app-icon>
                     <span class="name">Apex Legends</span>
                 </a>
-
-                <!--
                 <a href="https://jsr.io/@p1mo" target="_blank" rel="noopener noreferrer">
                     <app-icon name="jsr-brand"></app-icon>
                     <span class="name">jsr.io</span>
@@ -33,7 +39,6 @@
                     <app-icon name="crate-brand"></app-icon>
                     <span class="name">crates.io</span>
                 </a>
-                -->
 
             </nav>
         </div>
@@ -42,18 +47,18 @@
         </div>
     </section>
 
-    <section class="skill-list" aria-labelledby="skills-title">
+    <skill-selector class="skill-list" role="region" aria-labelledby="skills-title" src="/skill/{name}/" random speed="8">
         <h2 class="title" id="skills-title">Skills</h2>
-        <div data-select-group class="items">
+        <div class="items">
             {{#each skill_list}}
-                <button type="button" data-selectable class="item" aria-pressed="false" aria-controls="skill_content" hx-get="/skill/{{this.uiid}}" hx-target="#skill_content">
+                <button type="button" class="item" data-skill="{{this.uiid}}" aria-pressed="false">
                     {{{this.icon}}}
-                    <span class="name">{{this.name}}</span>
+                    <span class="name">{{{this.name}}}</span>
                 </button>
             {{/each}}
         </div>
-        <div class="console" id="skill_content" aria-live="polite"></div>
-    </section>
+        <div class="console"></div>
+    </skill-selector>
 
     <section class="langs" aria-labelledby="langs-title">
         <h2 class="title" id="langs-title">I Speak</h2>

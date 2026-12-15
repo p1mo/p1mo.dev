@@ -1,0 +1,156 @@
+{
+    "stats": {
+        "totalRepos": 1,
+        "totalStars": 1,
+        "totalForks": 1,
+        "totalCommits": 1,
+        "languages": {
+            "Rust": 1
+        },
+        "lastSyncedAt": "1970-01-01T12:00:00Z"
+    },
+
+    "repositories": [
+        {
+            "owner": "p1mo",
+            "repo": "uiicons",
+            "featured": true,
+            "development": "active",
+            "last_commit": "2026-12-14T12:00:00Z"
+        },
+        {
+            "owner": "p1mo",
+            "repo": "ufs",
+            "featured": false,
+            "development": "active",
+            "last_commit": "2026-12-14T12:00:00Z"
+        },
+        {
+            "owner": "p1mo",
+            "repo": "sawe",
+            "featured": false,
+            "development": "active",
+            "last_commit": "2026-12-14T12:00:00Z"
+        },
+        {
+            "owner": "blockz-code",
+            "repo": "plugins-rs",
+            "featured": false,
+            "development": "blocked",
+            "last_commit": "2026-12-14T12:00:00Z"
+        },
+        {
+            "owner": "blockz-code",
+            "repo": "zeroui-rs",
+            "featured": false,
+            "development": "cancelled",
+            "last_commit": "2026-12-14T12:00:00Z"
+        },
+        {
+            "owner": "blockz-code",
+            "repo": "ffbins-rs",
+            "featured": false,
+            "development": "archived",
+            "last_commit": "2026-12-14T12:00:00Z"
+        }
+    ],
+
+    "timeline": [
+        {
+            "date": "2026-10-20",
+            "title": "p1mo.dev",
+            "description": "Started building my personal developer portfolio at p1mo.dev.",
+            "type": "milestone",
+            "link": ""
+        }
+    ],
+
+    "showcase": [
+        {
+            "slug": "uiicons",
+            "title": "UIICONS",
+            "summary": "Simplifies icon integration, embedding, and management in Rust applications.",
+            "problem": "UI icons can cause loading delays, layout shifts, inconsistent rendering, missing assets, and unnecessary runtime overhead.",
+            "solution": "`uiicons` centralizes icon management, simplifies integration, and provides reliable, consistent icon rendering with less runtime complexity.",
+            "tags": [
+                "Rust",
+                "SVG",
+                "Icon Management",
+                "Asset Embedding",
+                "Build-Time Processing"
+            ],
+            "repoRef": {
+                "owner": "p1mo",
+                "repo": "uiicons"
+            },
+            "liveUrl": "",
+            "screenshots": [
+                "/static/uiicons-brand-package.jpg"
+            ],
+            "featured": true,
+            "order": 1
+        },
+        {
+            "slug": "ufs",
+            "title": "UFS - Unified File System",
+            "summary": "Unifies filesystem access, embedded assets, and archive handling.",
+            "problem": "Applications often need to embed static assets, manage files, and access resources without relying on external files or complicated asset-loading mechanisms.",
+            "solution": "UFS provides a unified file and asset management system, simplifying how files are embedded, accessed, and loaded directly from disk.",
+            "tags": [
+                "Rust",
+                "Filesystem",
+                "Asset Embedding",
+                "File I/O",
+                "Archive Support",
+                "Remote Storage"
+            ],
+            "repoRef": {
+                "owner": "p1mo",
+                "repo": "ufs"
+            },
+            "liveUrl": "",
+            "screenshots": [
+                "/static/ufs-brand-package.jpg"
+            ],
+            "featured": false
+        },
+        {
+            "slug": "sawe",
+            "title": "SAWE - Salvos Awesome Web Engine",
+            "summary": "A modular Salvo toolkit for building modern web applications with integrated server, database, templates, and SEO capabilities.",
+            "problem": "Building modern web applications often requires integrating separate solutions for HTTP/3, TLS, databases, templates, icons, SEO, and API documentation.",
+            "solution": "sawe combines these capabilities into one modular Rust toolkit, simplifying web server setup and providing reusable integrations with optional features.",
+            "tags": [
+                "Rust",
+                "Salvo",
+                "QUIC",
+                "TLS",
+                "SQLx",
+                "Handlebars",
+                "UFS",
+                "UIICONS",
+                "SEO",
+                "Schema.org",
+                "JSON-LD",
+                "OpenAPI"
+            ],
+            "repoRef": {
+                "owner": "p1mo",
+                "repo": "sawe"
+            },
+            "liveUrl": "",
+            "screenshots": [
+                "/static/sawe-brand-package.jpg"
+            ],
+            "featured": false
+        }
+    ],
+
+    "references": [
+        {
+            "title": "Explore My Developer Portfolio",
+            "type": "resource",
+            "note": "Discover my projects, open-source work, skills, and everything I'm building as a developer."
+        }
+    ]
+}

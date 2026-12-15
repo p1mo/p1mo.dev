@@ -1,0 +1,206 @@
+<div class="ref-container">
+
+    {{!-- no visible page title; the heading stays for screen readers and the document outline --}}
+    <h1 class="sr-only">My References</h1>
+
+    {{!-- the numbers count up on load (CSS only); a number that is 0 or missing is left out; the bar is sized by the language values --}}
+    <section class="ref-stats" aria-label="GitHub in numbers">
+        <dl>
+            {{#if stats.totalRepos}}<div><dt>Repositories</dt><dd><span class="n" style="--to: {{stats.totalRepos}}">{{stats.totalRepos}}</span></dd></div>{{/if}}
+            {{#if stats.publicRepos}}<div><dt>Public</dt><dd><span class="n" style="--to: {{stats.publicRepos}}">{{stats.publicRepos}}</span></dd></div>{{/if}}
+            {{#if stats.totalStars}}<div><dt>Stars</dt><dd><span class="n" style="--to: {{stats.totalStars}}">{{stats.totalStars}}</span></dd></div>{{/if}}
+            {{#if stats.totalForks}}<div><dt>Forks</dt><dd><span class="n" style="--to: {{stats.totalForks}}">{{stats.totalForks}}</span></dd></div>{{/if}}
+            {{#if stats.totalCommits}}<div><dt>Commits</dt><dd><span class="n" style="--to: {{stats.totalCommits}}">{{stats.totalCommits}}</span></dd></div>{{/if}}
+            {{#if stats.totalContributions}}<div><dt>Contributions</dt><dd><span class="n" style="--to: {{stats.totalContributions}}">{{stats.totalContributions}}</span></dd></div>{{/if}}
+            {{!-- more numbers: "extra" in the file, or added by the on_stats hook --}}
+            {{#each stats.extra}}{{#if this}}<div><dt>{{@key}}</dt><dd><span class="n" style="--to: {{this}}">{{this}}</span></dd></div>{{/if}}{{/each}}
+        </dl>
+
+        {{!-- sorted biggest first by the Rust side; the CSS hides this block when there are no languages --}}
+        <div class="langs">
+            <div class="bar" aria-hidden="true">
+                {{#each stats.languages}}<i data-lang="{{this.slug}}" style="--v: {{this.value}}" title="{{this.name}}"></i>{{/each}}
+            </div>
+            <ul class="legend">
+                {{#each stats.languages}}<li data-lang="{{this.slug}}"><i aria-hidden="true"></i>{{this.name}}{{#if this.percent}} <b>{{this.percent}}%</b>{{/if}}</li>{{/each}}
+            </ul>
+        </div>
+
+        {{#if stats.lastSyncedAt}}
+            <p class="synced">synced <time datetime="{{stats.lastSyncedAt}}">{{stats.lastSyncedLabel}}</time></p>
+        {{/if}}
+    </section>
+
+    {{#if showcase}}
+        <section class="ref-section" aria-labelledby="ref-showcase">
+            <h2 class="ref-title" id="ref-showcase">Showcase</h2>
+            <div class="ref-showcase">
+                {{#each showcase}}
+                    <article class="case{{#if this.featured}} featured{{/if}}" id="{{this.slug}}"{{#if this.status}} data-dev="{{this.status.tone}}"{{/if}}>
+                        <div class="text">
+                            <p class="meta"><span class="num" aria-hidden="true"></span>{{#if this.featured}}<span class="kicker">Featured</span>{{/if}}</p>
+
+                            <div class="head">
+                                <h3 class="name">
+                                    <span class="main">{{this.titleMain}}</span>
+                                    {{#if this.titleSub}}<span class="sub">{{this.titleSub}}</span>{{/if}}
+                                </h3>
+                                {{#if this.summary}}<p class="summary">{{{this.summaryHtml}}}</p>{{/if}}
+                            </div>
+
+                            <div class="details">
+                                {{#if this.tags}}
+                                    <ul class="tags" aria-label="Tags">
+                                        {{#each this.tags}}<li>{{this}}</li>{{/each}}
+                                    </ul>
+                                {{/if}}
+
+                                {{!-- the repository link is the only thing that reacts to the pointer; the development state and the
+                                      last commit stand next to it as plain badges --}}
+                                <div class="aside">
+                                    {{#if (or this.status this.repoRef.repo this.liveUrl)}}
+                                        <div class="buttons">
+                                            {{#if this.repoRef.repo}}
+                                                <a class="btn" href="https://github.com/{{this.repoRef.owner}}/{{this.repoRef.repo}}" target="_blank" rel="noopener noreferrer">
+                                                    <app-icon name="gh-brand"></app-icon>
+                                                    <span class="path">{{this.repoRef.owner}}/{{this.repoRef.repo}}</span>
+                                                    <app-icon class="arrow" name="arrow-square-out"></app-icon>
+                                                </a>
+                                            {{/if}}
+                                            {{#if this.liveUrl}}
+                                                <a class="btn" href="{{this.liveUrl}}" target="_blank" rel="noopener noreferrer">
+                                                    <app-icon name="globe"></app-icon>
+                                                    <span class="path">Live</span>
+                                                    <app-icon class="arrow" name="arrow-square-out"></app-icon>
+                                                </a>
+                                            {{/if}}
+                                            {{#if this.status}}
+                                                <span class="badges">
+                                                    {{#unless (eq this.status.tone "unknown")}}<span class="badge state"><i aria-hidden="true"></i>{{this.status.label}}</span>{{/unless}}
+                                                    {{#if this.status.lastCommitDate}}<span class="badge commit"><app-icon name="git-commit"></app-icon><span class="sr">last commit </span><time datetime="{{this.status.lastCommitDate}}">{{this.status.lastCommitDate}}</time></span>{{/if}}
+                                                </span>
+                                            {{/if}}
+                                        </div>
+                                    {{/if}}
+                                </div>
+                            </div>
+                        </div>
+
+                        {{#*inline "cover"}}
+                            <div class="cover" aria-hidden="true">
+                                {{#if this.repoRef.repo}}<span class="path">{{this.repoRef.owner}}/{{this.repoRef.repo}}</span>{{/if}}
+                                <span class="slug">{{#if this.slug}}{{this.slug}}{{else}}{{this.titleMain}}{{/if}}</span>
+                                {{#if this.tags}}<span class="count">{{#each this.tags}}{{#if @first}}{{this}}{{/if}}{{/each}}</span>{{/if}}
+                            </div>
+                        {{/inline}}
+
+                        {{!-- screenshots are optional: without any, a cover drawn from the data takes their place --}}
+                        {{#if this.screenshots}}
+                            <div class="shots" data-gallery role="group" aria-label="Screenshots of {{this.titleMain}}">
+                                {{#each this.screenshots}}
+                                    <app-image src="{{this}}" alt="{{../titleMain}}, screenshot {{@index}}" fallback="{{../titleMain}}"></app-image>
+                                {{/each}}
+                            </div>
+                        {{else}}
+                            {{> cover}}
+                        {{/if}}
+                    </article>
+                {{/each}}
+            </div>
+        </section>
+    {{/if}}
+
+    {{!-- repositories, one block per owner; owner and repo are enough, everything else is optional --}}
+    {{#if repositoryGroups}}
+        <section class="ref-section" aria-labelledby="ref-repos">
+            <h2 class="ref-title" id="ref-repos">Repositories</h2>
+            <div class="ref-repos">
+                {{#each repositoryGroups}}
+                    <div class="group">
+                        <div class="who">
+                            <h3 class="owner">{{this.owner}}</h3>
+                            <p class="count">{{this.count}} {{#if this.active}}<span>· {{this.active}} active</span>{{/if}}</p>
+                        </div>
+                        <ul class="list">
+                            {{#each this.repositories}}
+                                <li>
+                                    <a class="repo{{#if this.featured}} featured{{/if}}" data-dev="{{this.developmentTone}}" href="https://github.com/{{this.owner}}/{{this.repo}}" target="_blank" rel="noopener noreferrer">
+                                        <span class="main">
+                                            <span class="name">{{this.repo}}{{#if this.featured}}<b class="kicker">Featured</b>{{/if}}</span>
+                                            {{#if this.description}}<span class="desc">{{this.description}}</span>{{/if}}
+                                        </span>
+                                        <span class="meta">
+                                            <span class="dev"><i aria-hidden="true"></i>{{this.developmentLabel}}</span>
+                                            {{#if this.language}}<span class="lang">{{this.language}}</span>{{/if}}
+                                            {{#if this.stars}}<span class="stars" title="Stars"><app-icon name="star"></app-icon>{{this.stars}}</span>{{/if}}
+                                            {{#if this.forks}}<span class="forks" title="Forks"><app-icon name="git-fork"></app-icon>{{this.forks}}</span>{{/if}}
+                                            {{#if this.lastCommitDate}}<time class="updated" datetime="{{this.lastCommitDate}}" title="Last commit">{{this.lastCommitDate}}</time>{{else if this.updatedAt}}<span class="updated" title="Last push">{{this.updatedAt}}</span>{{/if}}
+                                        </span>
+                                        <app-icon class="arrow" name="arrow-square-out"></app-icon>
+                                    </a>
+                                </li>
+                            {{/each}}
+                        </ul>
+                    </div>
+                {{/each}}
+            </div>
+        </section>
+    {{/if}}
+
+    {{#if timeline}}
+        <section class="ref-section" aria-labelledby="ref-timeline">
+            <h2 class="ref-title" id="ref-timeline">Timeline</h2>
+            <ol class="rows ref-timeline">
+                {{#each timeline}}
+                    <li class="row" data-type="{{this.type}}">
+                        <time class="date">{{this.date}}</time>
+                        <div class="main">
+                            <h3 class="name">
+                                {{#if this.link}}
+                                    <a href="{{this.link}}" target="_blank" rel="noopener noreferrer">{{this.title}}<app-icon name="arrow-square-out"></app-icon></a>
+                                {{else}}
+                                    {{this.title}}
+                                {{/if}}
+                            </h3>
+                            {{#if this.description}}<p class="desc">{{this.description}}</p>{{/if}}
+                        </div>
+                        <span class="type">{{this.type}}</span>
+                    </li>
+                {{/each}}
+            </ol>
+        </section>
+    {{/if}}
+
+    {{#if references}}
+        <section class="ref-section" aria-labelledby="ref-links">
+            <h2 class="ref-title" id="ref-links">Worth a read</h2>
+            <nav class="rows ref-links" aria-label="Worth a read">
+                {{#each references}}
+                    {{#*inline "refrow"}}
+                        {{!-- the image is optional: without one, or when it does not load, app-image shows the icon --}}
+                        <span class="thumb" aria-hidden="true">
+                            <app-image {{#if this.image}}src="{{this.image}}" zoom {{/if}}icon="globe"></app-image>
+                        </span>
+                        <span class="main">
+                            <span class="name">{{this.title}}</span>
+                            {{#if this.note}}<span class="desc">{{this.note}}</span>{{/if}}
+                        </span>
+                        <span class="type">{{this.type}}</span>
+                        {{#if this.url}}<app-icon class="arrow" name="arrow-square-out"></app-icon>{{/if}}
+                    {{/inline}}
+                    {{!-- an entry without a link is a plain row: no link, no arrow, no hover --}}
+                    {{#if this.url}}
+                        <a class="row" href="{{this.url}}" target="_blank" rel="noopener noreferrer" data-type="{{this.type}}">
+                            {{> refrow}}
+                        </a>
+                    {{else}}
+                        <div class="row" data-type="{{this.type}}">
+                            {{> refrow}}
+                        </div>
+                    {{/if}}
+                {{/each}}
+            </nav>
+        </section>
+    {{/if}}
+
+</div>

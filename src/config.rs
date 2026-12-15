@@ -7,6 +7,7 @@ pub struct Config {
     pub tls_cert: String,
     pub tls_key: String,
     pub parker: Option<Parker>,
+    pub github: Vec<String>,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]

@@ -5,6 +5,7 @@ mod eastergg;
 mod history;
 mod home;
 mod projects;
+pub mod references;
 
 use crate::{AssetsKind, Error, JsonDBDepotExt, Language};
 
@@ -88,17 +89,13 @@ pub fn router() -> Router {
             Router::new()
                 .push(Router::with_path("icons/{filename}").get(icons_endpoint))
         })
-        // Rest API
-        .push({
-            Router::new()
-                .push(Router::with_path("skill/{id}").get(skill_finder))
-        })
         // Website Routes
         .push({
             let eid = regex::Regex::new(r"^[0-9]+$").unwrap();
             salvo::routing::PathFilter::register_wisp_regex("eid", eid);
 
             Router::with_hoop(limiter)
+                .push(Router::with_path("skill/{id}").get(skill_finder))
                 .push(Router::with_path("easter-egg/{id:eid}").get(eastergg::init_default))
         })
         // Website Routes
@@ -107,5 +104,6 @@ pub fn router() -> Router {
                 .push(Router::new().get(home::init_default))
                 .push(Router::with_path("history").get(history::init_default))
                 .push(Router::with_path("projects").get(projects::init_default))
+                .push(Router::with_path("references").get(references::init_default))
         })
 }

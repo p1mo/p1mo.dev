@@ -73,10 +73,7 @@
     <link rel="stylesheet" href="../css/main.css">
 
     <script>
-        try {
-            const saved = localStorage.getItem("theme");
-            document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        } catch {}
+        (function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#10141b":"#f4efe6")}catch(e){}})();
     </script>
 
 </head>
@@ -87,6 +84,7 @@
             <nav id="header-nav">
                 <a href="/">Home</a>
                 <a href="/projects">Projects</a>
+                <a href="/references">References</a>
                 <a href="/history">History</a>
                 <a class="mail" href="mailto:p1mo@vemox.de">p1mo@vemox.de</a>
             </nav>
@@ -94,7 +92,7 @@
                 <a href="mailto:p1mo@vemox.de">p1mo@vemox.de</a>
             </div>
             <div class="tools">
-                <button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark theme">
+                <button class="theme" type="button" reveal="tiles" aria-pressed="false" aria-label="Switch to dark theme">
                     <app-icon class="sun" name="sun"></app-icon>
                     <app-icon class="moon" name="moon"></app-icon>
                 </button>

@@ -1,8 +1,9 @@
+
 :root,
 :root[data-theme="light"] {
     color-scheme: light;
 
-    --text: #201812;
+    --text: #271d16;
 
     --background-0: #fdf9f4;
     --background-1: #f6f0e8;
@@ -11,6 +12,16 @@
 
     --primary: #7e4e26;
     --secondary: #397421;
+
+    --icon-yellow: #a67000;
+    --icon-orange: #c0521a;
+    --icon-red: #b3382c;
+    --icon-pink: #ad3f78;
+    --icon-purple: #7648ad;
+    --icon-blue: #2a66ae;
+    --icon-teal: #1b7770;
+    --icon-green: #397421;
+    --icon-grey: #7d6f62;
 
     --shadow: rgba(39, 29, 22, 0.08) 0 10px 15px -3px, rgba(39, 29, 22, 0.04) 0 4px 6px -2px;
 }
@@ -27,6 +38,16 @@
 
     --primary: #dca87c;
     --secondary: #8cd472;
+
+    --icon-yellow: #f2c14e;
+    --icon-orange: #f09459;
+    --icon-red: #f07d6d;
+    --icon-pink: #ee90bb;
+    --icon-purple: #bb9bf2;
+    --icon-blue: #80b5f2;
+    --icon-teal: #6fd2c8;
+    --icon-green: #8cd472;
+    --icon-grey: #a89b8d;
 
     --shadow: rgba(0, 0, 0, 0.45) 0 10px 15px -3px, rgba(0, 0, 0, 0.3) 0 4px 6px -2px;
 }
@@ -45,6 +66,16 @@
         --primary: #dca87c;
         --secondary: #8cd472;
 
+        --icon-yellow: #f2c14e;
+        --icon-orange: #f09459;
+        --icon-red: #f07d6d;
+        --icon-pink: #ee90bb;
+        --icon-purple: #bb9bf2;
+        --icon-blue: #80b5f2;
+        --icon-teal: #6fd2c8;
+        --icon-green: #8cd472;
+        --icon-grey: #a89b8d;
+
         --shadow: rgba(0, 0, 0, 0.45) 0 10px 15px -3px, rgba(0, 0, 0, 0.3) 0 4px 6px -2px;
     }
 }
@@ -54,6 +85,16 @@
     animation: none;
     mix-blend-mode: normal;
 }
+
+app-icon:is([yellow], [color="yellow"]) { color: var(--icon-yellow); }
+app-icon:is([orange], [color="orange"]) { color: var(--icon-orange); }
+app-icon:is([red], [color="red"])       { color: var(--icon-red); }
+app-icon:is([pink], [color="pink"])     { color: var(--icon-pink); }
+app-icon:is([purple], [color="purple"]) { color: var(--icon-purple); }
+app-icon:is([blue], [color="blue"])     { color: var(--icon-blue); }
+app-icon:is([teal], [color="teal"])     { color: var(--icon-teal); }
+app-icon:is([green], [color="green"])   { color: var(--icon-green); }
+app-icon:is([grey], [color="grey"])     { color: var(--icon-grey); }
 
 
 :root {
