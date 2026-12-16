@@ -1,4 +1,4 @@
-{{!-- one segment per leaf task, at any depth --}}
+
 {{#*inline "task-leaves"}}
     {{#if this.tasks}}
         {{#each this.tasks}}{{> task-leaves}}{{/each}}
@@ -7,7 +7,7 @@
     {{/if}}
 {{/inline}}
 
-{{!-- a task; a task with tasks renders itself again for each child --}}
+
 {{#*inline "task-node"}}
     {{#if this.tasks}}
         <li class="parent">

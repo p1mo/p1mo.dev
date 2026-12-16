@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1450" viewBox="0 0 1200 1450" role="img" aria-labelledby="title description">
+  <title id="title">p1mo.dev architecture and data flow</title>
+  <desc id="description">A browser sends an HTTPS request to a Rust application built with Salvo and the sawe toolkit for Salvo. The application combines structured portfolio JSON and embedded Vite assets with routes and Handlebars templates to render HTML. A scheduled GitHub pipeline synchronizes repository, commit, and language data, persists it in SQLite, and feeds the References metrics.</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#172238" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#69C9DB"/>
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#A9A5F5"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#81CBAA"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#E6B96F"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .eyebrow { font-size: 13px; font-weight: 750; letter-spacing: 1.55px; }
+      .body { font-size: 15px; font-weight: 450; }
+      .muted { fill: #AAB8CA; }
+      .route-label { font-size: 12px; font-weight: 750; letter-spacing: 1.05px; }
+      .card-title { font-size: 21px; font-weight: 700; }
+      .pipeline-title { font-size: 18px; font-weight: 700; }
+      .pipeline-detail { font-size: 14px; font-weight: 450; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="1450" rx="24" fill="#080E1B"/>
+  <rect width="1200" height="1450" rx="24" fill="url(#grid)" opacity="0.34"/>
+  <rect x="1" y="1" width="1198" height="1448" rx="23" fill="none" stroke="#26354D" stroke-width="2"/>
+
+  <!-- Heading -->
+  <text x="64" y="76" fill="#79CFE0" class="eyebrow">P1MO.DEV  /  SYSTEM MAP</text>
+  <text x="64" y="137" fill="#F0F4FA" font-size="42" font-weight="750" letter-spacing="-1.1">Inside the p1mo.dev architecture.</text>
+  <text x="64" y="177" fill="#AAB8CA" font-size="18" font-weight="450">A server-rendered portfolio, backed by embedded content and a scheduled GitHub data pipeline.</text>
+
+  <!-- Visitor / browser -->
+  <g>
+    <rect x="400" y="220" width="400" height="118" rx="15" fill="#101C2C" stroke="#69C9DB" stroke-width="1.7"/>
+    <path d="M404 244V314" fill="none" stroke="#69C9DB" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="440" cy="253" r="7" fill="#69C9DB"/>
+    <text x="460" y="258" fill="#86D6E4" class="eyebrow">VISITOR</text>
+    <text x="432" y="295" fill="#F0F4FA" font-size="28" font-weight="750">Browser</text>
+    <text x="432" y="320" fill="#AAB8CA" font-size="16">HTTPS request / response</text>
+  </g>
+
+  <!-- Main request-delivery area -->
+  <rect x="55" y="410" width="1090" height="420" rx="17" fill="#0D1423" stroke="#35445F" stroke-width="1.5"/>
+  <rect x="75" y="445" width="245" height="350" rx="13" fill="#0D1926" stroke="#426B66" stroke-width="1.4"/>
+  <rect x="345" y="445" width="515" height="350" rx="13" fill="#10182A" stroke="#4A527C" stroke-width="1.4"/>
+  <rect x="885" y="445" width="235" height="350" rx="13" fill="#0D1926" stroke="#426B66" stroke-width="1.4"/>
+
+  <text x="98" y="480" fill="#81CBAA" class="eyebrow">CONTENT SOURCES</text>
+  <text x="370" y="480" fill="#A9A5F5" class="eyebrow">01  /  REQUEST DELIVERY</text>
+  <text x="910" y="480" fill="#81CBAA" class="eyebrow">CLIENT RESPONSE</text>
+
+  <!-- Content source cards -->
+  <g>
+    <rect x="95" y="510" width="205" height="110" rx="11" fill="#12251F" stroke="#578C78" stroke-width="1.4"/>
+    <text x="114" y="539" fill="#8ED5B4" class="eyebrow" font-size="12">CONTENT MODEL</text>
+    <text x="114" y="572" fill="#ECF6F0" class="card-title">Portfolio JSON</text>
+    <text x="114" y="594" fill="#A8BDB2" font-size="14">Projects · history</text>
+    <text x="114" y="612" fill="#A8BDB2" font-size="14">References</text>
+  </g>
+  <g>
+    <rect x="95" y="645" width="205" height="110" rx="11" fill="#12251F" stroke="#578C78" stroke-width="1.4"/>
+    <text x="114" y="674" fill="#8ED5B4" class="eyebrow" font-size="12">BUILD OUTPUT</text>
+    <text x="114" y="707" fill="#ECF6F0" class="card-title">Vite assets</text>
+    <text x="114" y="729" fill="#A8BDB2" font-size="14">Embedded frontend</text>
+    <text x="114" y="747" fill="#A8BDB2" font-size="14">bundle</text>
+  </g>
+
+  <!-- Application cards -->
+  <g>
+    <rect x="370" y="510" width="215" height="110" rx="11" fill="#171D37" stroke="#777BC0" stroke-width="1.4"/>
+    <text x="390" y="539" fill="#B8B8FA" class="eyebrow" font-size="12">WEB FRAMEWORK</text>
+    <text x="390" y="573" fill="#F0F1FF" font-size="25" font-weight="750">Salvo 1.3</text>
+    <text x="390" y="596" fill="#B5B8D3" font-size="14">Routing · handlers</text>
+    <text x="390" y="614" fill="#B5B8D3" font-size="14">middleware</text>
+  </g>
+  <g>
+    <rect x="620" y="510" width="215" height="110" rx="11" fill="#211B35" stroke="#A18ACB" stroke-width="1.4"/>
+    <text x="640" y="539" fill="#C8B3F0" class="eyebrow" font-size="12">TOOLKIT FOR SALVO</text>
+    <text x="640" y="573" fill="#F4EEFF" font-size="25" font-weight="750">sawe</text>
+    <text x="640" y="596" fill="#C2B5D4" font-size="14">Server · templates</text>
+    <text x="640" y="614" fill="#C2B5D4" font-size="14">database · resources</text>
+  </g>
+  <g>
+    <rect x="420" y="665" width="365" height="110" rx="11" fill="#171D37" stroke="#777BC0" stroke-width="1.4"/>
+    <text x="443" y="694" fill="#B8B8FA" class="eyebrow" font-size="12">PAGE COMPOSITION</text>
+    <text x="443" y="728" fill="#F0F1FF" font-size="22" font-weight="750">Routes + Handlebars</text>
+    <text x="443" y="753" fill="#B5B8D3" font-size="15">Structured content → server-rendered HTML</text>
+  </g>
+
+  <!-- Response card -->
+  <g>
+    <rect x="905" y="540" width="195" height="140" rx="11" fill="#12251F" stroke="#578C78" stroke-width="1.4"/>
+    <text x="924" y="572" fill="#8ED5B4" class="eyebrow" font-size="12">HTTP RESPONSE</text>
+    <text x="924" y="608" fill="#ECF6F0" font-size="20" font-weight="700">Rendered pages</text>
+    <text x="924" y="634" fill="#A8BDB2" font-size="14">HTML + embedded</text>
+    <text x="924" y="654" fill="#A8BDB2" font-size="14">assets</text>
+  </g>
+
+  <!-- Static request and content routes -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M600 338V385H478V510" stroke="#69C9DB" stroke-width="2.2" marker-end="url(#arrow-cyan)"/>
+    <path d="M320 650H355V720H420" stroke="#81CBAA" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+    <path d="M478 620V665" stroke="#A9A5F5" stroke-width="2.2" marker-end="url(#arrow-violet)"/>
+    <path d="M728 620V642H700V665" stroke="#A9A5F5" stroke-width="2.2" marker-end="url(#arrow-violet)"/>
+    <path d="M785 720H870V610H905" stroke="#81CBAA" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+    <path d="M1100 610H1130V280H800" stroke="#69C9DB" stroke-width="2.2" marker-end="url(#arrow-cyan)"/>
+  </g>
+
+  <!-- Route labels -->
+  <g class="route-label">
+    <text x="620" y="375" fill="#86D6E4">HTTPS REQUEST</text>
+    <text x="400" y="638" fill="#8ED5B4" text-anchor="middle">CONTENT + ASSETS</text>
+    <text x="846" y="700" fill="#8ED5B4" text-anchor="middle">RENDER</text>
+    <text x="965" y="263" fill="#86D6E4" text-anchor="middle">HTML + ASSETS</text>
+  </g>
+
+  <!-- Animated flow markers; static routes remain readable without animation -->
+  <g>
+    <circle r="4" fill="#B8F2FA"><animateMotion dur="2.8s" repeatCount="indefinite" path="M600 338V385H478V510"/></circle>
+    <circle r="3.8" fill="#B6E9CE"><animateMotion dur="3.2s" repeatCount="indefinite" path="M320 650H355V720H420"/></circle>
+    <circle r="4" fill="#B8F2FA"><animateMotion dur="3.5s" repeatCount="indefinite" path="M1100 610H1130V280H800"/></circle>
+  </g>
+
+  <!-- GitHub metrics pipeline -->
+  <rect x="55" y="900" width="1090" height="470" rx="17" fill="#111927" stroke="#66583D" stroke-width="1.5"/>
+  <text x="85" y="953" fill="#E6B96F" class="eyebrow">02  /  GITHUB METRICS PIPELINE</text>
+  <text x="85" y="984" fill="#AEB8C7" font-size="17">An initial sync, followed by hourly updates — from GitHub API to References.</text>
+
+  <!-- Pipeline connectors -->
+  <g fill="none" stroke="#B18A50" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow-amber)">
+    <path d="M260 1120H295"/>
+    <path d="M475 1120H510"/>
+    <path d="M690 1120H725"/>
+    <path d="M905 1120H940"/>
+  </g>
+
+  <!-- Pipeline cards -->
+  <g>
+    <rect x="80" y="1050" width="180" height="145" rx="11" fill="#282116" stroke="#A17D47" stroke-width="1.4"/>
+    <text x="98" y="1083" fill="#E6BD7C" class="eyebrow" font-size="12">SCHEDULE</text>
+    <text x="98" y="1120" fill="#FBF2E3" class="pipeline-title">Startup + hourly</text>
+    <text x="98" y="1154" fill="#C9B99E" class="pipeline-detail">Background sync</text>
+  </g>
+  <g>
+    <rect x="295" y="1050" width="180" height="145" rx="11" fill="#282116" stroke="#A17D47" stroke-width="1.4"/>
+    <text x="313" y="1083" fill="#E6BD7C" class="eyebrow" font-size="12">SOURCE</text>
+    <text x="313" y="1120" fill="#FBF2E3" class="pipeline-title">GitHub REST API</text>
+    <text x="313" y="1154" fill="#C9B99E" class="pipeline-detail">Repos · commits</text>
+    <text x="313" y="1175" fill="#C9B99E" class="pipeline-detail">language data</text>
+  </g>
+  <g>
+    <rect x="510" y="1050" width="180" height="145" rx="11" fill="#282116" stroke="#A17D47" stroke-width="1.4"/>
+    <text x="528" y="1083" fill="#E6BD7C" class="eyebrow" font-size="12">PROCESSING</text>
+    <text x="528" y="1120" fill="#FBF2E3" class="pipeline-title">Sync + aggregate</text>
+    <text x="528" y="1154" fill="#C9B99E" class="pipeline-detail">Normalize · compare</text>
+    <text x="528" y="1175" fill="#C9B99E" class="pipeline-detail">aggregate totals</text>
+  </g>
+  <g>
+    <rect x="725" y="1050" width="180" height="145" rx="11" fill="#282116" stroke="#A17D47" stroke-width="1.4"/>
+    <text x="743" y="1083" fill="#E6BD7C" class="eyebrow" font-size="12">PERSISTENCE</text>
+    <text x="743" y="1120" fill="#FBF2E3" font-size="20" font-weight="700">SQLite</text>
+    <text x="743" y="1154" fill="#C9B99E" class="pipeline-detail">Repos · commits</text>
+    <text x="743" y="1175" fill="#C9B99E" class="pipeline-detail">language data</text>
+  </g>
+  <g>
+    <rect x="940" y="1050" width="180" height="145" rx="11" fill="#282116" stroke="#A17D47" stroke-width="1.4"/>
+    <text x="958" y="1083" fill="#E6BD7C" class="eyebrow" font-size="12">PRESENTATION</text>
+    <text x="958" y="1120" fill="#FBF2E3" font-size="18" font-weight="700">References</text>
+    <text x="958" y="1143" fill="#FBF2E3" font-size="18" font-weight="700">metrics</text>
+    <text x="958" y="1175" fill="#C9B99E" class="pipeline-detail">Portfolio statistics</text>
+  </g>
+
+  <!-- Animated pipeline markers -->
+  <g>
+    <circle r="3.8" fill="#F5D79E"><animateMotion dur="1.5s" repeatCount="indefinite" path="M260 1120H295"/></circle>
+    <circle r="3.8" fill="#F5D79E"><animateMotion dur="1.5s" repeatCount="indefinite" path="M475 1120H510"/></circle>
+    <circle r="3.8" fill="#F5D79E"><animateMotion dur="1.5s" repeatCount="indefinite" path="M690 1120H725"/></circle>
+    <circle r="3.8" fill="#F5D79E"><animateMotion dur="1.5s" repeatCount="indefinite" path="M905 1120H940"/></circle>
+  </g>
+
+  <!-- Feedback route from stored metrics to rendered References page -->
+  <path d="M1030 1050V1028H1160V865H805V720H785" fill="none" stroke="#E6B96F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <text x="1005" y="855" fill="#E6BD7C" class="route-label" text-anchor="middle">METRICS → REFERENCES</text>
+  <circle r="4" fill="#FFE2AE"><animateMotion dur="3.8s" repeatCount="indefinite" path="M1030 1050V1028H1160V865H805V720H785"/></circle>
+
+  <!-- Legend -->
+  <g font-size="12" font-weight="750" letter-spacing="0.7">
+    <circle cx="95" cy="1300" r="5" fill="#69C9DB"/><text x="110" y="1305" fill="#AAB8CA">REQUEST / RESPONSE</text>
+    <circle cx="345" cy="1300" r="5" fill="#A9A5F5"/><text x="360" y="1305" fill="#AAB8CA">APPLICATION</text>
+    <circle cx="535" cy="1300" r="5" fill="#81CBAA"/><text x="550" y="1305" fill="#AAB8CA">CONTENT &amp; ASSETS</text>
+    <circle cx="780" cy="1300" r="5" fill="#E6B96F"/><text x="795" y="1305" fill="#AAB8CA">GITHUB DATA</text>
+  </g>
+  <text x="1120" y="1348" text-anchor="end" fill="#71839B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.1">P1MO.DEV  /  ARCHITECTURE</text>
+</svg>

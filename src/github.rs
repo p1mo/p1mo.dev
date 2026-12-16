@@ -344,6 +344,8 @@ pub async fn get_github_stats(pool: &sqlx::SqlitePool) -> Result<(), sqlx::Error
         languages.insert(row.try_get("language")?, row.try_get("total_bytes")?);
     }
 
+    let last_synced_at = time::OffsetDateTime::now_utc();
+
     on_stats_view(move |stats| {
         stats.stats = Stats {
             total_repos,
@@ -351,7 +353,7 @@ pub async fn get_github_stats(pool: &sqlx::SqlitePool) -> Result<(), sqlx::Error
             total_forks,
             total_commits,
             languages: languages.clone(),
-            last_synced_at: time::OffsetDateTime::now_utc().to_string(),
+            last_synced_at: last_synced_at.to_string(),
             extra: None,
         };
     });

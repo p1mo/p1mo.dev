@@ -1,28 +1,22 @@
 <div class="ref-container">
 
-    {{!-- no visible page title; the heading stays for screen readers and the document outline --}}
+    
     <h1 class="sr-only">My References</h1>
 
-    {{!-- the numbers count up on load (CSS only); a number that is 0 or missing is left out; the bar is sized by the language values --}}
+    
     <section class="ref-stats" aria-label="GitHub in numbers">
         <dl>
-            {{#if stats.totalRepos}}<div><dt>Repositories</dt><dd><span class="n" style="--to: {{stats.totalRepos}}">{{stats.totalRepos}}</span></dd></div>{{/if}}
-            {{#if stats.publicRepos}}<div><dt>Public</dt><dd><span class="n" style="--to: {{stats.publicRepos}}">{{stats.publicRepos}}</span></dd></div>{{/if}}
-            {{#if stats.totalStars}}<div><dt>Stars</dt><dd><span class="n" style="--to: {{stats.totalStars}}">{{stats.totalStars}}</span></dd></div>{{/if}}
-            {{#if stats.totalForks}}<div><dt>Forks</dt><dd><span class="n" style="--to: {{stats.totalForks}}">{{stats.totalForks}}</span></dd></div>{{/if}}
-            {{#if stats.totalCommits}}<div><dt>Commits</dt><dd><span class="n" style="--to: {{stats.totalCommits}}">{{stats.totalCommits}}</span></dd></div>{{/if}}
-            {{#if stats.totalContributions}}<div><dt>Contributions</dt><dd><span class="n" style="--to: {{stats.totalContributions}}">{{stats.totalContributions}}</span></dd></div>{{/if}}
-            {{!-- more numbers: "extra" in the file, or added by the on_stats hook --}}
-            {{#each stats.extra}}{{#if this}}<div><dt>{{@key}}</dt><dd><span class="n" style="--to: {{this}}">{{this}}</span></dd></div>{{/if}}{{/each}}
+            {{#each stats.tiles}}<div><dt>{{this.label}}</dt><dd><span class="n" style="--to: {{this.whole}}; --tt: {{this.tenth}}"{{#if this.hasTenth}} data-t{{/if}}{{#if this.suffix}} data-s="{{this.suffix}}"{{/if}} title="{{this.value}}">{{this.text}}</span></dd></div>{{/each}}
+            
         </dl>
 
-        {{!-- sorted biggest first by the Rust side; the CSS hides this block when there are no languages --}}
+        
         <div class="langs">
             <div class="bar" aria-hidden="true">
-                {{#each stats.languages}}<i data-lang="{{this.slug}}" style="--v: {{this.value}}" title="{{this.name}}"></i>{{/each}}
+                {{#each stats.languages}}<i data-lang="{{this.slug}}" style="--v: {{this.value}}" title="{{this.name}} {{this.percentLabel}}"></i>{{/each}}
             </div>
             <ul class="legend">
-                {{#each stats.languages}}<li data-lang="{{this.slug}}"><i aria-hidden="true"></i>{{this.name}}{{#if this.percent}} <b>{{this.percent}}%</b>{{/if}}</li>{{/each}}
+                {{#each stats.languages}}<li data-lang="{{this.slug}}"><i aria-hidden="true"></i><span class="name">{{this.name}}</span><b>{{this.percentLabel}}</b><span class="size">{{this.valueLabel}}</span></li>{{/each}}
             </ul>
         </div>
 
@@ -94,7 +88,7 @@
                             </div>
                         {{/inline}}
 
-                        {{!-- screenshots are optional: without any, a cover drawn from the data takes their place --}}
+                        
                         {{#if this.screenshots}}
                             <div class="shots" data-gallery role="group" aria-label="Screenshots of {{this.titleMain}}">
                                 {{#each this.screenshots}}
@@ -110,7 +104,7 @@
         </section>
     {{/if}}
 
-    {{!-- repositories, one block per owner; owner and repo are enough, everything else is optional --}}
+    
     {{#if repositoryGroups}}
         <section class="ref-section" aria-labelledby="ref-repos">
             <h2 class="ref-title" id="ref-repos">Repositories</h2>
@@ -177,7 +171,7 @@
             <nav class="rows ref-links" aria-label="Worth a read">
                 {{#each references}}
                     {{#*inline "refrow"}}
-                        {{!-- the image is optional: without one, or when it does not load, app-image shows the icon --}}
+                        
                         <span class="thumb" aria-hidden="true">
                             <app-image {{#if this.image}}src="{{this.image}}" zoom {{/if}}icon="globe"></app-image>
                         </span>
@@ -188,7 +182,7 @@
                         <span class="type">{{this.type}}</span>
                         {{#if this.url}}<app-icon class="arrow" name="arrow-square-out"></app-icon>{{/if}}
                     {{/inline}}
-                    {{!-- an entry without a link is a plain row: no link, no arrow, no hover --}}
+                    
                     {{#if this.url}}
                         <a class="row" href="{{this.url}}" target="_blank" rel="noopener noreferrer" data-type="{{this.type}}">
                             {{> refrow}}
@@ -204,3 +198,5 @@
     {{/if}}
 
 </div>
+
+<easter-egg src="/easter-egg/2" tap-target=".tap-trigger"></easter-egg>

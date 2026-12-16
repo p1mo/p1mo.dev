@@ -6,7 +6,7 @@ use salvo::prelude::*;
 
 
 
-use crate::helpers::references::{ parsed_stats, default_stats, languages_by_size, day_of, inline_code, VIEW_HOOK };
+use crate::helpers::references::{ parsed_stats, default_stats, languages_by_size, day_of, inline_code, compact, compact_text, synced_label, rfc3339_utc, VIEW_HOOK };
 
 use serde::ser::SerializeStruct;
 use serde::{Deserialize, Serialize, Serializer};
@@ -307,11 +307,13 @@ pub struct StatsView {
     #[serde(flatten)]
     pub stats: Stats,
     pub last_synced_label: String,
+    /// The number tiles on top, ready for the page: `1956` is `1.9K`. Built after the hook, from `stats` and `extra`.
+    pub tiles: Vec<Tile>,
 }
 
 impl StatsView {
     fn new(stats: &Stats) -> Self {
-        let mut view = Self { stats: stats.clone(), last_synced_label: synced_label(&stats.last_synced_at) };
+        let mut view = Self { stats: stats.clone(), last_synced_label: synced_label(&stats.last_synced_at), tiles: Vec::new() };
         if let Some(hook) = VIEW_HOOK.get() {
             let (synced, label) = (view.stats.last_synced_at.clone(), view.last_synced_label.clone());
             hook(&mut view);
@@ -320,6 +322,18 @@ impl StatsView {
                 view.last_synced_label = synced_label(&view.stats.last_synced_at);
             }
         }
+        let stats = &view.stats;
+        let fixed = [
+            ("Repositories", stats.total_repos),
+            ("Stars", stats.total_stars),
+            ("Forks", stats.total_forks),
+            ("Commits", stats.total_commits),
+        ];
+        view.tiles = fixed
+            .into_iter()
+            .chain(stats.extra.iter().flatten().map(|(label, &value)| (label.as_str(), value)))
+            .filter_map(|(label, value)| Tile::new(label, value))
+            .collect();
         view
     }
 
@@ -338,26 +352,30 @@ impl StatsView {
     }
 }
 
-fn synced_label(last_synced_at: &str) -> String {
-    match last_synced_at.get(..16) {
-        Some(minute) => format!("{} UTC", minute.replace('T', " ")),
-        None => last_synced_at.to_string(),
-    }
+
+
+
+
+/// One number tile. `text` is what the page shows (`2.8K`), `whole` and `tenth` are what the count-up runs to.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Tile {
+    pub label: String,
+    pub value: i64,
+    pub text: String,
+    pub whole: i64,
+    pub tenth: i64,
+    pub has_tenth: bool,
+    pub suffix: &'static str,
 }
 
-/// Unix seconds as `2026-12-14T12:00:00Z` (civil date from days, no time library).
-fn rfc3339_utc(seconds: u64) -> String {
-    let (days, rest) = ((seconds / 86_400) as i64, seconds % 86_400);
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let day_of_era = z.rem_euclid(146_097);
-    let year_of_era = (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let month_index = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * month_index + 2) / 5 + 1;
-    let month = if month_index < 10 { month_index + 3 } else { month_index - 9 };
-    let year = year_of_era + era * 400 + i64::from(month <= 2);
-    format!("{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}Z", rest / 3600, rest % 3600 / 60, rest % 60)
+impl Tile {
+    pub fn new(label: &str, value: i64) -> Option<Self> {
+        (value > 0).then(|| {
+            let (whole, tenth, suffix) = compact(value);
+            Self { label: label.to_string(), value, text: compact_text(value), whole, tenth: tenth.unwrap_or(0), has_tenth: tenth.is_some(), suffix }
+        })
+    }
 }
 
 
@@ -442,11 +460,16 @@ pub struct RepoStatus {
 
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Language<'a> {
     pub name: &'a str,
     pub slug: String,
     pub value: i64,
     pub percent: i64,
+    /// What the legend prints for every language: `42%`, and `<1%` for a sliver that rounds to 0.
+    pub percent_label: String,
+    /// The size for the legend, the values are bytes (GitHub languages API): `12.4 KB`.
+    pub value_label: String,
 }
 
 
