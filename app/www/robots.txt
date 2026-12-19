@@ -14,6 +14,7 @@ Disallow: /easter-egg/
 Allow: /
 Allow: /home
 Allow: /projects
+Allow: /references
 Allow: /history
 
 User-agent: OAI-SearchBot
@@ -21,6 +22,7 @@ Disallow: /easter-egg/
 Allow: /
 Allow: /home
 Allow: /projects
+Allow: /references
 Allow: /history
 
 User-agent: ClaudeBot
@@ -28,6 +30,7 @@ Disallow: /easter-egg/
 Allow: /
 Allow: /home
 Allow: /projects
+Allow: /references
 Allow: /history
 
 User-agent: CCBot
@@ -35,6 +38,7 @@ Disallow: /easter-egg/
 Allow: /
 Allow: /home
 Allow: /projects
+Allow: /references
 Allow: /history
 
 Sitemap: https://p1mo.dev/sitemap.xml
