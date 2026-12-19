@@ -494,6 +494,8 @@ pub struct Language<'a> {
 #[handler]
 pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
 
+    let monitor = depot.get_typed::<crate::usage::Monitor>().unwrap();
+
     let refs = depot.find_db::<References>("references.json").unwrap();
 
     
@@ -503,5 +505,9 @@ pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
     Ok(Text::Html(depot.tpl_render(AssetsKind::Entrys, "index.html", &serde_json::json!({
         "content": template,
         "version": format!("v{}", env!("CARGO_PKG_VERSION")),
+        "cpu_usage": &monitor.cpu_as_string(),
+        "cpu_cores": &monitor.cores_as_string(),
+        "ram_usage": &monitor.ram_as_string(),
+        "perc_usage": &monitor.ram_percent_as_string(),
     }))?))
 }

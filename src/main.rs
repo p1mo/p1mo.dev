@@ -4,6 +4,7 @@ mod hasher;
 mod routes;
 mod skills;
 mod logger;
+mod usage;
 
 mod jsondb;
 mod parker;
@@ -112,6 +113,10 @@ async fn main() -> anyhow::Result<()> {
 
     });
 
+    let monitor = usage::Monitor::new();
+
+    monitor.clone().run()?;
+
     //println!("{}", hasher::encode(""));
 
     let website = tokio::spawn({
@@ -126,6 +131,7 @@ async fn main() -> anyhow::Result<()> {
                     .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
                     .hoop(affix_state::inject(engine.clone()))
                     .hoop(affix_state::inject(jsondb::JsonDB::new()))
+                    .hoop(affix_state::inject(monitor))
                     .push(routes::router())
             };
             let sitemap = rtr.sitemap("https://p1mo.dev")?;
