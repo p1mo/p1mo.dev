@@ -18,14 +18,17 @@ use sysinfo::{
 use crate::Error;
 
 
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Usage {
-    pub cpu_usage: f32,      // Process CPU usage (%)
-    pub cpu_cores: usize,    // Available logical CPU cores
+    pub uptime: u64,          // Process uptime (seconds)
 
-    pub ram_used: u64,       // Process RAM / RSS (bytes)
-    pub ram_virtual: u64,    // Process virtual memory (bytes)
-    pub ram_total: u64,      // Total system RAM (bytes)
+    pub cpu_usage: f32,       // Process CPU usage (%)
+    pub cpu_cores: usize,     // Available logical CPU cores
+
+    pub ram_used: u64,        // Process RAM (bytes)
+    pub ram_virtual: u64,     // Process virtual memory (bytes)
+    pub ram_total: u64,       // Total system RAM (bytes)
 }
 
 
@@ -52,6 +55,24 @@ impl Usage {
         }
     }
 
+    /// Formats uptime as days, hours, minutes and seconds.
+    pub fn uptime_display(&self) -> String {
+        let days = self.uptime / 86_400;
+        let hours = (self.uptime % 86_400) / 3_600;
+        let minutes = (self.uptime % 3_600) / 60;
+        let seconds = self.uptime % 60;
+
+        if days > 0 {
+            format!("{days}d {hours:02}h {minutes:02}m {seconds:02}s")
+        } else if hours > 0 {
+            format!("{hours}h {minutes:02}m {seconds:02}s")
+        } else if minutes > 0 {
+            format!("{minutes}m {seconds:02}s")
+        } else {
+            format!("{seconds}s")
+        }
+    }
+
     pub fn ram_used_display(&self) -> String {
         Self::format_bytes(self.ram_used)
     }
@@ -65,7 +86,7 @@ impl Usage {
         Self::format_bytes(self.ram_total)
     }
 
-    /// Process RAM usage relative to total system RAM.
+    /// Process RAM relative to total system RAM.
     pub fn ram_usage(&self) -> f32 {
         if self.ram_total == 0 {
             return 0.0;
@@ -78,7 +99,6 @@ impl Usage {
     pub fn cpu_usage_normalized(&self) -> f32 {
         self.cpu_usage / self.cpu_cores.max(1) as f32
     }
-
 }
 
 
@@ -91,6 +111,8 @@ fn collect_usage(
     let process = sys.process(pid)?;
 
     Some(Usage {
+        uptime: process.run_time(),
+
         cpu_usage: process.cpu_usage(),
         cpu_cores,
 
@@ -117,15 +139,12 @@ impl Monitor {
     /// Starts the background monitoring thread.
     pub fn run(&self) -> Result<(), Error> {
         // Prevent multiple monitoring threads.
-        if self.started
-            .compare_exchange(
-                false,
-                true,
-                Ordering::AcqRel,
-                Ordering::Acquire,
-            )
-            .is_err()
-        {
+        if self.started.compare_exchange(
+            false,
+            true,
+            Ordering::AcqRel,
+            Ordering::Acquire,
+        ).is_err() {
             return Ok(());
         }
 
@@ -142,8 +161,7 @@ impl Monitor {
             }
         };
 
-        // Initialize sysinfo before spawning the thread,
-        // so initialization errors can be returned properly.
+        // Initialize sysinfo.
         let sys = match System::new() {
             Ok(sys) => sys,
             Err(err) => {
@@ -177,16 +195,17 @@ impl Monitor {
                     .with_memory()
                     .without_tasks();
 
-                // Initial memory and process refresh.
+                // Initial memory refresh.
                 sys.refresh_memory();
 
+                // Initial process refresh (CPU baseline).
                 sys.refresh_processes_specifics(
                     ProcessesToUpdate::Some(&pids),
                     true,
                     refresh,
                 );
 
-                // Publish initial memory information.
+                // Publish initial statistics.
                 if let Some(snapshot) = collect_usage(&sys, pid, cpu_cores) {
                     *usage.write().unwrap_or_else(|e| e.into_inner()) =
                         snapshot;
@@ -195,9 +214,10 @@ impl Monitor {
                 loop {
                     thread::sleep(interval);
 
-                    // Refresh only system memory and our own process.
+                    // Refresh system memory.
                     sys.refresh_memory();
 
+                    // Refresh only our own process.
                     sys.refresh_processes_specifics(
                         ProcessesToUpdate::Some(&pids),
                         true,
@@ -222,6 +242,12 @@ impl Monitor {
     /// Returns the latest usage snapshot.
     pub fn get(&self) -> Usage {
         *self.usage.read().unwrap_or_else(|e| e.into_inner())
+    }
+
+
+    /// Returns formatted system usage.
+    pub fn uptime_display(&self) -> String {
+        self.get().uptime_display()
     }
 
     /// Returns formatted system usage.
