@@ -120,6 +120,10 @@ footer .info .item {
   @apply px-2 py-0.5 rounded-full border border-(--background-2) bg-(--background-1) text-(--primary);
 }
 
+footer .info .item-plain {
+  @apply px-2 py-0.5 border border-transparent text-(--text);
+}
+
 @media (prefers-reduced-motion: reduce) {
   footer *,
   footer *::after {
