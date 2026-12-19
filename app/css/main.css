@@ -93,7 +93,7 @@ footer {
 }
 
 footer .center {
-  @apply flex justify-center items-center w-full max-w-6xl mx-auto py-8 sm:py-6;
+  @apply flex flex-col justify-center items-center w-full max-w-6xl mx-auto py-8 sm:py-6 gap-4;
   padding-left: max(1.5rem, env(safe-area-inset-left));
   padding-right: max(1.5rem, env(safe-area-inset-right));
 }
@@ -109,6 +109,15 @@ footer .copy .version {
 
 footer .copy .version:empty {
   display: none;
+}
+
+footer .info {
+  font-family: var(--robo-mono);
+  @apply flex items-center gap-2 text-xs font-semibold text-(--text)/60;
+}
+
+footer .info .item {
+  @apply px-2 py-0.5 rounded-full border border-(--background-2) bg-(--background-1) text-(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
