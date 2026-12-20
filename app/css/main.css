@@ -111,22 +111,215 @@ footer .copy .version:empty {
   display: none;
 }
 
-footer .info {
+footer .copy .version {
+  @apply inline-flex items-center h-6;
+}
+
+footer .stats-toggle {
+  @apply inline-flex items-center justify-center size-6 rounded-full cursor-pointer;
+  @apply border border-(--background-2) bg-(--background-1) text-(--text)/60;
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
+  transition: color 200ms ease, border-color 200ms ease;
+}
+
+footer .stats-toggle:is(:hover, :focus-visible, :popover-open, [aria-expanded="true"]) {
+  @apply text-(--primary) border-(--primary)/40;
+}
+
+footer .stats-toggle app-icon {
+  @apply inline-flex items-center justify-center size-3.5 leading-none;
+}
+
+.stats-pop {
   font-family: var(--robo-mono);
-  @apply flex flex-wrap justify-center items-center gap-2 text-xs font-semibold text-(--text)/60;
+  @apply m-0 px-4 py-3.5 rounded-xl text-xs font-semibold text-(--text)/70;
+  @apply bg-(--background-1) border border-(--background-3);
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  min-width: 15rem;
+  max-width: calc(100vw - 1.5rem);
+  overflow: hidden;
+
+  opacity: 0;
+  clip-path: circle(0px at var(--cx, 50%) var(--cy, 100%));
+  transform: translateY(var(--dy, 14px)) scale(0.96);
+  transform-origin: var(--cx, 50%) var(--cy, 100%);
+  transition:
+    opacity 160ms ease,
+    clip-path 240ms cubic-bezier(0.4, 0, 0.8, 0.2),
+    transform 240ms cubic-bezier(0.4, 0, 1, 1),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
 }
 
-footer .info .item {
-  @apply px-2 py-0.5 rounded-full border border-(--background-2) bg-(--background-1) text-(--primary);
+.stats-pop:popover-open {
+  opacity: 1;
+  clip-path: circle(var(--r, 200%) at var(--cx, 50%) var(--cy, 100%));
+  transform: none;
+  transition:
+    opacity 200ms ease,
+    clip-path 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 760ms cubic-bezier(0.34, 1.35, 0.64, 1),
+    overlay 760ms allow-discrete,
+    display 760ms allow-discrete;
 }
 
-footer .info .item-plain {
-  @apply px-2 py-0.5 border border-transparent text-(--text);
+@starting-style {
+  .stats-pop:popover-open {
+    opacity: 0;
+    clip-path: circle(0px at var(--cx, 50%) var(--cy, 100%));
+    transform: translateY(var(--dy, 14px)) scale(0.96);
+  }
+}
+
+.stats-pop::after {
+  content: "";
+  @apply pointer-events-none absolute inset-x-0 top-0 h-px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0;
+  translate: -100% 0;
+}
+
+.stats-pop:popover-open::after {
+  animation: stats-sweep 1100ms cubic-bezier(0.4, 0, 0.2, 1) 260ms both;
+}
+
+@keyframes stats-sweep {
+  0%   { opacity: 0; translate: -100% 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; translate: 100% 0; }
+}
+
+.stats-pop .head {
+  @apply flex items-center gap-2 mb-3 pb-2.5 text-[10px] font-semibold uppercase tracking-widest text-(--text)/45;
+  border-bottom: 1px solid var(--background-2);
+  opacity: 0;
+  translate: 0 4px;
+  transition: opacity 100ms ease, translate 100ms ease;
+}
+
+.stats-pop:popover-open .head {
+  opacity: 1;
+  translate: none;
+  transition: opacity 420ms ease 120ms, translate 520ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+@starting-style {
+  .stats-pop:popover-open .head {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.stats-pop .live {
+  @apply relative block size-1.5 rounded-full bg-(--primary);
+}
+
+.stats-pop .live::after {
+  content: "";
+  @apply absolute inset-0 rounded-full border border-(--primary);
+}
+
+.stats-pop:popover-open .live::after {
+  animation: stats-ping 2200ms cubic-bezier(0, 0, 0.2, 1) 900ms infinite;
+}
+
+@keyframes stats-ping {
+  0%   { opacity: 0.9; scale: 1; }
+  70%, 100% { opacity: 0; scale: 3.2; }
+}
+
+.stats-pop dl {
+  @apply grid gap-y-3;
+}
+
+.stats-pop dl > div {
+  @apply grid grid-cols-[3.5rem_1fr] items-baseline gap-x-3 gap-y-1.5;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 100ms ease, translate 100ms ease;
+}
+
+.stats-pop:popover-open dl > div {
+  opacity: 1;
+  translate: none;
+  transition: opacity 420ms ease, translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(200ms + var(--n, 0) * 90ms);
+}
+
+@starting-style {
+  .stats-pop:popover-open dl > div {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.stats-pop dt {
+  @apply uppercase tracking-wider text-[11px] text-(--text)/45;
+}
+
+.stats-pop dd {
+  @apply text-(--primary) tabular-nums;
+}
+
+.stats-pop dd span {
+  @apply text-(--text)/45;
+}
+
+.stats-pop .meter {
+  @apply relative col-span-full block h-1 rounded-full overflow-hidden bg-(--background-2);
+}
+
+.stats-pop .meter::after {
+  content: "";
+  @apply absolute inset-0 rounded-full bg-(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 150ms ease;
+}
+
+.stats-pop:popover-open .meter::after {
+  transform: scaleX(var(--p, 0));
+  transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(380ms + var(--n, 0) * 90ms);
+}
+
+.stats-pop .meter::before {
+  content: "";
+  @apply absolute inset-y-0 left-0 z-10 w-1/3 rounded-full;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  translate: -100% 0;
+  opacity: 0;
+}
+
+.stats-pop:popover-open .meter::before {
+  animation: stats-sheen 900ms cubic-bezier(0.4, 0, 0.2, 1) calc(1000ms + var(--n, 0) * 90ms) both;
+}
+
+@keyframes stats-sheen {
+  0%   { opacity: 0; translate: -100% 0; }
+  20%  { opacity: 1; }
+  100% { opacity: 0; translate: 330% 0; }
+}
+
+@starting-style {
+  .stats-pop:popover-open .meter::after {
+    transform: scaleX(0);
+  }
+}
+
+footer .stats-toggle app-icon {
+  transition: color 200ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   footer *,
-  footer *::after {
+  footer *::after,
+  .stats-pop,
+  .stats-pop *,
+  .stats-pop *::after {
     transition: none !important;
   }
 }

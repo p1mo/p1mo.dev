@@ -496,7 +496,10 @@ pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
 
     let monitor = depot.get_typed::<crate::usage::Monitor>().unwrap();
 
-    let refs = depot.find_db::<References>("references.json").unwrap();
+    let mut refs = depot.find_db::<References>("references.json").unwrap();
+
+    // stars, forks, description, language and last commit of the repositories come live from the github tables
+    crate::github::apply_live(&mut refs);
 
     
 

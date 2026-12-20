@@ -93,13 +93,15 @@
 }
 
 .ref-container .ref-stats .langs .bar {
-    @apply flex gap-0.5 w-full h-2.5;
+    @apply flex gap-0.5 w-full h-4 p-0.5 rounded-full;
+    @apply bg-(--background-1) border border-(--background-2);
 }
 
 .ref-container .ref-stats .langs .bar > i {
-    @apply min-w-[3px] rounded-[3px] bg-(--c);
+    @apply min-w-1 rounded-[3px] bg-(--c);
     flex: var(--v, 1) 1 0;
-    transition: opacity 150ms ease;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+    transition: opacity 180ms ease;
 }
 
 .ref-container .ref-stats .langs .bar > i:first-child {
@@ -110,29 +112,51 @@
     @apply rounded-r-full;
 }
 
-.ref-container .ref-stats .langs .bar:hover > i:not(:hover) {
-    @apply opacity-40;
+.ref-container .ref-stats .legend li {
+    cursor: default;
+    transition: color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+
+.ref-container .ref-stats .legend li i {
+    transition: opacity 180ms ease;
+}
+
+.ref-container .ref-stats .langs[data-active] .bar > i:not([data-active]) {
+    @apply opacity-30;
+}
+
+.ref-container .ref-stats .langs[data-active] .legend li:not([data-active]) {
+    @apply opacity-45;
+}
+
+.ref-container .ref-stats .langs .legend li[data-active] {
+    @apply text-(--text);
+    border-color: color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+.ref-container .ref-stats .langs .legend li:focus-visible {
+    @apply outline-2 outline-offset-2 outline-(--primary);
 }
 
 .ref-container .ref-stats .langs .legend {
     font-family: var(--robo-mono);
-    @apply flex flex-wrap justify-center gap-1.5 mt-4 text-[11px] leading-4 font-semibold text-(--text)/75;
+    @apply flex flex-wrap justify-center gap-1 mt-4 text-[10px] leading-4 font-semibold text-(--text)/75;
 }
 
 .ref-container .ref-stats .langs .legend li {
-    @apply inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg whitespace-nowrap;
+    @apply inline-flex items-center gap-1.5 h-6 px-2 rounded-md whitespace-nowrap;
     @apply bg-(--background-1) border border-(--background-2);
 }
 
 .ref-container .ref-stats .langs .legend li i {
-    @apply shrink-0 size-1.5 rounded-full bg-(--c);
+    @apply shrink-0 size-1.5 rounded-[2px] bg-(--c);
 }
 
-.ref-container .ref-stats .langs .legend li :is(b, .size) {
+.ref-container .ref-stats .langs .legend li b {
     @apply inline-flex items-center gap-1.5 font-medium text-(--text)/50;
 }
 
-.ref-container .ref-stats .langs .legend li :is(b, .size)::before {
+.ref-container .ref-stats .langs .legend li b::before {
     content: "\2022";
     @apply text-(--text)/25;
 }
@@ -938,11 +962,6 @@
     transition: color 250ms ease;
 }
 
-.ref-container .ref-repos .kicker {
-    font-family: var(--robo-mono);
-    @apply text-[10px] leading-4 font-semibold uppercase tracking-wider text-(--primary);
-}
-
 .ref-container .ref-repos .repo.featured .name {
     @apply text-(--primary);
 }
@@ -966,9 +985,15 @@
     @apply text-(--text)/40;
 }
 
-.ref-container .ref-repos .meta .lang::before {
-    content: "";
-    @apply size-1.5 rounded-full bg-(--secondary);
+.ref-container .ref-repos .name .lang {
+    font-family: var(--robo-mono);
+    @apply inline-flex items-center h-[18px] px-1.5 rounded-[5px] text-[10px] leading-none font-semibold tracking-normal text-(--text)/70;
+    @apply bg-(--background-1) border border-(--background-2);
+    transition: color 250ms ease, border-color 250ms ease;
+}
+
+.ref-container .ref-repos .repo:is(:hover, :focus-visible) .name .lang {
+    @apply text-(--primary) border-(--primary)/40;
 }
 
 .ref-container .ref-repos .meta app-icon {
@@ -1081,14 +1106,27 @@
 
 
 .ref-container .ref-links .row {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    grid-template-areas: "thumb main";
+    @apply gap-x-5;
+}
+
+.ref-container .ref-links a.row {
     grid-template-columns: 3.5rem minmax(0, 1fr) 0.75rem;
     grid-template-areas: "thumb main arrow";
-    @apply gap-x-5;
 }
 
 .ref-container .ref-links .row .thumb { grid-area: thumb; }
 .ref-container .ref-links .row .main { grid-area: main; }
 .ref-container .ref-links .row .arrow { grid-area: arrow; }
+
+.ref-container .ref-links .row .name {
+    @apply text-(--primary) whitespace-normal;
+}
+
+.ref-container .ref-links .row .desc {
+    @apply whitespace-normal;
+}
 
 .ref-container .ref-links .row .thumb {
     @apply relative h-9 rounded-md overflow-hidden bg-(--background-1) border border-(--rule) select-none;
@@ -1105,9 +1143,14 @@
 
 @media (width >= 40rem) {
     .ref-container .ref-links .row {
+        grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+        grid-template-areas: "thumb main type";
+        @apply gap-x-8 py-5;
+    }
+
+    .ref-container .ref-links a.row {
         grid-template-columns: 3.5rem minmax(0, 1fr) auto 0.75rem;
         grid-template-areas: "thumb main type arrow";
-        @apply gap-x-6;
     }
 
     .ref-container .ref-links .row .type {
@@ -1145,7 +1188,8 @@
 }
 
 @keyframes ref-fill {
-    from { width: 0; }
+    from { clip-path: inset(0 100% 0 0 round 9999px); }
+    to   { clip-path: inset(0 0 0 0 round 9999px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

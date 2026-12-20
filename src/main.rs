@@ -109,7 +109,9 @@ async fn main() -> anyhow::Result<()> {
 
     sawe::tokio::spawn(async move {
 
-        github::run_sync(db.get(&DbKind::Local).as_ref().unwrap(), conf.github).await.unwrap();
+        if let Err(e) = github::run_sync(db.get(&DbKind::Local).as_ref().unwrap(), conf.github, jsondb::JsonDB::new()).await {
+            tracing::error!("github sync stopped: {e}");
+        }
 
     });
 
