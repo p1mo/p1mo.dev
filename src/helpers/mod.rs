@@ -94,7 +94,7 @@ pub fn http_client(timeout: Duration) -> Result<Client, reqwest::Error> {
 
 
 pub async fn apply_db_migration(pool: &sawe::sqlx::SqlitePool) -> Result<(), crate::Error> {
-    let migrations = ufs::bind_dir!("_migrations");
+    let migrations = sawe::bind_dir!("_migrations");
     let matcher = {
         let mut glob_set = globset::GlobSetBuilder::new();
         glob_set.add(globset::Glob::new("*.sql")?);

@@ -19,7 +19,16 @@ use salvo::rate_limiter::{BasicQuota, FixedGuard, MokaStore, RateLimiter, Remote
 pub async fn assets_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) -> Result<(), crate::Error> {
     let file = req.uri().path().strip_prefix("/").unwrap();
     res.add_header("Content-Type", mime_guess::from_path(file).first().unwrap().essence_str(), true).unwrap();
-    res.write_body(depot.tpl_find(AssetsKind::Assets, file)?).unwrap();
+    match depot.tpl_find(AssetsKind::Assets, file) {
+        Ok(data) => {
+            res.write_body(data).unwrap();
+        },
+        Err(_) => {
+            tracing::warn!("[assets] '{}' not found.", file);
+            res.status_code(StatusCode::NOT_FOUND);
+            res.write_body(vec![]).unwrap();
+        },
+    }
     Ok(())
 }
 
@@ -27,7 +36,16 @@ pub async fn assets_endpoint(req: &mut Request, res: &mut Response, depot: &mut 
 pub async fn statics_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) -> Result<(), crate::Error> {
     let file = req.uri().path().strip_prefix("/").unwrap();
     res.add_header("Content-Type", mime_guess::from_path(file).first().unwrap().essence_str(), true).unwrap();
-    res.write_body(depot.tpl_find(AssetsKind::Statics, file)?).unwrap();
+    match depot.tpl_find(AssetsKind::Statics, file) {
+        Ok(data) => {
+            res.write_body(data).unwrap();
+        },
+        Err(_) => {
+            tracing::warn!("[static] '{}' not found.", file);
+            res.status_code(StatusCode::NOT_FOUND);
+            res.write_body(vec![]).unwrap();
+        },
+    }
     Ok(())
 }
 
@@ -40,10 +58,7 @@ pub async fn icons_endpoint(req: &mut Request, res: &mut Response, depot: &mut D
             res.write_body(data).unwrap();
         },
         Err(_) => {
-            #[cfg(debug_assertions)]
-            println!("icon not found: {}", file);
-
-            res.add_header("Content-Type", "image/svg+xml", true).unwrap();
+            tracing::warn!("[icons] '{}' not found.", file);
             res.status_code(StatusCode::NOT_FOUND);
             res.write_body(vec![]).unwrap();
         },
@@ -81,8 +96,8 @@ pub fn router() -> Router {
         // ASSETS gzip Compressed
         .push({
             Router::with_hoop(Compression::new().enable_gzip(CompressionLevel::Minsize))
-                .push(Router::with_path("assets/{filename}").get(assets_endpoint))
-                .push(Router::with_path("static/{filename}").get(statics_endpoint))
+                .push(Router::with_path("assets/{**filename}").get(assets_endpoint))
+                .push(Router::with_path("static/{**filename}").get(statics_endpoint))
         })
         // ASSETS no Compression
         .push({

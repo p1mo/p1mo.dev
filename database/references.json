@@ -88,11 +88,59 @@
 
     "showcase": [
         {
+            "slug": "vanilla-ui",
+            "title": "Vanilla UI",
+            "summary": "A modern, lightweight UI library for crafting beautiful, accessible interfaces with pure JavaScript and TypeScript — no frameworks, no compromises.",
+            "tags": [
+                "javascript",
+                "typescript",
+                "ui-components",
+                "component-library",
+                "vanilla-js",
+                "design-system",
+                "frontend",
+                "css"
+            ],
+            "repoRef": {
+                "owner": "vemox",
+                "repo": "vanilla-ui"
+            },
+            "liveUrl": "",
+            "screenshots": [
+                "/static/packages/vanilla-ui.png"
+            ],
+            "featured": true,
+            "order": 1
+        },
+        {
+            "slug": "vanilla-charts",
+            "title": "Vanilla Charts",
+            "summary": "A powerful, high-performance charting library for creating stunning, interactive data visualizations with pure JavaScript and TypeScript.",
+            "tags": [
+                "javascript",
+                "typescript",
+                "charts",
+                "chart-library",
+                "data-visualization",
+                "canvas",
+                "vanilla-js",
+                "performance"
+            ],
+            "repoRef": {
+                "owner": "vemox",
+                "repo": "vanilla-charts"
+            },
+            "liveUrl": "",
+            "screenshots": [
+                "/static/packages/vanilla-charts.png"
+            ],
+            "featured": true,
+            "order": 1
+        },
+        {
             "slug": "uiicons",
             "title": "UIICONS",
             "summary": "Simplifies icon integration, embedding, and management in Rust applications.",
-            "problem": "UI icons can cause loading delays, layout shifts, inconsistent rendering, missing assets, and unnecessary runtime overhead.",
-            "solution": "`uiicons` centralizes icon management, simplifies integration, and provides reliable, consistent icon rendering with less runtime complexity.",
             "tags": [
                 "Rust",
                 "SVG",
@@ -115,8 +163,6 @@
             "slug": "ufs",
             "title": "UFS - Unified File System",
             "summary": "Unifies filesystem access, embedded assets, and archive handling.",
-            "problem": "Applications often need to embed static assets, manage files, and access resources without relying on external files or complicated asset-loading mechanisms.",
-            "solution": "UFS provides a unified file and asset management system, simplifying how files are embedded, accessed, and loaded directly from disk.",
             "tags": [
                 "Rust",
                 "Filesystem",
@@ -139,8 +185,6 @@
             "slug": "sawe",
             "title": "SAWE - Salvos Awesome Web Engine",
             "summary": "A modular Salvo toolkit for building modern web applications with integrated server, database, templates, and SEO capabilities.",
-            "problem": "Building modern web applications often requires integrating separate solutions for HTTP/3, TLS, databases, templates, icons, SEO, and API documentation.",
-            "solution": "sawe combines these capabilities into one modular Rust toolkit, simplifying web server setup and providing reusable integrations with optional features.",
             "tags": [
                 "Rust",
                 "Salvo",

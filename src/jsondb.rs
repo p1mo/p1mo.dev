@@ -19,7 +19,7 @@ pub struct JsonDB {
 impl JsonDB {
     
     pub fn new() -> ArcJsonDB {
-        Arc::new(Self { inner: sawe::embed_dir!("database") })
+        Arc::new(Self { inner: sawe::bind_dir!("database") })
     }
 
     pub fn find<S>(&self, path: impl AsRef<std::path::Path>) -> Option<S>
@@ -27,8 +27,8 @@ impl JsonDB {
         S: serde::de::DeserializeOwned,
     {
         for entry in self.inner.iter() {
-            if entry.path.ends_with(path.as_ref()) {
-                return Some(serde_json::from_slice(&entry.bytes().ok()?.unwrap()).ok()?)
+            if entry.path().ends_with(path.as_ref()) {
+                return Some(serde_json::from_slice(&entry.content().ok()?).ok()?)
             }
         }
         None
