@@ -70,6 +70,7 @@
 
 
     <link rel="shortcut icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../fonts/bungee-v17-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../css/main.css">
 
     <script>
@@ -108,14 +109,20 @@
     </main>
     <footer>
         <div class="center">
-            <div class="info">
-                <span class="item">vCPU [{{cpu_cores}} vCores]: {{cpu_usage}}</span>
-                <span class="item">RAM: {{ram_usage}} ({{perc_usage}})</span>
-                <span class="item">UPTIME: {{uptime}}</span>
-            </div>
             <div class="copy">
                 <span>&copy; 2026 p1mo.dev</span>
                 <span class="version">{{version}}</span>
+                <button class="stats-toggle" type="button" popovertarget="server-stats" aria-label="Server stats" title="Server stats">
+                    <app-icon name="stats"></app-icon>
+                </button>
+            </div>
+            <div class="stats-pop" id="server-stats" popover role="status" aria-label="Server stats">
+                <p class="head"><i class="live" aria-hidden="true"></i>Server</p>
+                <dl>
+                    <div style="--n: 0" data-pct="{{cpu_usage}}"><dt>vCPU</dt><dd>{{cpu_usage}} <span>of {{cpu_cores}} vCores</span></dd><i class="meter" aria-hidden="true"></i></div>
+                    <div style="--n: 1" data-pct="{{perc_usage}}"><dt>RAM</dt><dd>{{ram_usage}} <span>{{perc_usage}}</span></dd><i class="meter" aria-hidden="true"></i></div>
+                    <div style="--n: 2"><dt>Uptime</dt><dd>{{uptime}}</dd></div>
+                </dl>
             </div>
         </div>
     </footer>

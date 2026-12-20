@@ -16,7 +16,7 @@
                 {{#each stats.languages}}<i data-lang="{{this.slug}}" style="--v: {{this.value}}" title="{{this.name}} {{this.percentLabel}}"></i>{{/each}}
             </div>
             <ul class="legend">
-                {{#each stats.languages}}<li data-lang="{{this.slug}}"><i aria-hidden="true"></i><span class="name">{{this.name}}</span><b>{{this.percentLabel}}</b><span class="size">{{this.valueLabel}}</span></li>{{/each}}
+                {{#each stats.languages}}<li data-lang="{{this.slug}}" tabindex="0" title="{{this.name}}: {{this.valueLabel}}"><i aria-hidden="true"></i><span class="name">{{this.name}}</span><b>{{this.percentLabel}}</b></li>{{/each}}
             </ul>
         </div>
 
@@ -120,12 +120,11 @@
                                 <li>
                                     <a class="repo{{#if this.featured}} featured{{/if}}" data-dev="{{this.developmentTone}}" href="https://github.com/{{this.owner}}/{{this.repo}}" target="_blank" rel="noopener noreferrer">
                                         <span class="main">
-                                            <span class="name">{{this.repo}}{{#if this.featured}}<b class="kicker">Featured</b>{{/if}}</span>
+                                            <span class="name">{{this.repo}}{{#if this.language}}<span class="lang" title="Language">{{this.language}}</span>{{/if}}</span>
                                             {{#if this.description}}<span class="desc">{{this.description}}</span>{{/if}}
                                         </span>
                                         <span class="meta">
                                             <span class="dev"><i aria-hidden="true"></i>{{this.developmentLabel}}</span>
-                                            {{#if this.language}}<span class="lang">{{this.language}}</span>{{/if}}
                                             {{#if this.stars}}<span class="stars" title="Stars"><app-icon name="star"></app-icon>{{this.stars}}</span>{{/if}}
                                             {{#if this.forks}}<span class="forks" title="Forks"><app-icon name="git-fork"></app-icon>{{this.forks}}</span>{{/if}}
                                             {{#if this.lastCommitDate}}<time class="updated" datetime="{{this.lastCommitDate}}" title="Last commit">{{this.lastCommitDate}}</time>{{else if this.updatedAt}}<span class="updated" title="Last push">{{this.updatedAt}}</span>{{/if}}
@@ -171,7 +170,6 @@
             <nav class="rows ref-links" aria-label="Worth a read">
                 {{#each references}}
                     {{#*inline "refrow"}}
-                        
                         <span class="thumb" aria-hidden="true">
                             <app-image {{#if this.image}}src="{{this.image}}" zoom {{/if}}icon="globe"></app-image>
                         </span>

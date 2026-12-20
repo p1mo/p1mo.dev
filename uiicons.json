@@ -200,6 +200,10 @@
     "julia-lang": {
       "source": "simpleicons",
       "icon": "julia"
+    },
+    "stats": {
+      "source": "phosphor",
+      "icon": "pulse"
     }
   }
 }

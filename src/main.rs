@@ -89,11 +89,11 @@ async fn main() -> anyhow::Result<()> {
     let engine = {
         let templs = Templates::new_with_icons(AssetsKind::Icons, sawe::embedded_icons!());
         let mut guard = templs.write().unwrap();
-        guard.add(AssetsKind::Assets, sawe::embed_dir!("temp/app/assets", true))?;
-        guard.add(AssetsKind::Statics, sawe::embed_dir!("temp/app/static", true))?;
-        guard.add(AssetsKind::Entrys, sawe::embed_dir!("temp/app/_entrys"))?;
-        guard.add(AssetsKind::Logos, sawe::embed_dir!("app/logos"))?;
-        guard.add(AssetsKind::Templates, sawe::embed_dir!("app/templates"))?;
+        guard.add(AssetsKind::Assets, sawe::bind_dir!("temp/app/assets", root = true))?;
+        guard.add(AssetsKind::Statics, sawe::bind_dir!("temp/app/static", root = true))?;
+        guard.add(AssetsKind::Entrys, sawe::bind_dir!("temp/app/_entrys"))?;
+        guard.add(AssetsKind::Logos, sawe::bind_dir!("app/logos"))?;
+        guard.add(AssetsKind::Templates, sawe::bind_dir!("app/templates"))?;
         drop(guard);
         templs
     };
@@ -109,7 +109,9 @@ async fn main() -> anyhow::Result<()> {
 
     sawe::tokio::spawn(async move {
 
-        github::run_sync(db.get(&DbKind::Local).as_ref().unwrap(), conf.github).await.unwrap();
+        if let Err(e) = github::run_sync(db.get(&DbKind::Local).as_ref().unwrap(), conf.github, jsondb::JsonDB::new()).await {
+            tracing::error!("github sync stopped: {e}");
+        }
 
     });
 
@@ -236,7 +238,7 @@ pub enum Error {
     #[error(transparent)]
     ParseUrlError(#[from] url::ParseError),
     #[error(transparent)]
-    UfsError(#[from] ufs::Error),
+    UfsError(#[from] sawe::ufs::Error),
     #[error(transparent)]
     Reqwest(#[from] reqwest::Error),
     #[error(transparent)]
