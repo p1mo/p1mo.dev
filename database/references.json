@@ -106,7 +106,7 @@
             },
             "liveUrl": "",
             "screenshots": [
-                "/static/uiicons-brand-package.jpg"
+                "/static/packages/uiicons.png"
             ],
             "featured": true,
             "order": 1
@@ -131,7 +131,7 @@
             },
             "liveUrl": "",
             "screenshots": [
-                "/static/ufs-brand-package.jpg"
+                "/static/packages/ufs.png"
             ],
             "featured": false
         },
@@ -161,7 +161,7 @@
             },
             "liveUrl": "",
             "screenshots": [
-                "/static/sawe-brand-package.jpg"
+                "/static/packages/sawe.png"
             ],
             "featured": false
         }
