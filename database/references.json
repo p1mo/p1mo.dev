@@ -73,6 +73,13 @@
             "featured": false,
             "development": "archived",
             "last_commit": "2026-12-14T12:00:00Z"
+        },
+        {
+            "owner": "vexa-cx",
+            "repo": "verbaflow",
+            "featured": false,
+            "development": "active",
+            "last_commit": "2026-12-14T12:00:00Z"
         }
     ],
 
