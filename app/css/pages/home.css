@@ -1,10 +1,8 @@
+
 .home-container {
-    --gutter-l: max(1rem, env(safe-area-inset-left));
-    --gutter-r: max(1rem, env(safe-area-inset-right));
-    @apply flex flex-col w-full min-w-0 max-w-296 mx-auto;
-    padding-left: var(--gutter-l);
-    padding-right: var(--gutter-r);
-    padding-bottom: env(safe-area-inset-bottom);
+    @apply flex flex-col gap-20 lg:gap-28 w-full min-w-0 max-w-6xl mx-auto pb-20 lg:pb-28 select-none;
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
 }
 
 .home-container :is(a, button) {
@@ -12,13 +10,22 @@
     touch-action: manipulation;
 }
 
-
-
-
-
-.home-container :is(.skill-list, .langs, .contact) > .title {
+.home-container section > .title,
+.home-container .skill-list > .title {
     font-family: var(--bungee);
-    @apply flex flex-col items-center gap-3 w-full mb-10 text-lg lg:text-xl font-normal text-center text-(--secondary);
+    @apply flex justify-center items-center gap-3 w-full mb-8 lg:mb-10 text-lg lg:text-xl font-normal text-(--secondary);
+}
+
+.home-container section > .title::before,
+.home-container section > .title::after,
+.home-container .skill-list > .title::before,
+.home-container .skill-list > .title::after {
+    content: "";
+    @apply w-8 h-0.5 rounded-full bg-(--secondary);
+}
+
+.home-container .panel {
+    @apply grid grid-cols-[minmax(0,1fr)] w-full overflow-hidden rounded-2xl bg-(--background-1) border border-(--background-2);
 }
 
 
@@ -27,439 +34,427 @@
 
 
 .home-container .heading {
-    @apply grid grid-cols-1 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] items-center gap-8 lg:gap-6 pt-8 pb-16 lg:py-24 select-none;
+    @apply grid grid-cols-1 items-center gap-10 pt-6;
 }
 
 .home-container .heading .info {
-    @apply flex flex-col items-center text-center;
+    @apply flex flex-col items-center w-full max-w-120 mx-auto;
     container-type: inline-size;
 }
 
-.home-container .heading .info .title {
+.home-container .heading .name {
     font-family: var(--bungee);
-    @apply font-normal text-(--primary);
-    font-size: var(--name-size, clamp(1.75rem, 10cqi, 3.5rem));
-    line-height: round(1em, 1px); /* a whole-pixel line box, so everything below lands on full pixels */
-    @apply flex flex-wrap justify-center;
+    @apply flex justify-center font-normal whitespace-nowrap text-(--text);
+    font-size: calc(100cqi / var(--name-width, 6.56));
+    line-height: round(1em, 1px); /* whole pixels, so everything below stands on full ones */
     column-gap: 0.22em;
-    overflow-wrap: anywhere;
+    margin-inline: -0.0625em -0.025em;
 }
 
-.home-container .heading .info .title[data-fit] {
-    @apply flex-nowrap whitespace-nowrap;
+.home-container .heading .name .first { --reel: var(--primary); }
+
+.home-container .heading .name .last {
+    --reel: var(--text);
+    @apply text-(--primary);
 }
 
-.home-container .heading .info .title .last {
-    @apply text-transparent transition-[color] duration-500;
-    -webkit-text-stroke: 1.5px var(--primary);
-    paint-order: stroke fill;
-}
-
-.home-container .heading .info .title:hover .last {
-    @apply text-(--primary)/15;
-}
-
-.home-container .heading .info:not([data-fitted]) > * {
-    opacity: 0;
-    animation: info-failsafe 0s linear 1200ms forwards;
-}
-
-@keyframes info-failsafe {
-    to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .home-container .heading .info[data-fitted] > * {
-        animation: info-in 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    }
-
-    .home-container .heading .info[data-fitted] > :nth-child(2) { animation-delay: 80ms; }
-    .home-container .heading .info[data-fitted] > :nth-child(3) { animation-delay: 160ms; }
-    .home-container .heading .info[data-fitted] > :nth-child(4) { animation-delay: 240ms; }
-}
-
-@keyframes info-in {
-    from { opacity: 0; }
-}
-
-.home-container .heading .info .sub {
-    font-family: var(--bungee);
-    @apply flex items-center gap-3 mt-5 text-base lg:text-lg font-normal text-(--secondary);
-}
-
-.home-container .heading .info .sub::before,
-.home-container .heading .info .sub::after {
-    content: "";
-    @apply w-8 h-0.5 rounded-full bg-(--secondary);
-}
-
-.home-container .heading .info .desc {
-    font-family: var(--robo-mono);
-    @apply flex flex-wrap justify-center gap-x-1.5 sm:gap-x-2 gap-y-1 mt-3 text-xs sm:text-sm font-semibold text-(--text)/70;
-}
-
-.home-container .heading .info .desc span + span::before {
-    content: "/";
-    content: "/" / "";
-    @apply mr-1.5 sm:mr-2 font-normal text-(--primary)/50;
-}
-
-.home-container .heading .info .desc span:last-child {
-    @apply text-(--text)/45;
-}
-
-.home-container .heading .info .socials {
-    @apply relative flex flex-wrap justify-center gap-2 mt-8 pb-8 max-w-sm;
-}
-
-.home-container .heading .info .socials::after {
-    content: attr(aria-label);
-    font-family: var(--robo-mono);
-    @apply absolute inset-x-0 bottom-0 h-4 text-xs text-center leading-4 font-semibold lowercase tracking-wide text-(--text)/45;
-    transition: opacity 200ms ease, translate 200ms ease;
-}
-
-.home-container .heading .info .socials a {
-    @apply grid place-items-center size-11 rounded-xl text-(--text)/70;
-    @apply bg-(--background-1) border border-(--background-2);
-    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
-    background-image: linear-gradient(var(--primary), var(--primary));
-    background-repeat: no-repeat;
-    background-position: 50% calc(100% - 6px);
-    background-size: 0 2px;
-    transition: opacity 250ms ease, color 200ms ease, border-color 200ms ease, background-color 200ms ease,
-                background-size 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 250ms ease;
-}
-
-.home-container .heading .info .socials a app-icon {
-    @apply block size-5;
-    transition: translate 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.home-container .heading .info .socials a .name {
-    font-family: var(--robo-mono);
-    @apply absolute inset-x-0 bottom-0 flex justify-center items-center gap-1.5 h-4 text-xs leading-4 font-semibold lowercase tracking-wide whitespace-nowrap text-(--primary);
-    @apply opacity-0 pointer-events-none;
-    translate: 0 4px;
-    transition: opacity 200ms ease, translate 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.home-container .heading .info .socials a .name::after {
-    content: "";
-    @apply size-2.5 bg-current;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7.5l5-5M3.5 2.5h4v4'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.home-container .heading .info .socials a:is(:hover, :focus-visible) {
-    @apply text-(--primary) bg-(--background-2) border-(--primary)/40 shadow-(--shadow);
-    background-size: 16px 2px;
-}
-
-.home-container .heading .info .socials a:is(:hover, :focus-visible) app-icon {
-    translate: 0 -2px;
-}
-
-.home-container .heading .info .socials a:is(:hover, :focus-visible) .name {
-    @apply opacity-100;
-    translate: 0 0;
-}
-
-.home-container .heading .info .socials:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) {
-    @apply opacity-45;
-}
-
-.home-container .heading .info .socials:has(a:is(:hover, :focus-visible))::after {
-    @apply opacity-0;
-    translate: 0 -4px;
-}
-
-.home-container .heading .image {
-    @apply flex justify-center items-center order-first lg:order-0 text-(--primary);
-}
-
-@media (min-width: 64rem) {
-    .home-container .heading .image {
-        margin-right: -1.6%;
-    }
-}
-
-.home-container .heading .image svg {
-    @apply w-full max-w-sm lg:max-w-none h-auto;
-}
-
-@media (orientation: landscape) and (height < 32rem) {
-    .home-container .heading .image svg {
-        max-height: 55svh;
-    }
-}
-
-
-
-
-
-.home-container .skill-list {
-    @apply flex flex-col items-center w-full py-14 lg:py-20 select-none;
-}
-
-.home-container .skill-list .items {
-    @apply flex flex-wrap justify-center gap-3 lg:gap-4 w-full;
-}
-
-.home-container .skill-list .items .item {
-    @apply relative flex flex-col justify-center items-center gap-2 h-28 rounded-xl cursor-pointer;
-    @apply w-[calc((100%-1.5rem)/3)] sm:w-[calc((100%-2.25rem)/4)] lg:w-[calc((100%-5rem)/6)];
-    @apply bg-(--background-1) border border-(--background-2);
-    @apply hover:border-(--primary)/40 hover:shadow-(--shadow);
-    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
-    transition: background-color 200ms ease, border-color 200ms ease, box-shadow 250ms ease, translate 250ms cubic-bezier(0.22, 1, 0.36, 1), scale 120ms ease;
+.home-container .heading .name i::before,
+.home-container .heading .name i::after {
+    transition: translate 900ms cubic-bezier(0.3, 0.6, 0.1, 1) 120ms;
 }
 
 @media (hover: hover) {
-    .home-container .skill-list .items .item:hover {
-        translate: 0 -2px;
+    .home-container .heading .name i:hover::before,
+    .home-container .heading .name i:hover::after {
+        translate: 0 -100%;
+        transition: translate 320ms cubic-bezier(0.2, 0.8, 0.1, 1);
     }
 }
 
-.home-container .skill-list .items .item:active {
-    scale: 0.97;
+.home-container .heading .role {
+    font-family: var(--bungee);
+    @apply mt-4 text-base lg:text-lg leading-6 font-normal text-(--secondary);
 }
 
-.home-container .skill-list .items .item::after {
+.home-container .heading .desc {
+    font-family: var(--robo-mono);
+    @apply flex flex-wrap justify-center gap-x-1.5 sm:gap-x-2 mt-1.5 text-[clamp(0.625rem,3.3vw,0.75rem)] sm:text-sm leading-6 font-medium text-(--text)/65;
+}
+
+.home-container .heading .desc span + span::before {
+    content: "/";
+    content: "/" / "";
+    @apply mr-1.5 sm:mr-2 text-(--text)/30;
+}
+
+.home-container .heading .socials {
+    @apply relative flex gap-1 w-fit mt-7 p-[5px] rounded-xl bg-(--background-1) border border-(--background-2);
+}
+
+.home-container .heading .socials a {
+    @apply grid place-items-center w-[clamp(2.5rem,12.5vw,2.75rem)] h-11 rounded-md text-(--text)/70;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
+    transition: color 160ms ease, background-color 160ms ease;
+}
+
+.home-container .heading .socials app-icon { @apply block size-5; }
+
+.home-container .heading .socials .name-tag { @apply sr-only opacity-0; }
+
+.home-container .heading .socials a:active {
+    @apply text-(--primary);
+    background-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.home-container .heading .image {
+    @apply flex justify-center items-center order-first text-(--primary);
+}
+
+.home-container .heading .image svg {
+    @apply w-full max-w-sm h-auto;
+}
+
+@media (orientation: landscape) and (height < 32rem) {
+    .home-container .heading .image svg { max-height: 55svh; }
+}
+
+@media (width >= 64rem) {
+    .home-container .heading {
+        @apply gap-16 pt-14;
+        grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    }
+
+    .home-container .heading .info { @apply items-start max-w-none; }
+
+    .home-container .heading .socials a { @apply w-10 h-8; }
+
+    .home-container .heading .socials .name-tag {
+        font-family: var(--robo-mono);
+        @apply not-sr-only absolute inset-y-0 flex items-center text-xs font-medium whitespace-nowrap text-(--primary) opacity-0 pointer-events-none;
+        left: calc(100% + 0.875rem);
+        transition: opacity 160ms ease;
+    }
+
+    .home-container .heading .socials a:is(:hover, :focus-visible) .name-tag { @apply opacity-100; }
+
+    .home-container .heading .image {
+        @apply order-none;
+        margin-right: -1.6%; /* the drawing has air on its right side; its line ends with the page now */
+    }
+
+    .home-container .heading .image svg { @apply max-w-none; }
+}
+
+@media (hover: hover) {
+    .home-container .heading .socials a:hover {
+        @apply text-(--primary);
+        background-color: color-mix(in srgb, var(--text) 8%, transparent);
+    }
+}
+
+
+
+
+
+
+.home-container .speak .panel {
+    font-family: var(--robo-mono);
+}
+
+.home-container .speak .say {
+    @apply flex flex-col justify-center gap-4 p-6 lg:px-10 lg:py-8;
+}
+
+.home-container .speak .say p { @apply grid justify-start; }
+
+.home-container .speak .say p > * {
+    grid-area: 1 / 1;
+    justify-self: start;
+}
+
+.home-container .speak .line {
+    @apply text-xs lg:text-sm leading-5 text-(--text)/50;
+}
+
+.home-container .speak .line b { @apply font-semibold text-(--primary); }
+
+.home-container .speak .tongue { @apply inline-grid; }
+.home-container .speak .tongue b { grid-area: 1 / 1; }
+
+.home-container .speak .word {
+    @apply text-[clamp(1.75rem,9vw,2.25rem)] lg:text-5xl leading-none lg:leading-none font-semibold text-(--primary);
+}
+
+.home-container .speak .word span { @apply flex whitespace-pre; }
+
+.home-container .speak .word i {
+    @apply block not-italic overflow-x-clip;
+    width: calc(var(--letters) * 1ch);
+}
+
+.home-container .speak .word span::after {
     content: "";
-    @apply absolute inset-x-2.5 bottom-2.5 h-0.5 rounded-full bg-(--primary);
-    scale: 0 1;
-    transform-origin: var(--line-origin, center);
-    transition: scale 260ms cubic-bezier(0.65, 0, 0.35, 1);
+    @apply w-[0.5ch] ml-[0.12ch] bg-(--primary);
 }
 
-.home-container .skill-list .items .item.selected {
-    @apply bg-(--background-2) border-(--primary);
+.home-container .speak .who {
+    @apply grid grid-cols-3 border-t border-(--background-2);
 }
 
-.home-container .skill-list .items .item.selected::after {
-    scale: 1 1;
-    transition: scale 520ms cubic-bezier(0.32, 0.72, 0, 1) 90ms;
+.home-container .speak .who li {
+    @apply relative grid justify-items-center gap-0.5 px-2 py-4 text-center;
 }
 
-.home-container .skill-list .items .item > :is(svg, app-icon, .app-icon) {
-    @apply block w-9 h-9 text-(--primary);
+.home-container .speak .who li + li { @apply border-l border-(--background-2); }
+
+.home-container .speak .who .code {
+    @apply mb-1 text-xs leading-4 font-semibold text-(--text)/45;
 }
 
-.home-container .skill-list .items .item .name {
-    @apply inline-flex items-center justify-center gap-1.5 max-w-full text-xs sm:text-sm leading-none font-semibold text-(--secondary);
+.home-container .speak .who .name {
+    font-family: var(--robo);
+    @apply text-sm leading-5 font-semibold text-(--text);
 }
 
-:where(.home-container .skill-list .items .item .name) app-icon {
-    color: var(--icon-yellow);
+.home-container .speak .who .hello {
+    font-family: var(--robo);
+    @apply text-xs leading-4 text-(--text)/55;
 }
 
-.home-container .skill-list .items .item .name app-icon {
-    @apply block size-3.5 shrink-0;
+.home-container .speak .who li::before {
+    content: "";
+    @apply absolute inset-0 bg-(--background-2) opacity-0;
 }
 
+.home-container .speak .who li > * { @apply relative; }
 
+@media (width >= 64rem) {
+    .home-container .speak .panel { grid-template-columns: minmax(0, 1fr) 22rem; }
 
+    .home-container .speak .who {
+        @apply grid-cols-1 border-t-0 border-l;
+    }
 
+    .home-container .speak .who li {
+        @apply content-center justify-items-start gap-x-4 gap-y-0 h-20 px-6 py-0 text-left;
+        grid-template-columns: 1.5rem auto;
+    }
 
-.home-container .langs {
-    @apply flex flex-col items-center w-full py-14 lg:py-20;
+    .home-container .speak .who li + li { @apply border-l-0 border-t; }
+
+    .home-container .speak .who .code {
+        @apply self-center mb-0;
+        grid-row: span 2;
+    }
 }
 
-.home-container .langs .image {
-    @apply flex justify-center items-center w-full text-(--primary);
+@media (prefers-reduced-motion: no-preference) {
+    .home-container .speak :is([data-turn], .word i, .who .code),
+    .home-container .speak .who li::before {
+        animation-duration: 12s;
+        animation-iteration-count: infinite;
+        animation-delay: calc(var(--turn, 0) * 4s - 12s);
+    }
+
+    .home-container .speak [data-turn] { animation-name: speak-show; }
+
+    .home-container .speak .word i {
+        animation-name: speak-type;
+        animation-timing-function: steps(var(--letters));
+    }
+
+    .home-container .speak .who li::before { animation-name: speak-turn; }
+    .home-container .speak .who .code { animation-name: speak-code; }
 }
 
-.home-container .langs .image > svg {
-    @apply w-full;
+@media (prefers-reduced-motion: reduce) {
+    .home-container .speak [data-turn]:not([data-turn="en"]) { visibility: hidden; }
+    .home-container .speak .who li[lang="en"]::before { @apply opacity-100; }
 }
+
+@keyframes speak-show {
+    0%, 33.3%    { visibility: visible; }
+    33.34%, 100% { visibility: hidden; }
+}
+
+@keyframes speak-type {
+    0%          { width: 0; }
+    9%, 26%     { width: calc(var(--letters) * 1ch); }
+    32%, 100%   { width: 0; }
+}
+
+@keyframes speak-turn {
+    0%, 100%     { opacity: 0; }
+    2%, 31.5%    { opacity: 1; }
+    33.33%       { opacity: 0; }
+}
+
+@keyframes speak-code {
+    2%, 31.5%           { color: var(--primary); }
+    0%, 33.33%, 100%    { color: color-mix(in srgb, var(--text) 45%, transparent); }
+}
+
 
 
 
 
 
 .home-container .contact {
-    @apply relative isolate overflow-hidden flex flex-col items-center w-full mt-8 mb-16 lg:mb-32 px-5 sm:px-6 py-10 lg:py-16 rounded-3xl text-center;
-    container-type: inline-size; /* lets the background text size itself to the card width */
-    @apply bg-(--background-1) border border-(--background-2);
+    @apply items-center gap-5 px-6 pt-7 lg:px-10 lg:pt-9;
+    container-type: inline-size; /* the outline takes its size from the width of the panel */
 }
 
-.home-container .contact::before {
-    content: "Let\2019s Talk";
-    content: "Let\2019s Talk" / ""; /* screen readers get the real text in .text instead */
+.home-container .contact .ask {
     font-family: var(--bungee);
-    @apply absolute left-1/2 bottom-0 -z-10 whitespace-nowrap leading-none pointer-events-none select-none;
-    font-size: 15.5cqi; /* Bungee: "Let's Talk" is ~6em wide, so this fills ~93% of the card */
-    translate: -50% 24%;
-    color: transparent;
-    -webkit-text-stroke: 3px color-mix(in oklab, var(--text) 16%, transparent);
+    @apply text-lg lg:text-xl leading-snug font-normal text-balance text-(--secondary);
 }
 
-@media (width < 40rem) {
-    .home-container .contact {
-        @apply items-stretch px-5 pt-9;
-        padding-bottom: 50vw; /* room for the stacked outline under the button */
-    }
+@property --light-x { syntax: "<length-percentage>"; inherits: true; initial-value: -50%; }
+@property --light-y { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
 
-    .home-container .contact > h2.title {
-        @apply mb-5 px-2 text-base leading-snug;
-    }
-
-    .home-container .contact .mail {
-        @apply justify-center w-full mt-0;
-    }
-
-    .home-container .contact::before {
-        content: "Let\2019s\A Talk";
-        content: "Let\2019s\A Talk" / "";
-        @apply whitespace-pre text-center;
-        line-height: 0.92;
-        font-size: 29cqi; /* Bungee: "Let's" is ~3em wide, so this fills ~88% of the card */
-        translate: -50% 19%;
-    }
+.home-container .contact .shout {
+    font-family: var(--bungee);
+    @apply grid w-max text-center font-normal whitespace-pre text-transparent pointer-events-none;
+    font-size: calc((100cqi - 2px) / 2.94);
+    line-height: 0.82;
+    margin: 0.75rem 0 -0.25em calc(1px - 0.0625em);
 }
 
-@supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .home-container .contact::before {
-            animation: home-talk-drift linear both;
-            animation-timeline: view();
-            animation-range: cover;
-        }
-    }
+.home-container .contact .shout::before,
+.home-container .contact .shout::after {
+    content: "Let\2019s\A Talk";
+    grid-area: 1 / 1;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text) 18%, var(--background-1));
 }
 
-@keyframes home-talk-drift {
-    from { transform: translateX(2.5%); }
-    to   { transform: translateX(-2.5%); }
+.home-container .contact .shout::after {
+    -webkit-text-stroke-color: var(--primary);
+    mask-image: radial-gradient(circle 1.6em at var(--light-x) var(--light-y), black 15%, transparent);
+    opacity: 0;
+    transition: opacity 400ms ease;
 }
 
-.home-container .contact > .title {
-    @apply mb-6;
-}
-
-.home-container .contact .text {
-    @apply sr-only;
-}
+.home-container .contact[data-light] .shout::after { opacity: 1; }
 
 .home-container .contact .mail {
-    @apply inline-flex items-center gap-2 max-w-full min-h-12 mt-8 px-6 py-2 rounded-full break-all;
-    @apply bg-(--primary) text-(--background-0) text-sm sm:text-base font-semibold;
-    @apply hover:bg-(--secondary) hover:shadow-(--shadow);
+    @apply inline-flex justify-center items-center gap-2.5 h-12 px-6 rounded-xl text-sm lg:text-base font-semibold;
+    @apply bg-(--primary) text-(--background-0) select-text;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
-    transition: background-color 200ms ease, box-shadow 250ms ease, translate 250ms cubic-bezier(0.22, 1, 0.36, 1), scale 120ms ease;
+    transition: background-color 200ms ease;
 }
+
+.home-container .contact .mail app-icon { @apply block size-5; }
+
+.home-container .contact .mail:active { @apply bg-(--secondary); }
 
 @media (hover: hover) {
-    .home-container .contact .mail:hover {
-        translate: 0 -2px;
+    .home-container .contact .mail:hover { @apply bg-(--secondary); }
+}
+
+@media (width >= 40rem) {
+    .home-container .contact { grid-template-columns: minmax(0, 1fr) auto; }
+
+    .home-container .contact .shout {
+        @apply col-span-2;
+        font-size: calc((100cqi - 2px) / 5.92);
+        line-height: 0.8;
+        margin-top: 1rem;
     }
+
+    .home-container .contact .shout::before,
+    .home-container .contact .shout::after { content: "Let\2019s Talk"; }
 }
 
-.home-container .contact .mail:active {
-    scale: 0.97;
-}
-
-.home-container .contact .mail app-icon {
-    @apply block w-5 h-5;
-}
 
 
 
 
 
 @media (prefers-reduced-motion: no-preference) {
-    .home-container .heading .info > *,
-    .home-container .heading .image {
-        animation: home-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    :root[data-show] .home-container .heading .name i::before {
+        animation: reel-up 760ms cubic-bezier(0.2, 0.8, 0.1, 1) calc(150ms + var(--i, 0) * 55ms) backwards;
     }
 
-    .home-container .heading .info > :nth-child(2) { animation-delay: 80ms; }
-    .home-container .heading .info > :nth-child(3) { animation-delay: 160ms; }
-    .home-container .heading .info > :nth-child(4) { animation-delay: 240ms; }
-    .home-container .heading .info > :nth-child(5) { animation-delay: 320ms; }
+    :root[data-show] .home-container .heading .name .last i::before {
+        animation-name: reel-down;
+        animation-delay: calc(480ms + var(--i, 0) * 55ms);
+    }
 
-    .home-container .heading .info .socials {
-        animation: none;
+    :root[data-show] .home-container .heading :is(.role, .desc) {
+        animation: home-wipe 700ms cubic-bezier(0.5, 0, 0.1, 1) 520ms backwards;
     }
-    .home-container .heading .info .socials a {
-        animation: home-tile 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-        animation-delay: calc(300ms + var(--i, 0) * 50ms);
+
+    :root[data-show] .home-container .heading .desc { animation-delay: 640ms; }
+
+    :root[data-show] .home-container .heading .socials {
+        animation: home-bar 700ms cubic-bezier(0.3, 0.6, 0.1, 1) 780ms backwards;
     }
-    .home-container .heading .info .socials a:nth-child(2) { --i: 1; }
-    .home-container .heading .info .socials a:nth-child(3) { --i: 2; }
-    .home-container .heading .info .socials a:nth-child(4) { --i: 3; }
-    .home-container .heading .info .socials a:nth-child(5) { --i: 4; }
-    .home-container .heading .info .socials a:nth-child(6) { --i: 5; }
-    .home-container .heading .info .socials a:nth-child(7) { --i: 6; }
-    .home-container .heading .info .socials a:nth-child(n+8) { --i: 7; }
-    .home-container .heading .info .socials::after {
-        animation: home-fade 500ms ease 700ms backwards;
+
+    :root[data-show] .home-container .heading .socials app-icon {
+        animation: reel-up 520ms cubic-bezier(0.2, 0.8, 0.1, 1) calc(860ms + var(--i, 0) * 50ms) backwards;
     }
-    .home-container .heading .info .sub::before {
-        animation: home-draw-left 600ms cubic-bezier(0.32, 0.72, 0, 1) 520ms backwards;
-    }
-    .home-container .heading .info .sub::after {
-        animation: home-draw 600ms cubic-bezier(0.32, 0.72, 0, 1) 520ms backwards;
-    }
-    .home-container .heading .image { animation-delay: 120ms; }
+
+    .home-container .heading .socials a { @apply overflow-hidden; }
+    .home-container .heading .socials a:nth-child(2) { --i: 1; }
+    .home-container .heading .socials a:nth-child(3) { --i: 2; }
+    .home-container .heading .socials a:nth-child(4) { --i: 3; }
+    .home-container .heading .socials a:nth-child(5) { --i: 4; }
+    .home-container .heading .socials a:nth-child(6) { --i: 5; }
 }
 
-@keyframes home-draw {
-    from { clip-path: inset(0 100% 0 0); }
+@keyframes home-wipe {
+    from { clip-path: inset(-10% 100% -10% 0); }
+    to   { clip-path: inset(-10% 0 -10% 0); }
 }
 
-@keyframes home-draw-left {
-    from { clip-path: inset(0 0 0 100%); }
+@keyframes home-bar {
+    from { clip-path: inset(0 100% 0 0 round 12px); }
+    to   { clip-path: inset(0 0 0 0 round 12px); }
 }
 
-@keyframes home-tile {
-    from { opacity: 0; translate: 0 8px; }
+
+
+
+
+
+.home-container [data-build="wait"] > .title { clip-path: inset(0 50%); }
+.home-container [data-build="wait"] > .panel,
+.home-container .panel[data-build="wait"] { clip-path: inset(0 0 100% 0 round 16px); }
+
+.home-container [data-build="go"] > .title {
+    animation: build-title 800ms cubic-bezier(0.5, 0, 0.1, 1) backwards;
 }
 
-@keyframes home-fade {
-    from { opacity: 0; }
+.home-container [data-build="go"] > .panel,
+.home-container .panel[data-build="go"] {
+    animation: build-panel 1000ms cubic-bezier(0.4, 0, 0.1, 1) 180ms backwards;
 }
 
-@supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .home-container :is(.skill-list, .langs) > *,
-        .home-container .contact {
-            animation: home-rise linear both;
-            animation-timeline: view();
-            animation-range: entry 0% entry 60%;
-        }
-    }
+.home-container [data-build] :is(.item, .who li) { @apply overflow-hidden; }
+
+.home-container [data-build="go"] :is(.item > *, .who li > *) {
+    animation: build-roll 700ms cubic-bezier(0.2, 0.8, 0.1, 1) calc(360ms + var(--step, 0) * 60ms) backwards;
 }
 
-@keyframes home-rise {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: none; }
+@keyframes build-title {
+    from { clip-path: inset(0 50%); }
+    to   { clip-path: inset(0 0); }
 }
 
-@keyframes home-blink {
-    50% { opacity: 0; }
+@keyframes build-panel {
+    from { clip-path: inset(0 0 100% 0 round 16px); }
+    to   { clip-path: inset(0 0 0 0 round 16px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .home-container .heading .info .socials :is(a, .name, app-icon),
-    .home-container .heading .info .socials::after,
-    .home-container .skill-list .items .item,
-    .home-container .skill-list .items .item::after,
-    .home-container .contact .mail {
-        transition: none;
-    }
+@keyframes build-roll { from { translate: 0 4rem; } }
 
-    .home-container .heading .info .socials a .name,
-    .home-container .heading .info .socials::after,
-    .home-container .heading .info .socials a:is(:hover, :focus-visible) app-icon,
-    .home-container .skill-list .items .item:hover,
-    .home-container .contact .mail:hover {
-        translate: none;
-    }
+.home-container .contact[data-build="go"] {
+    animation: build-panel 1000ms cubic-bezier(0.4, 0, 0.1, 1) 100ms backwards, build-light 1900ms cubic-bezier(0.45, 0, 0.35, 1) 500ms backwards;
+}
 
-    .home-container .skill-list .items .item:active,
-    .home-container .contact .mail:active {
-        scale: none;
-    }
+.home-container .contact[data-build="go"] .shout::after { opacity: 1; }
 
+@keyframes build-light {
+    from { --light-x: -30%; }
+    to   { --light-x: 130%; }
 }

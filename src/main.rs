@@ -14,6 +14,7 @@ use std::sync::OnceLock;
 
 
 
+use sawe::ReverseProxy;
 pub use skills::Language;
 
 pub use logger::Kind;
@@ -28,7 +29,8 @@ use sawe::tokio;
 use sawe::Templates;
 use sawe::RouterSitemap;
 use sawe::Database;
-use sawe::InjectDatabase;
+
+use sawe::RouterInjectExt;
 
 use salvo::prelude::*;
 
@@ -77,6 +79,20 @@ async fn robots_txt(res: &mut Response) {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #[tokio::main(flavor = "multi_thread")]
 async fn main() -> anyhow::Result<()> {
 
@@ -115,9 +131,41 @@ async fn main() -> anyhow::Result<()> {
 
     });
 
+    sawe::tokio::spawn(async move {
+
+        let p1mo = "https://127.0.0.1:2222";
+        let park = "https://127.0.0.1:2223";
+
+        let mut proxy = ReverseProxy::new("0.0.0.0");
+
+        proxy.add_proxy("p1mo.dev", p1mo);
+        proxy.add_proxy("www.p1mo.dev", p1mo);
+
+        proxy.add_proxy("vemox.de", park);
+        proxy.add_proxy("www.vemox.de", park);
+
+        proxy.run(
+            None,
+            "tls/park/certs.pem",
+            "tls/park/key.pem",
+            None
+        )
+        .await
+        .unwrap()
+
+    });
+
+
+
+
+
     let monitor = usage::Monitor::new();
 
     monitor.clone().run()?;
+
+
+
+
 
     //println!("{}", hasher::encode(""));
 
@@ -129,11 +177,11 @@ async fn main() -> anyhow::Result<()> {
             let mut rtr = {
                 Router::new()
                     .hoop(CatchPanic::new())
-                    .hoop(InjectDatabase::new(database))
-                    .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
-                    .hoop(affix_state::inject(engine.clone()))
-                    .hoop(affix_state::inject(jsondb::JsonDB::new()))
-                    .hoop(affix_state::inject(monitor))
+                    .inject(database)
+                    .inject(std::sync::Arc::new(kind.clone()))
+                    .inject(engine.clone())
+                    .inject(jsondb::JsonDB::new())
+                    .inject(monitor)
                     .push(routes::router())
             };
             let sitemap = rtr.sitemap("https://p1mo.dev")?;
@@ -166,9 +214,9 @@ async fn main() -> anyhow::Result<()> {
                 let router = {
                     let rtr = Router::new()
                         .hoop(CatchPanic::new())
-                        .hoop(affix_state::inject(std::sync::Arc::new(kind.clone())))
-                        .hoop(affix_state::inject(engine.clone()))
-                        .hoop(affix_state::inject(jsondb::JsonDB::new()))
+                        .inject(std::sync::Arc::new(kind.clone()))
+                        .inject(engine.clone())
+                        .inject(jsondb::JsonDB::new())
                         .push(parker::router());
                     rtr
                 };

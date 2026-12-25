@@ -42,6 +42,14 @@ export default defineConfig({
   },
   plugins: [
     tailwindcss(),
+    {
+      // The script runs before the first paint: icons and header are complete when a page appears.
+      name: 'render-blocking',
+      transformIndexHtml: {
+        order: 'post',
+        handler: (html: string) => html.replaceAll('<script type="module" crossorigin', '<script type="module" blocking="render" crossorigin'),
+      },
+    },
   ],
   resolve: {
     alias: {

@@ -1,38 +1,3 @@
-const title = document.querySelector<HTMLElement>(".home-container .heading .info .title");
-
-const MIN = 28; // px: smaller than this and the name wraps between first and last name instead
-const MAX = 96; // px: a very short name does not grow beyond this
-const STROKE = 1.5; // px: the outline of the last name sticks out half of this on each side
-
-const context = document.createElement("canvas").getContext("2d");
-
-const fit = (): void => {
-  if (!title || !context) return;
-
-  const text = (title.textContent ?? "").replace(/\s+/g, " ").trim();
-  context.font = `100px ${getComputedStyle(title).fontFamily}`;
-  const metrics = context.measureText(text);
-  const ink = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight; // the letters themselves, without side bearings
-  const available = title.parentElement?.clientWidth ?? 0; // the column: the h1 itself shrinks to its text
-  if (!ink || !available) return;
-
-  // quarter pixels: one pixel of font size is ~7px of width on a 10 letter name, too coarse to line up with the cards
-  const wanted = Math.floor(((100 * (available - STROKE)) / ink) * 4) / 4;
-  const fits = wanted >= MIN;
-  title.toggleAttribute("data-fit", fits); // one line only if it fits at MIN or more
-  // a name too long for one line goes back to the CSS size and wraps between first and last name
-  if (fits) title.style.setProperty("--name-size", `${Math.min(MAX, wanted)}px`);
-  else title.style.removeProperty("--name-size");
-};
-
-if (title) {
-  fit();
-  void document.fonts.ready.then(fit); // Bungee changes the width once it has loaded
-  new ResizeObserver(fit).observe(title.parentElement ?? title);
-}
-
-
-
 type SkillDetail = { name: string };
 
 declare global {
@@ -106,6 +71,8 @@ const make = (className: string, ...attrs: [string, string][]): HTMLSpanElement 
 export class SkillSelector extends HTMLElement {
   #items: HTMLElement[] = [];
   #box!: HTMLElement;       // .console
+  #name!: HTMLElement;      // the language in the command line above the text
+  #pick!: HTMLElement;      // the tile behind the selected cell
   #ghost!: HTMLElement;     // invisible full text: gives the box its final height (and re-wraps on resize)
   #typed!: Text;            // the text node that is typed into
   #live!: HTMLElement;      // screen readers
@@ -136,6 +103,7 @@ export class SkillSelector extends HTMLElement {
 
     this.#current = name;
     this.#mark(item);
+    this.#name.textContent = (item.textContent ?? "").trim().toLowerCase();
     this.dispatchEvent(new CustomEvent("skill:select", { bubbles: true, detail: { name } }));
 
     this.#ctrl?.abort(); // a fast second click wins, the first one just stops
@@ -181,8 +149,18 @@ export class SkillSelector extends HTMLElement {
     this.#ghost = make("ghost", ["aria-hidden", "true"]);
     this.#live = make("sr", ["aria-live", "polite"]);
     box.removeAttribute("aria-live");
-    box.replaceChildren(this.#ghost, typed, this.#live);
+    const cmd = make("cmd", ["aria-hidden", "true"]);
+    this.#name = document.createElement("b");
+    cmd.append("$ about ", this.#name);
+    box.replaceChildren(cmd, this.#ghost, typed, this.#live);
     box.dataset.state = "ready";
+
+    this.#pick = document.createElement("div");
+    this.#pick.className = "pick";
+    this.#pick.setAttribute("aria-hidden", "true");
+    this.#pick.hidden = true;
+    this.#items[0]?.parentElement?.prepend(this.#pick);
+    new ResizeObserver(() => this.#place(false)).observe(this);
 
     this.addEventListener("click", (event) => {
       const item = (event.target as Element).closest<HTMLElement>("[data-skill]");
@@ -211,20 +189,29 @@ export class SkillSelector extends HTMLElement {
     if (first) void this.select(first);
   }
 
-  #mark(active: HTMLElement): void {
-    // the line under a skill grows in from the side the previous one was on, and pulls back toward the new one
-    const prev = this.#items.find((item) => item.classList.contains("selected"));
-    if (prev && prev !== active) {
-      const forward = this.#items.indexOf(active) > this.#items.indexOf(prev);
-      active.style.setProperty("--line-origin", forward ? "left" : "right");
-      prev.style.setProperty("--line-origin", forward ? "right" : "left");
+  #place(glide: boolean): void {
+    const cell = this.#items.find((item) => item.classList.contains("selected"));
+    if (!cell) return;
+    const pick = this.#pick;
+    const from = pick.hidden ? "" : getComputedStyle(pick).transform;
+    pick.hidden = false;
+    pick.style.width = `${cell.offsetWidth}px`;
+    pick.style.height = `${cell.offsetHeight}px`;
+    const to = `translate(${cell.offsetLeft}px, ${cell.offsetTop}px)`;
+    pick.getAnimations().forEach((animation) => animation.cancel());
+    pick.style.transform = to;
+    if (glide && from && !reduced()) {
+      pick.animate([{ transform: from }, { transform: to }], { duration: 420, easing: "cubic-bezier(0.3, 0.6, 0.1, 1)" });
     }
+  }
 
+  #mark(active: HTMLElement): void {
     for (const item of this.#items) {
       const on = item === active;
       item.classList.toggle("selected", on);
       item.setAttribute("aria-pressed", String(on));
     }
+    this.#place(true);
   }
 
   async #load(name: string, signal: AbortSignal): Promise<string> {
