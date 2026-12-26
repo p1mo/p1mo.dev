@@ -2,7 +2,7 @@
 // and the starred repositories next to them are one control: the language under the pointer (or focus) is marked in all three, CSS steps everything else back.
 // Without this file a plain bar and the legend still show everything.
 
-const root = document.querySelector<HTMLElement>(".ref-stats .code");
+const root = document.querySelector<HTMLElement>(".gh-stats .code");
 const bar = root?.querySelector<HTMLElement>(".bar");
 
 if (root && bar) {

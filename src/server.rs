@@ -6,6 +6,7 @@ use sawe::salvo;
 use sawe::tokio;
 use salvo::catcher::Catcher;
 use salvo::prelude::*;
+use salvo::http::header::{self, HeaderValue};
 
 
 
@@ -54,6 +55,43 @@ async fn shutdown_signal() {
     tokio::select! {
         _ = ctrl_c => tracing::info!("ctrl_c signal received"),
         _ = terminate => tracing::info!("terminate signal received"),
+    }
+
+}
+
+
+
+#[handler]
+pub async fn keep_host(req: &mut Request) {
+    if !req.headers().contains_key(header::HOST)
+        && let Some(authority) = req.uri().authority()
+        && let Ok(host) = HeaderValue::from_str(authority.as_str())
+    {
+        req.headers_mut().insert(header::HOST, host);
+    }
+}
+
+
+
+#[cfg(test)]
+mod tests {
+
+    use super::*;
+
+    use salvo::test::{ResponseExt, TestClient};
+
+    #[handler]
+    async fn host(req: &mut Request) -> String {
+        req.headers().get(header::HOST).and_then(|value| value.to_str().ok()).unwrap_or_default().to_string()
+    }
+
+    #[test]
+    fn keeps_the_domain_of_http2_requests() {
+        sawe::tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let service = Service::new(Router::with_hoop(keep_host).push(Router::with_path("page").get(host)));
+            let body = TestClient::get("http://vemox.de/page").send(&service).await.take_string().await.unwrap();
+            assert_eq!(body, "vemox.de");
+        });
     }
 
 }

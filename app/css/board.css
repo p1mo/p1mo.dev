@@ -1,0 +1,114 @@
+@reference "./main.css";
+
+body { @apply flex-col flex-nowrap min-h-dvh p-0; }
+
+main { @apply flex-1 items-start min-h-0; }
+
+main .center { @apply min-w-0; }
+
+header .tools { grid-column: -2; }
+
+header::before { content: none; }
+
+header .site .reel i:nth-child(5) { --i: 4; margin-left: 0.35em; }
+header .site .reel i:nth-child(7) { --i: 6; }
+header .site .reel i:nth-child(8) { --i: 7; }
+header .site .reel i:nth-child(9) { --i: 8; }
+
+:root:root {
+    --vui-primary: var(--primary);
+    --vui-primary-foreground: var(--background-0);
+    --vui-secondary: var(--background-2);
+    --vui-secondary-foreground: var(--text);
+    --vui-accent: var(--background-2);
+    --vui-accent-foreground: var(--text);
+    --vui-background: var(--background-0);
+    --vui-foreground: var(--text);
+    --vui-surface: var(--background-1);
+    --vui-surface-muted: var(--background-2);
+    --vui-surface-elevated: var(--background-1);
+    --vui-text-muted: color-mix(in srgb, var(--text) 70%, var(--background-1));
+    --vui-text-subtle: color-mix(in srgb, var(--text) 60%, var(--background-1));
+    --vui-border: var(--background-3);
+    --vui-border-muted: var(--background-2);
+    --vui-border-strong: var(--background-3);
+    --vui-focus-ring: var(--primary);
+    --vui-shadow-sm: none;
+    --vui-shadow-md: none;
+    --vui-success: var(--icon-green);
+    --vui-warning: var(--icon-yellow);
+    --vui-danger: var(--icon-red);
+}
+
+.board, .login {
+    @apply w-full max-w-6xl mx-auto py-6 lg:py-10;
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+
+    --charts-background: var(--background-1);
+    --charts-foreground: var(--text);
+    --charts-muted-color: color-mix(in srgb, var(--text) 60%, var(--background-1));
+    --charts-border-color: transparent;
+    --charts-marker: var(--background-1);
+    --charts-series-1: var(--primary);
+    --charts-series-2: var(--secondary);
+    --charts-series-3: var(--icon-blue);
+    --charts-series-4: var(--icon-purple);
+    --charts-series-5: var(--icon-yellow);
+    --charts-series-6: var(--icon-teal);
+    --charts-series-7: var(--icon-grey);
+    --charts-shadow: none;
+    --charts-font-family: var(--robo-mono);
+    --charts-plot-height: 13rem;
+}
+
+.board .bar { @apply flex items-center justify-between gap-4 mb-4; }
+
+.board .state,
+.board .synced {
+    font-family: var(--robo-mono);
+    @apply text-xs leading-4 font-medium text-(--text)/60;
+}
+
+.board .overview,
+.board .github,
+.board .audience,
+.board .security { @apply flex flex-col gap-4 pt-4; }
+
+.board .github > *,
+.board .audience > *,
+.board .security > * { @apply min-w-0; }
+
+.board .range { @apply flex justify-end min-w-0; }
+
+.board .range label:has(input:checked) { @apply bg-(--primary) text-(--background-0); }
+
+.board .figures { @apply grid grid-cols-2 sm:grid-cols-4 gap-3; }
+
+.board .figures > * { @apply min-w-0; }
+
+.board .charts { @apply grid grid-cols-1 lg:grid-cols-3 gap-3; }
+
+.board .charts .wide { @apply lg:col-span-2; }
+
+.board .charts > * { @apply min-w-0; }
+
+.board .vui-pagination__btn { @apply min-w-9 shrink-0; }
+
+.login { @apply flex flex-col gap-4 max-w-sm pt-16; }
+
+.login h1 {
+    font-family: var(--bungee);
+    @apply text-3xl font-normal text-(--text);
+}
+
+.login .fields { @apply flex flex-col gap-3; }
+
+.login .message {
+    font-family: var(--robo-mono);
+    @apply text-xs leading-5 font-medium text-(--icon-red);
+}
+
+.board .security h2 { @apply text-sm font-semibold; }
+
+.board .audience .long { @apply block max-w-64 truncate; }

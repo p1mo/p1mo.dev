@@ -1,7 +1,7 @@
 // The showcase: one entry is open at a time, and all pictures share one stage. The picture does not fade, it is exchanged tile
 // by tile, starting where the pointer was. Without this file every entry is open and every picture is there.
 
-const show = document.querySelector<HTMLElement>(".ref-container .show");
+const show = document.querySelector<HTMLElement>(".gh-container .show");
 const screens = show?.querySelector<HTMLElement>(".screens");
 
 if (show && screens) {
@@ -39,11 +39,13 @@ if (show && screens) {
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
 
-    // like object-fit: cover
-    const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+    const fit = image.closest("app-image")?.getAttribute("fit") === "contain" ? Math.min : Math.max;
+    const scale = fit(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
     const w = canvas.width / scale;
     const h = canvas.height / scale;
     pen.imageSmoothingQuality = "high";
+    pen.fillStyle = getComputedStyle(canvas).getPropertyValue("--background-1");
+    pen.fillRect(0, 0, canvas.width, canvas.height);
     pen.drawImage(image, (image.naturalWidth - w) / 2, (image.naturalHeight - h) / 2, w, h, 0, 0, canvas.width, canvas.height);
     canvas.hidden = false;
 
@@ -95,6 +97,11 @@ if (show && screens) {
   screens.dataset.one = "";
   set();
 
+  const reveal = (): void => {
+    if (location.hash && buttons[current]?.closest(".case")?.id === location.hash.slice(1) && matchMedia("(width < 64rem)").matches) show.scrollIntoView();
+  };
+  reveal();
+
   show.addEventListener("click", (event) => {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".case .name") : null;
     if (button) open(buttons.indexOf(button));
@@ -109,7 +116,10 @@ if (show && screens) {
     open(to);
   });
 
-  addEventListener("hashchange", () => open(buttons.findIndex((button) => button.closest(".case")?.id === location.hash.slice(1))));
+  addEventListener("hashchange", () => {
+    open(buttons.findIndex((button) => button.closest(".case")?.id === location.hash.slice(1)));
+    reveal();
+  });
 }
 
 export {};

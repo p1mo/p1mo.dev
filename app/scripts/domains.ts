@@ -1,17 +1,35 @@
-const clock = document.querySelector<HTMLElement>('[data-clock]');
+import "../components/icons.ts";
+import "./themes.ts";
+import "./open.ts";
 
-if (clock) {
-    const fmt = new Intl.DateTimeFormat(undefined, {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false,
-    });
+const domain = document.querySelector<HTMLElement>(".park .domain");
+const host = location.hostname;
 
-    const tick = (): void => {
-        clock.textContent = fmt.format(new Date());
-    };
+if (domain && host) {
+    const dot = host.lastIndexOf(".");
+    const name = domain.querySelector(".name");
+    const tld = domain.querySelector(".tld");
 
-    tick();
-    setInterval(tick, 1000);
+    if (name && tld) {
+        name.textContent = dot > 0 ? host.slice(0, dot) : host;
+        tld.textContent = dot > 0 ? host.slice(dot) : "";
+    }
+
+    domain.style.setProperty("--len", String(host.length));
+    document.title = `${host} – parked by p1mo.dev`;
 }
+
+const tablet = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const REST = 30_000;
+
+const stay = (): void => {
+    if (!document.hidden) void fetch(tablet ? "/online?device=tablet" : "/online").catch(() => undefined);
+};
+
+if (tablet) stay();
+setInterval(stay, REST);
+document.addEventListener("visibilitychange", stay);
+
+requestAnimationFrame(() => {
+    document.documentElement.dataset.ready = "";
+});

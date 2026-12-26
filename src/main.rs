@@ -1,5 +1,7 @@
+mod access_log;
 mod config;
 mod github;
+mod guests;
 mod hasher;
 mod routes;
 mod skills;
@@ -11,6 +13,7 @@ mod jsondb;
 mod parker;
 mod helpers;
 mod server;
+mod stats;
 
 use std::sync::OnceLock;
 
@@ -104,6 +107,7 @@ async fn main() -> anyhow::Result<()> {
     logger::tracing_logger(&env_level).await;
 
     let conf = config::load_config(std::env::var("P1MO_CONFIG").unwrap_or("config.json".to_string()))?;
+    let domains = stats::domains(&conf);
 
     let engine = {
         let templs = Templates::new_with_icons(AssetsKind::Icons, sawe::embedded_icons!());
@@ -156,7 +160,14 @@ async fn main() -> anyhow::Result<()> {
             }
         }
 
-        proxy.run_acme(&acme, None)
+        let mut acme = acme.clone();
+        for domain in proxy.domains() {
+            acme.domain(domain);
+        }
+
+        let router = proxy.build().hoop(server::keep_host);
+
+        acme.serve(std::net::SocketAddr::new(proxy.listen_ip().unwrap(), 443), router, None, None)
         .await
         .unwrap()
 
@@ -176,6 +187,40 @@ async fn main() -> anyhow::Result<()> {
 
     //println!("{}", hasher::encode(""));
 
+    let park_monitor = monitor.clone();
+
+    let stats_join = match (conf.stats, stats::Auth::from_env()) {
+        (Some(page), Ok(auth)) => {
+            let history = stats::History::new(database.get(&DbKind::Local).ok_or_else(|| anyhow::anyhow!("local database missing"))?);
+            history.run(monitor.clone());
+
+            let kind = ServerKind::Stats;
+
+            let router = Router::new()
+                .hoop(CatchPanic::new())
+                .inject(std::sync::Arc::new(kind.clone()))
+                .inject(engine.clone())
+                .inject(monitor.clone())
+                .inject(auth)
+                .inject(history)
+                .inject(domains)
+                .hoop(access_log::record)
+                .push(stats::router());
+
+            Some(tokio::spawn(server::run(
+                router,
+                routes::init_catcher(kind, engine.clone())?,
+                format!("{}:{}", page.host, page.port),
+                "tls/stats",
+            )))
+        },
+        (Some(_), Err(e)) => {
+            tracing::warn!("stats page is off: {e}");
+            None
+        },
+        (None, _) => None,
+    };
+
     let website = tokio::spawn({
 
         let kind = ServerKind::Website;
@@ -189,6 +234,7 @@ async fn main() -> anyhow::Result<()> {
                     .inject(engine.clone())
                     .inject(jsondb::JsonDB::new())
                     .inject(monitor)
+                    .hoop(access_log::record)
                     .push(routes::router())
             };
             let sitemap = rtr.sitemap("https://p1mo.dev")?;
@@ -219,6 +265,8 @@ async fn main() -> anyhow::Result<()> {
                         .inject(std::sync::Arc::new(kind.clone()))
                         .inject(engine.clone())
                         .inject(jsondb::JsonDB::new())
+                        .inject(park_monitor)
+                        .hoop(access_log::record)
                         .push(parker::router());
                     rtr
                 };
@@ -234,10 +282,11 @@ async fn main() -> anyhow::Result<()> {
         None => None,
     };
 
-    let (wres, pres) = tokio::join!(website, optional_task(parker_join));
+    let (wres, pres, sres) = tokio::join!(website, optional_task(parker_join), optional_task(stats_join));
 
     tracing::info!("webserver: {:?}", wres??);
     tracing::info!("parking:   {:?}", pres?);
+    tracing::info!("stats:     {:?}", sres?);
 
     Ok(())
 
@@ -249,7 +298,8 @@ async fn main() -> anyhow::Result<()> {
 #[derive(Debug, Clone)]
 pub enum ServerKind {
     Parker,
-    Website
+    Website,
+    Stats
 }
 
 pub type OptinalJoinHandle = Option<sawe::tokio::task::JoinHandle<Result<(), Error>>>;

@@ -137,9 +137,10 @@ let flyTile: HTMLElement | null = null;
 
 const reducedMotion = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The picture as it looks inside `box` (the small tile): same centre, cover-scaled, cropped to the tile's shape. */
-const tileFrame = (box: DOMRect, full: DOMRect): Keyframe => {
-  const scale = Math.max(box.width / full.width, box.height / full.height);
+/** The picture as it looks inside `box` (the small tile): same centre, scaled like the tile shows it. */
+const tileFrame = (box: DOMRect, full: DOMRect, source: AppImage | undefined): Keyframe => {
+  const fit = source?.getAttribute("fit") === "contain" ? Math.min : Math.max;
+  const scale = fit(box.width / full.width, box.height / full.height);
   const dx = box.left + box.width / 2 - (full.left + full.width / 2);
   const dy = box.top + box.height / 2 - (full.top + full.height / 2);
   const x = Math.max(0, (full.width - box.width / scale) / 2);
@@ -171,7 +172,7 @@ const closeDialog = async (): Promise<void> => {
       if (flyTile) flyTile.style.visibility = "hidden";
     }
     const full = dialogImg.getBoundingClientRect();
-    await dialogImg.animate([fullFrame, tileFrame(box, full)], { duration: CLOSE_MS, easing: EASE_IN_OUT, fill: "forwards" })
+    await dialogImg.animate([fullFrame, tileFrame(box, full, source)], { duration: CLOSE_MS, easing: EASE_IN_OUT, fill: "forwards" })
       .finished.catch(() => undefined);
   } else if (!reducedMotion()) {
     await dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).finished.catch(() => undefined);
@@ -234,7 +235,7 @@ const openDialog = async (list: AppImage[], clicked: AppImage): Promise<void> =>
   dialog.showModal();
   if (!reducedMotion() && box.width > 0) {
     flyTile.style.visibility = "hidden";
-    dialogImg.animate([tileFrame(box, dialogImg.getBoundingClientRect()), fullFrame], { duration: OPEN_MS, easing: EASE_OUT, fill: "backwards" });
+    dialogImg.animate([tileFrame(box, dialogImg.getBoundingClientRect(), clicked), fullFrame], { duration: OPEN_MS, easing: EASE_OUT, fill: "backwards" });
   } else {
     releaseOrigin();
   }
@@ -284,6 +285,7 @@ function mountGallery(gallery: HTMLElement): void {
     const thumb = document.createElement("app-image");
     thumb.setAttribute("src", image.getAttribute("src") ?? "");
     thumb.setAttribute("icon", image.getAttribute("icon") ?? "globe");
+    thumb.setAttribute("fit", image.getAttribute("fit") ?? "cover");
     button.append(thumb);
     button.addEventListener("click", () => show(i));
     return button;

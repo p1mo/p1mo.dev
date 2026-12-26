@@ -11,6 +11,22 @@
       "source": "phosphor",
       "icon": "image-broken"
     },
+    "caret-left": {
+      "source": "phosphor",
+      "icon": "caret-left"
+    },
+    "caret-right": {
+      "source": "phosphor",
+      "icon": "caret-right"
+    },
+    "copy": {
+      "source": "phosphor",
+      "icon": "copy"
+    },
+    "check": {
+      "source": "phosphor",
+      "icon": "check"
+    },
     "globe": {
       "source": "phosphor",
       "icon": "globe"

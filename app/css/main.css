@@ -12,7 +12,7 @@
 @import "./pages/history.css";
 @import "./pages/home.css";
 @import "./pages/projects.css";
-@import "./pages/references.css";
+@import "./pages/github.css";
 
 
 
@@ -277,27 +277,29 @@ footer .stats-toggle app-icon {
   @apply text-3xl leading-none font-normal tabular-nums text-(--text);
 }
 
-.stats-pop .share {
-  @apply col-span-full flex gap-0.5 h-1 mt-3 rounded-xs overflow-hidden bg-(--background-2);
+.stats-pop .group {
+  @apply col-span-full mt-3.5 text-[10px] uppercase tracking-widest text-(--text)/45;
 }
-
-
-.stats-pop .share i {
-  @apply h-full bg-(--c);
-  flex: var(--share, 0) 1 0;
-  transition: flex-grow 600ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.stats-pop .share i[hidden] { @apply hidden; }
 
 .stats-pop .desktop { --c: var(--primary); }
 .stats-pop .phone { --c: var(--secondary); }
 .stats-pop .tablet { --c: color-mix(in srgb, var(--text) 55%, var(--background-1)); }
+.stats-pop .website { --c: var(--primary); }
+.stats-pop .park { --c: var(--secondary); }
 
-.stats-pop ul { @apply col-span-full flex justify-between gap-x-4 mt-2.5 text-[11px] leading-4 font-medium text-(--text)/60; }
-.stats-pop li { @apply flex items-center gap-1.5 whitespace-nowrap; }
-.stats-pop li i { @apply size-1.5 rounded-[1px] bg-(--c); }
-.stats-pop li b { @apply font-semibold tabular-nums text-(--text); }
+.stats-pop ul { @apply col-span-full grid gap-y-1 mt-2 text-[11px] leading-4 font-medium text-(--text)/60; }
+.stats-pop li { @apply grid grid-cols-[5.5rem_1fr_4ch] items-center gap-x-3 whitespace-nowrap; }
+.stats-pop li b { @apply font-semibold tabular-nums text-right text-(--text); }
+
+.stats-pop li i { @apply block h-1 rounded-full overflow-hidden bg-(--background-2); }
+
+.stats-pop li i::after {
+  content: "";
+  @apply block size-full rounded-full bg-(--c);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 
 .stats-pop[data-stale] .live { @apply bg-(--text)/30; }

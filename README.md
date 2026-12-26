@@ -42,7 +42,7 @@ The guiding idea is straightforward: keep the experience focused, the architectu
 | **Home** | Introduction, professional focus, skills, and ways to get in touch. |
 | **Projects** | Selected projects, descriptions, links, and development details. |
 | **History** | A timeline of programming, experiments, and milestones. |
-| **References** | Open-source repositories, project links, development information, and GitHub statistics. |
+| **GitHub** | Open-source repositories, project links, development information, and GitHub statistics. |
 
 ## Engineering highlights
 
@@ -129,7 +129,7 @@ The application also uses crates from the same development ecosystem:
 
 ## Architecture & data flow
 
-Two connected paths power the site: **request delivery** renders the portfolio, while a **scheduled GitHub pipeline** refreshes the open-source metrics shown in References. The diagram is a self-contained SVG with restrained, animated data markers — no glow, blur, JavaScript, or external assets.
+Two connected paths power the site: **request delivery** renders the portfolio, while a **scheduled GitHub pipeline** refreshes the open-source metrics shown on the GitHub page. The diagram is a self-contained SVG with restrained, animated data markers — no glow, blur, JavaScript, or external assets.
 
 <p align="center">
   <a href=".github/images/architecture.svg"><img src=".github/images/architecture.svg" alt="p1mo.dev system architecture: Salvo and sawe request handling, embedded portfolio content and assets, and the GitHub metrics pipeline backed by SQLite" width="100%"></a>
@@ -141,7 +141,7 @@ Two connected paths power the site: **request delivery** renders the portfolio, 
 
 The background synchroniser reads the GitHub owners from `config.json` and performs an initial sync when the application starts. It then repeats the sync hourly.
 
-For each configured owner, it collects repository metadata, commit totals, and language byte counts. Repository and language records are stored in SQLite, while aggregate totals are calculated for the References statistics view. Language data is refreshed when a repository is new or its tracked star/fork values have changed.
+For each configured owner, it collects repository metadata, commit totals, and language byte counts. Repository and language records are stored in SQLite, while aggregate totals are calculated for the GitHub statistics view. Language data is refreshed when a repository is new or its tracked star/fork values have changed.
 
 Set `GITHUB_TOKEN` to use authenticated GitHub API requests and increase the available rate limit. The application can run without a token, but unauthenticated API limits are lower.
 
@@ -226,6 +226,9 @@ Example:
   "parker": null,
   "github": [
     "p1mo"
+  ],
+  "domains": [
+    ["p1mo.dev", "http://127.0.0.1:2222"]
   ]
 }
 ```
@@ -271,7 +274,7 @@ A typical deployment flow:
 4. Ensure the application can write to its `temp/` directory.
 5. Install and enable the adjusted systemd unit.
 
-The built-in reverse proxy listens on ports 80 and 443 and manages the certificates through `acme`. The main server is configured through `host` and `port` and speaks plain HTTP, so keep it on a loopback address. The optional `parker` configuration starts a second listener with its own host and port.
+The built-in reverse proxy listens on ports 80 and 443 and manages the certificates through `acme`. Each entry in `domains` is a domain and the address it is forwarded to. The main server is configured through `host` and `port` and speaks plain HTTP, so keep it on a loopback address. The optional `parker` configuration starts a second listener with its own host and port.
 
 In development (`cargo run`) no certificates are requested and the reverse proxy stays off. Both listeners serve HTTPS with self-signed certificates that are created in `tls/web` and `tls/park`. Release builds use `acme`.
 

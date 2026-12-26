@@ -1,10 +1,10 @@
-<div class="ref-container">
+<div class="gh-container">
 
     
-    <h1 class="sr-only">My References</h1>
+    <h1 class="sr-only">My GitHub</h1>
 
     
-    <section class="ref-stats" aria-label="GitHub in numbers">
+    <section class="gh-stats" aria-label="GitHub in numbers">
         <dl>
             {{#each stats.tiles}}<div><dt>{{this.label}}</dt><dd><span class="n" style="--to: {{this.whole}}; --tt: {{this.tenth}}"{{#if this.hasTenth}} data-t{{/if}}{{#if this.suffix}} data-s="{{this.suffix}}"{{/if}} title="{{this.value}}">{{this.text}}</span></dd></div>{{/each}}
         </dl>
@@ -47,9 +47,9 @@
     </section>
 
     {{#if showcase}}
-        <section class="ref-section" aria-labelledby="ref-showcase">
+        <section class="gh-section" aria-labelledby="gh-showcase">
             <hr class="rule">
-            <h2 class="headline" id="ref-showcase">Showcase</h2>
+            <h2 class="headline" id="gh-showcase">Showcase</h2>
             {{!-- one stage for all pictures. showcase.ts opens one entry at a time and changes the picture tile by tile; without
                   it every entry is open and the pictures stand below each other --}}
             <div class="show">
@@ -66,8 +66,10 @@
                                             {{#each this.tags}}<li>{{this}}</li>{{/each}}
                                         </ul>
                                     {{/if}}
+                                    {{#if this.install}}<p class="install"><code>{{this.install}}</code></p>{{/if}}
                                     <p class="facts">
                                         {{#if this.repoRef.repo}}<a href="https://github.com/{{this.repoRef.owner}}/{{this.repoRef.repo}}" target="_blank" rel="noopener noreferrer"><app-icon name="gh-brand"></app-icon>{{this.repoRef.owner}}/{{this.repoRef.repo}}</a>{{/if}}
+                                        {{#each this.packages}}<a href="{{this.url}}" target="_blank" rel="noopener noreferrer"><app-icon name="{{this.icon}}"></app-icon>{{this.label}}</a>{{/each}}
                                         {{#if this.liveUrl}}<a href="{{this.liveUrl}}" target="_blank" rel="noopener noreferrer"><app-icon name="globe"></app-icon>Live</a>{{/if}}
                                         {{#if this.status}}
                                             {{#unless (eq this.status.tone "unknown")}}<span class="dev"><i aria-hidden="true"></i>{{this.status.label}}</span>{{/unless}}
@@ -85,7 +87,7 @@
                         {{#if this.screenshots}}
                             <div class="screen shots" data-gallery role="group" aria-label="Screenshots of {{this.titleMain}}">
                                 {{#each this.screenshots}}
-                                    <app-image src="{{this}}" alt="{{../titleMain}}, screenshot {{@index}}" fallback="{{../titleMain}}"></app-image>
+                                    <app-image src="{{this}}" alt="{{../titleMain}}, screenshot {{@index}}" fallback="{{../titleMain}}" fit="contain"></app-image>
                                 {{/each}}
                             </div>
                         {{else}}
@@ -99,10 +101,10 @@
 
     
     {{#if repositoryGroups}}
-        <section class="ref-section" aria-labelledby="ref-repos">
+        <section class="gh-section" aria-labelledby="gh-repos">
             <hr class="rule">
-            <h2 class="headline" id="ref-repos">Repositories</h2>
-            <div class="ref-repos">
+            <h2 class="headline" id="gh-repos">Repositories</h2>
+            <div class="gh-repos">
                 {{#each repositoryGroups}}
                     <div class="group">
                         <div class="who">
@@ -135,10 +137,10 @@
     {{/if}}
 
     {{#if timeline}}
-        <section class="ref-section" aria-labelledby="ref-timeline">
+        <section class="gh-section" aria-labelledby="gh-timeline">
             <hr class="rule">
-            <h2 class="headline" id="ref-timeline">Timeline</h2>
-            <ol class="rows ref-timeline">
+            <h2 class="headline" id="gh-timeline">Timeline</h2>
+            <ol class="rows gh-timeline">
                 {{#each timeline}}
                     <li class="row" data-type="{{this.type}}">
                         <time class="date">{{this.date}}</time>
@@ -160,12 +162,12 @@
     {{/if}}
 
     {{#if references}}
-        <section class="ref-section" aria-labelledby="ref-links">
+        <section class="gh-section" aria-labelledby="gh-links">
             <hr class="rule">
-            <h2 class="headline" id="ref-links">Worth a read</h2>
-            <nav class="rows ref-links" aria-label="Worth a read">
+            <h2 class="headline" id="gh-links">Worth a read</h2>
+            <nav class="rows gh-links" aria-label="Worth a read">
                 {{#each references}}
-                    {{#*inline "refrow"}}
+                    {{#*inline "linkrow"}}
                         <span class="thumb" aria-hidden="true">
                             <app-image {{#if this.image}}src="{{this.image}}" zoom {{/if}}icon="globe"></app-image>
                         </span>
@@ -179,11 +181,11 @@
                     
                     {{#if this.url}}
                         <a class="row" href="{{this.url}}" target="_blank" rel="noopener noreferrer" data-type="{{this.type}}">
-                            {{> refrow}}
+                            {{> linkrow}}
                         </a>
                     {{else}}
                         <div class="row" data-type="{{this.type}}">
-                            {{> refrow}}
+                            {{> linkrow}}
                         </div>
                     {{/if}}
                 {{/each}}

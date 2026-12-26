@@ -119,9 +119,17 @@
                 "owner": "vemox",
                 "repo": "vanilla-ui"
             },
+            "install": "npm i @vemox/vanilla-ui",
+            "packages": [
+                { "label": "npm", "icon": "npm-brand", "url": "https://www.npmjs.com/package/@vemox/vanilla-ui" },
+                { "label": "JSR", "icon": "jsr-brand", "url": "https://jsr.io/@vemox/vanilla-ui" }
+            ],
             "liveUrl": "",
             "screenshots": [
-                "/static/packages/vanilla-ui.png"
+                "https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-ui/png/hero.png",
+                "https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-ui/png/github-social-preview.png",
+                "https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-ui/png/banner.png",
+                "https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-ui/png/logo.png"
             ],
             "featured": true,
             "order": 1
@@ -144,9 +152,17 @@
                 "owner": "vemox",
                 "repo": "vanilla-charts"
             },
+            "install": "npm i @vemox/vanilla-charts",
+            "packages": [
+                { "label": "npm", "icon": "npm-brand", "url": "https://www.npmjs.com/package/@vemox/vanilla-charts" },
+                { "label": "JSR", "icon": "jsr-brand", "url": "https://jsr.io/@vemox/vanilla-charts" }
+            ],
             "liveUrl": "",
             "screenshots": [
-                "/static/packages/vanilla-charts.png"
+                "https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-charts/png/hero.png",
+                "https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-charts/png/github-social-preview.png",
+                "https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-charts/png/banner.png",
+                "https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-charts/png/logo.png"
             ],
             "featured": true,
             "order": 1
@@ -166,9 +182,16 @@
                 "owner": "p1mo",
                 "repo": "uiicons"
             },
+            "install": "cargo add uiicons",
+            "packages": [
+                { "label": "crates.io", "icon": "crate-brand", "url": "https://crates.io/crates/uiicons" }
+            ],
             "liveUrl": "",
             "screenshots": [
-                "/static/packages/uiicons.png"
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/uiicons/png/hero.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/uiicons/png/github-social-preview.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/uiicons/png/banner.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/uiicons/png/logo.png"
             ],
             "featured": true,
             "order": 1
@@ -189,9 +212,16 @@
                 "owner": "p1mo",
                 "repo": "ufs"
             },
+            "install": "cargo add ufs",
+            "packages": [
+                { "label": "crates.io", "icon": "crate-brand", "url": "https://crates.io/crates/ufs" }
+            ],
             "liveUrl": "",
             "screenshots": [
-                "/static/packages/ufs.png"
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/ufs/png/hero.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/ufs/png/github-social-preview.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/ufs/png/banner.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/ufs/png/logo.png"
             ],
             "featured": false
         },
@@ -217,9 +247,76 @@
                 "owner": "p1mo",
                 "repo": "sawe"
             },
+            "install": "cargo add sawe",
+            "packages": [
+                { "label": "crates.io", "icon": "crate-brand", "url": "https://crates.io/crates/sawe" }
+            ],
             "liveUrl": "",
             "screenshots": [
-                "/static/packages/sawe.png"
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/sawe/png/hero.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/sawe/png/github-social-preview.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/sawe/png/banner.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/sawe/png/logo.png"
+            ],
+            "featured": false
+        },
+        {
+            "slug": "resumo",
+            "title": "Resumo - Stateful HTTP Downloader",
+            "summary": "A Rust library for resumable downloads with parallel range requests, automatic retries, and optional progress reporting.",
+            "tags": [
+                "Rust",
+                "Async",
+                "HTTP",
+                "Resumable Downloads",
+                "Range Requests",
+                "Tokio",
+                "No Unsafe"
+            ],
+            "repoRef": {
+                "owner": "p1mo",
+                "repo": "resumo"
+            },
+            "install": "cargo add resumo",
+            "packages": [
+                { "label": "crates.io", "icon": "crate-brand", "url": "https://crates.io/crates/resumo" }
+            ],
+            "liveUrl": "",
+            "screenshots": [
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/resumo/png/hero.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/resumo/png/github-social-preview.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/resumo/png/banner.png",
+                "https://raw.githubusercontent.com/p1mo/.github/main/packages/resumo/png/logo.png"
+            ],
+            "featured": false
+        },
+        {
+            "slug": "verbaflow",
+            "title": "VerbaFlow - Local AI Translation",
+            "summary": "A Rust library that translates text with local GGUF models, automatic model downloads, and optional GPU acceleration.",
+            "tags": [
+                "Rust",
+                "Async",
+                "Local AI",
+                "Translation",
+                "GGUF",
+                "llama.cpp",
+                "GPU Acceleration"
+            ],
+            "repoRef": {
+                "owner": "vexa-cx",
+                "repo": "verbaflow"
+            },
+            "install": "cargo add verbaflow",
+            "packages": [
+                { "label": "crates.io", "icon": "crate-brand", "url": "https://crates.io/crates/verbaflow" }
+            ],
+            "liveUrl": "",
+            "screenshots": [
+                "https://raw.githubusercontent.com/vexa-cx/.github/main/packages/verbaflow/png/hero.png",
+                "https://raw.githubusercontent.com/vexa-cx/.github/main/packages/verbaflow/png/github-social-preview.png",
+                "https://raw.githubusercontent.com/vexa-cx/.github/main/packages/verbaflow/png/banner.png",
+                "https://raw.githubusercontent.com/vexa-cx/.github/main/packages/verbaflow/png/logo.png"
             ],
             "featured": false
         }

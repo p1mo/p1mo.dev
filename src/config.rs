@@ -6,12 +6,19 @@ pub struct Config {
     pub port: i16,
     pub acme: AcmeConfig,
     pub parker: Option<Parker>,
+    pub stats: Option<Stats>,
     pub github: Vec<String>,
     pub domains: Vec<Vec<String>>,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct Parker {
+    pub host: String,
+    pub port: i16,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub struct Stats {
     pub host: String,
     pub port: i16,
 }

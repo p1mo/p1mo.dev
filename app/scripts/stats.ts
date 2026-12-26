@@ -2,6 +2,8 @@
 // button, makes it grow out of the button and keeps the numbers live. While the page is visible it calls /online, which is
 // also how the server knows that this guest is still here (src/visitors.rs).
 
+import { short } from "../components/short.ts";
+
 const toggle = document.querySelector<HTMLButtonElement>(".stats-toggle");
 const pop = document.querySelector<HTMLElement>(".stats-pop");
 
@@ -13,18 +15,27 @@ if (toggle && pop) {
   const live = [...document.querySelectorAll<HTMLElement>("[data-live]")];
   const text = (name: string): string => live.find((part) => part.dataset.live === name)?.textContent?.trim() ?? "";
 
+  const count = (name: string): number => Number(live.find((part) => part.dataset.live === name)?.dataset.value) || 0;
+
+  for (const part of live) {
+    const written = part.textContent?.trim() ?? "";
+    if (!/^\d+$/.test(written)) continue;
+    part.dataset.value = written;
+    part.textContent = short(Number(written));
+  }
+
   /** Meters and shares follow the numbers that are written in the page. */
   const measure = (): void => {
     for (const meter of pop.querySelectorAll<HTMLElement>("[data-of]")) {
       const value = Number.parseFloat(text(meter.dataset.of ?? "")); // "12.40%"
       meter.style.setProperty("--p", Number.isFinite(value) ? String(Math.min(Math.max(value / 100, 0), 1)) : "0");
     }
-    for (const part of pop.querySelectorAll<HTMLElement>(".share i")) {
-      const guests = Number(text(part.className)) || 0;
-      part.hidden = guests === 0;
-      part.style.setProperty("--share", String(guests));
+    const all = count("guests");
+    for (const bar of pop.querySelectorAll<HTMLElement>("[data-share]")) {
+      const share = all ? count(bar.dataset.share ?? "") / all : 0;
+      bar.style.setProperty("--p", String(Math.min(share, 1)));
     }
-    const [one, bot] = [text("guests") === "1", text("bots") === "1"];
+    const [one, bot] = [count("guests") === 1, count("bots") === 1];
     const names = pop.querySelectorAll<HTMLElement>(".sum span");
     if (names[0]) names[0].textContent = one ? "guest" : "guests";
     if (names[1]) names[1].textContent = bot ? "bot" : "bots";
@@ -38,8 +49,10 @@ if (toggle && pop) {
     for (const part of live) {
       const value = values[part.dataset.live ?? ""];
       if (typeof value !== "string" && typeof value !== "number") continue;
-      if (part.textContent === String(value)) continue;
-      part.textContent = String(value);
+      if (typeof value === "number") part.dataset.value = String(value);
+      const written = typeof value === "number" ? short(value) : value;
+      if (part.textContent === written) continue;
+      part.textContent = written;
       // a new sum rolls in from below
       if (part.parentElement?.className === "sum" && !calm.matches && pop.matches(":popover-open")) {
         part.animate([{ translate: "0 100%" }, { translate: "0 0" }], { duration: 420, easing: "cubic-bezier(0.2, 0.8, 0.1, 1)" });

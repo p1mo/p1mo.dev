@@ -6,7 +6,9 @@ export default defineConfig({
   publicDir: "public",
   input: {
     "index": "_entrys/index.html",
-    "domains": "_entrys/domains.html"
+    "domains": "_entrys/domains.html",
+    "stats": "_entrys/stats.html",
+    "login": "_entrys/login.html"
   },
   build: {
     emptyOutDir: true,
