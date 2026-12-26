@@ -15,8 +15,6 @@ use std::time::Duration;
 
 use sawe::sqlx;
 use reqwest::Client;
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
 
 
 
@@ -28,34 +26,11 @@ static HTTP_CLIENTS: OnceLock<RwLock<HashMap<Duration, Client>>> = OnceLock::new
 
 #[allow(unused)]
 pub fn get_public_port() -> i16 {
-    WWW_PORT.get().unwrap().clone()
+    *WWW_PORT.get().unwrap()
 }
 
 pub fn set_public_port(port: i16) -> i16 {
-    WWW_PORT.get_or_init(|| port).clone()
-}
-
-
-
-
-
-pub fn key(input: usize) -> u8 {
-    let binding = std::env::var("P1MO_SECRET").unwrap();
-    let k = binding.as_bytes();
-    k[input % k.len()]
-}
-
-#[allow(unused)]
-pub fn encode(input: &str) -> String {
-    let encoded: Vec<u8> = input.as_bytes().iter().enumerate().map(|(i, byte)| byte ^ key(i)).collect();
-    STANDARD.encode(encoded)
-}
-
-#[allow(unused)]
-pub fn decode(input: &str) -> Result<String, String> {
-    let decoded = STANDARD.decode(input).map_err(|e| e.to_string())?;
-    let original: Vec<u8> = decoded.iter().enumerate().map(|(i, byte)| byte ^ key(i)).collect();
-    String::from_utf8(original).map_err(|e| e.to_string())
+    *WWW_PORT.get_or_init(|| port)
 }
 
 
@@ -104,7 +79,7 @@ pub async fn apply_db_migration(pool: &sawe::sqlx::SqlitePool) -> Result<(), cra
     let mut conn = pool.acquire().await?;
     for entry in migrations {
         let path = entry.path();
-        if matcher.is_match(&path) {
+        if matcher.is_match(path) {
             tracing::debug!("sqlx injects: {}", path.display().to_string());
             let raw = entry.content()?;
             let querys = sql_querys::split_sql_queries(str::from_utf8(&raw)?);

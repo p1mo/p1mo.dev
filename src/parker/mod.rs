@@ -27,7 +27,7 @@ pub fn router() -> Router {
         .push({
             Router::with_hoop(Compression::new().enable_gzip(CompressionLevel::Fastest))
                 .push(Router::with_path("assets/{filename}").get(crate::routes::assets_endpoint))
-                .push(Router::with_path("static/{filename}").get(crate::routes::assets_endpoint))
+                .push(Router::with_path("static/{filename}").get(crate::routes::statics_endpoint))
         })
         .push({
             Router::new()

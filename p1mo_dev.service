@@ -11,6 +11,7 @@ Group=p1mo_dev
 
 # Working directory (important for relative paths)
 WorkingDirectory=/opt/p1modev
+EnvironmentFile=-/opt/p1modev/p1mo.env
 
 # Command to run (use absolute paths!)
 ExecStart=/opt/p1modev/p1mo_dev
@@ -30,6 +31,7 @@ SyslogIdentifier=p1mo_dev
 
 # ---- Security hardening (recommended) ----
 NoNewPrivileges=true
+AmbientCapabilities=CAP_NET_BIND_SERVICE
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true

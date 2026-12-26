@@ -13,12 +13,12 @@ use sawe::TemplatesDepotExt;
 
 use sawe::salvo;
 use salvo::prelude::*;
-use salvo::rate_limiter::{BasicQuota, FixedGuard, MokaStore, RateLimiter, RemoteIpIssuer};
+use salvo::rate_limiter::{BasicQuota, FixedGuard, MokaStore, RateLimiter};
 
 #[handler]
 pub async fn assets_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) -> Result<(), crate::Error> {
     let file = req.uri().path().strip_prefix("/").unwrap();
-    res.add_header("Content-Type", mime_guess::from_path(file).first().unwrap().essence_str(), true).unwrap();
+    res.add_header("Content-Type", mime_guess::from_path(file).first_or_octet_stream().essence_str(), true).unwrap();
     match depot.tpl_find(AssetsKind::Assets, file) {
         Ok(data) => {
             res.write_body(data).unwrap();
@@ -35,7 +35,7 @@ pub async fn assets_endpoint(req: &mut Request, res: &mut Response, depot: &mut 
 #[handler]
 pub async fn statics_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) -> Result<(), crate::Error> {
     let file = req.uri().path().strip_prefix("/").unwrap();
-    res.add_header("Content-Type", mime_guess::from_path(file).first().unwrap().essence_str(), true).unwrap();
+    res.add_header("Content-Type", mime_guess::from_path(file).first_or_octet_stream().essence_str(), true).unwrap();
     match depot.tpl_find(AssetsKind::Statics, file) {
         Ok(data) => {
             res.write_body(data).unwrap();
@@ -51,7 +51,7 @@ pub async fn statics_endpoint(req: &mut Request, res: &mut Response, depot: &mut
 
 #[handler]
 pub async fn icons_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) {
-    let file = req.uri().path().strip_prefix("/icons/").unwrap().strip_suffix(".svg").unwrap();
+    let file = req.uri().path().strip_prefix("/icons/").and_then(|name| name.strip_suffix(".svg")).unwrap_or_default();
     match depot.icons_find(AssetsKind::Icons, file) {
         Ok(data) => {
             res.add_header("Content-Type", "image/svg+xml", true).unwrap();
@@ -88,7 +88,7 @@ pub fn router() -> Router {
     let limiter = RateLimiter::new(
         FixedGuard::new(),
         MokaStore::new(),
-        RemoteIpIssuer,
+        |req: &mut Request, _: &Depot| crate::visitors::address(req),
         BasicQuota::per_second(5),
     );
 

@@ -10,11 +10,13 @@ mod visitors;
 mod jsondb;
 mod parker;
 mod helpers;
+mod server;
 
 use std::sync::OnceLock;
 
 
 
+use sawe::Acme;
 use sawe::ReverseProxy;
 pub use skills::Language;
 
@@ -124,6 +126,11 @@ async fn main() -> anyhow::Result<()> {
 
     let db = database.clone();
 
+    let mut acme = Acme::new();
+    acme.contact(conf.acme.email)
+        .cache_path(conf.acme.cache_path)
+        .staging(conf.acme.staging);
+
     sawe::tokio::spawn(async move {
 
         if let Err(e) = github::run_sync(db.get(&DbKind::Local).as_ref().unwrap(), conf.github, jsondb::JsonDB::new()).await {
@@ -134,23 +141,22 @@ async fn main() -> anyhow::Result<()> {
 
     sawe::tokio::spawn(async move {
 
-        let p1mo = "https://127.0.0.1:2222";
-        let park = "https://127.0.0.1:2223";
+        if cfg!(debug_assertions) {
+            return;
+        }
 
         let mut proxy = ReverseProxy::new("0.0.0.0");
 
-        proxy.add_proxy("p1mo.dev", p1mo);
-        proxy.add_proxy("www.p1mo.dev", p1mo);
+        for domain in &conf.domains {
+            match domain.as_slice() {
+                [host, target] => {
+                    proxy.add_proxy(host, target);
+                },
+                _ => tracing::warn!("invalid domain entry: {domain:?}"),
+            }
+        }
 
-        proxy.add_proxy("vemox.de", park);
-        proxy.add_proxy("www.vemox.de", park);
-
-        proxy.run(
-            None,
-            "tls/park/certs.pem",
-            "tls/park/key.pem",
-            None
-        )
+        proxy.run_acme(&acme, None)
         .await
         .unwrap()
 
@@ -193,17 +199,12 @@ async fn main() -> anyhow::Result<()> {
             rtr
         };
 
-        let w = sawe::WebServer::new(
-            router, 
-            routes::init_catcher(kind, engine.clone())?, 
-            None,
-            format!("{}:{}", conf.host, helpers::set_public_port(conf.port)).as_str(), 
-            conf.tls_cert,
-            conf.tls_key,
-            None,
-        )?;
-        
-        w.run()
+        server::run(
+            router,
+            routes::init_catcher(kind, engine.clone())?,
+            format!("{}:{}", conf.host, helpers::set_public_port(conf.port)),
+            "tls/web",
+        )
 
     });
 
@@ -222,17 +223,12 @@ async fn main() -> anyhow::Result<()> {
                     rtr
                 };
 
-                let w = sawe::WebServer::new(
-                    router, 
-                    routes::init_catcher(kind, engine)?, 
-                    None,
-                    format!("{}:{}", park.host, park.port).as_str(), 
-                park.tls_cert,
-                park.tls_key,
-                    None,
-                )?;
-                
-                w.run()
+                server::run(
+                    router,
+                    routes::init_catcher(kind, engine)?,
+                    format!("{}:{}", park.host, park.port),
+                    "tls/park",
+                )
             }))
         },
         None => None,
@@ -256,11 +252,11 @@ pub enum ServerKind {
     Website
 }
 
-pub type OptinalJoinHandle = Option<sawe::tokio::task::JoinHandle<Result<(), sawe::ServerError>>>;
+pub type OptinalJoinHandle = Option<sawe::tokio::task::JoinHandle<Result<(), Error>>>;
 
 pub async fn optional_task(
     task: OptinalJoinHandle,
-) -> Result<Option<()>, sawe::ServerError> {
+) -> Result<Option<()>, Error> {
     match task {
         Some(handle) => Ok(Some(handle.await??)),
         None => Ok(None),

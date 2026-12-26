@@ -1,18 +1,25 @@
 {
-    "host": "0.0.0.0",
+    "host": "127.0.0.1",
     "port": 2222,
-    "tls_cert": "tls/web/certs.pem",
-    "tls_key": "tls/web/key.pem",
+    "acme": {
+        "email": "p1mo@vemox.de",
+        "cache_path": "temp/acme",
+        "staging": false
+    },
     "parker": {
-        "host": "0.0.0.0",
-        "port": 2223,
-        "tls_cert": "tls/park/certs.pem",
-        "tls_key": "tls/park/key.pem"
+        "host": "127.0.0.1",
+        "port": 2223
     },
     "github": [
         "p1mo",
         "fensziii",
         "luffyxddev",
         "zypher420"
+    ],
+    "domains": [
+        [ "p1mo.dev", "http://127.0.0.1:2222" ],
+        [ "www.p1mo.dev", "http://127.0.0.1:2222" ],
+        [ "vemox.de", "http://127.0.0.1:2223" ],
+        [ "www.vemox.de", "http://127.0.0.1:2223" ]
     ]
 }
