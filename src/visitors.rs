@@ -1,11 +1,10 @@
 //! Who is on the site right now: guests with their kind of device and the site they are on, and bots.
 //!
-//! Everything stays in memory and is gone with the process. A visitor is a hash of address and user agent, made with a key that
-//! is random on every start; the address itself is never kept, and there is no cookie.
+//! Everything stays in memory and is gone with the process. A visitor is a blake3 hash of address and user agent, made with a key
+//! that is random on every start; the address itself is never kept, and there is no cookie.
 
 use std::collections::HashMap;
-use std::collections::hash_map::{Entry, RandomState};
-use std::hash::BuildHasher;
+use std::collections::hash_map::Entry;
 use std::net::IpAddr;
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
@@ -37,7 +36,7 @@ const BOT_WORDS: [&str; 14] = [
 
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Device {
+pub(crate) enum Device {
     Desktop,
     Phone,
     Tablet,
@@ -50,7 +49,7 @@ enum Site {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Kind {
+pub(crate) enum Kind {
     Guest(Device),
     Bot,
 }
@@ -95,8 +94,7 @@ pub struct Online {
 
 #[derive(Debug, Clone, Default)]
 pub struct Visitors {
-    key: RandomState,
-    seen: Arc<Mutex<HashMap<u64, Visitor>>>,
+    seen: Arc<Mutex<HashMap<blake3::Hash, Visitor>>>,
 }
 
 impl Visitors {
@@ -104,7 +102,7 @@ impl Visitors {
     /// Notes that somebody is here. `tablet` is what the page itself found out: an iPad calls itself a Mac.
     fn note(&self, address: Option<IpAddr>, headers: &HeaderMap, site: Site, tablet: bool, now: Instant) {
         let agent = header(headers, "user-agent");
-        let id = self.key.hash_one((address, agent));
+        let id = hash_of(address, agent);
 
         let mut seen = self.seen.lock().unwrap_or_else(|e| e.into_inner());
         if seen.len() >= LIMIT && !seen.contains_key(&id) {
@@ -165,6 +163,23 @@ impl Visitors {
 
 
 
+static SECRET: LazyLock<[u8; 32]> = LazyLock::new(|| {
+    let mut bytes = [0; 32];
+    getrandom::fill(&mut bytes).expect("the system has no random numbers");
+    bytes
+});
+
+fn hash_of(address: Option<IpAddr>, agent: &str) -> blake3::Hash {
+    let mut hasher = blake3::Hasher::new_keyed(&SECRET);
+    match address {
+        Some(IpAddr::V4(ip)) => hasher.update(&ip.octets()),
+        Some(IpAddr::V6(ip)) => hasher.update(&ip.octets()),
+        None => hasher.update(&[]),
+    };
+    hasher.update(agent.as_bytes());
+    hasher.finalize()
+}
+
 fn header<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
     headers.get(name).and_then(|value| value.to_str().ok()).unwrap_or_default()
 }
@@ -179,7 +194,7 @@ fn is_bot(headers: &HeaderMap) -> bool {
         || BOT_WORDS.iter().any(|word| agent.contains(word))
 }
 
-fn kind_of(headers: &HeaderMap) -> Kind {
+pub(crate) fn kind_of(headers: &HeaderMap) -> Kind {
     if is_bot(headers) {
         return Kind::Bot;
     }
@@ -247,8 +262,12 @@ fn address_of(remote: Option<IpAddr>, headers: &HeaderMap) -> Option<IpAddr> {
 
 /// The address of the visitor behind a request, also for the rate limiter: with the address of the connection all visitors who
 /// come through the same server of Cloudflare would share one limit.
-pub fn address(req: &Request) -> Option<IpAddr> {
+fn address(req: &Request) -> Option<IpAddr> {
     address_of(req.remote_addr().ip(), req.headers())
+}
+
+pub fn address_hash(req: &Request) -> Option<blake3::Hash> {
+    address(req).map(|ip| hash_of(Some(ip), ""))
 }
 
 fn site_of(depot: &Depot) -> Site {
@@ -289,7 +308,11 @@ pub async fn online(req: &mut Request, depot: &mut Depot, res: &mut Response) {
         res.status_code(StatusCode::INTERNAL_SERVER_ERROR);
         return;
     };
-    note(req, monitor, site_of(depot), req.query::<String>("device").as_deref() == Some("tablet"));
+    let tablet = req.query::<String>("device").as_deref() == Some("tablet");
+    note(req, monitor, site_of(depot), tablet);
+    if tablet && let Some(visitor) = address_hash(req) {
+        crate::guests::tablet(&visitor.to_hex()[..12], header(req.headers(), "user-agent"));
+    }
     let _ = res.add_header("Cache-Control", "no-store", true);
     res.render(Json(Live {
         online: monitor.visitors.online(),
@@ -433,7 +456,7 @@ mod tests {
         use salvo::test::TestClient;
 
         sawe::tokio::runtime::Runtime::new().unwrap().block_on(async {
-            let limiter = RateLimiter::new(FixedGuard::new(), MokaStore::new(), |req: &mut Request, _: &Depot| address(req), BasicQuota::per_minute(2));
+            let limiter = RateLimiter::new(FixedGuard::new(), MokaStore::new(), |req: &mut Request, _: &Depot| address_hash(req), BasicQuota::per_minute(2));
             let service = Service::new(Router::with_hoop(limiter).push(Router::with_path("page").get(a_page)));
             let mut codes = Vec::new();
             for guest in ["203.0.113.1", "203.0.113.1", "203.0.113.1", "203.0.113.2"] {

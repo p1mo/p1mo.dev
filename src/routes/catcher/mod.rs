@@ -19,6 +19,13 @@ async fn catch_all(&self, req: &Request, depot: &Depot, res: &mut Response, ctrl
     let engine = depot.get_typed::<Arc<ServerKind>>().unwrap();
 
     Ok(match engine.as_ref() {
+        ServerKind::Stats => {
+
+            ctrl.skip_rest();
+
+            Text::Plain(res.status_code.and_then(|status| status.canonical_reason()).unwrap_or("error").to_string())
+
+        },
         ServerKind::Parker => {
 
             ctrl.skip_rest();
@@ -74,6 +81,7 @@ pub fn init_catcher(kind: ServerKind, engine: Arc<RwLock<sawe::Templates<AssetsK
         salvo::catcher::Catcher::default()
             .hoop(affix_state::inject(engine))
             .hoop(affix_state::inject(Arc::new(kind)))
+            .hoop(crate::access_log::record_unrouted)
             .hoop(catch_all)
     )
 }

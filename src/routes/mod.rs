@@ -95,7 +95,7 @@ pub fn router() -> Router {
     let limiter = RateLimiter::new(
         FixedGuard::new(),
         MokaStore::new(),
-        |req: &mut Request, _: &Depot| crate::visitors::address(req),
+        |req: &mut Request, _: &Depot| crate::visitors::address_hash(req),
         BasicQuota::per_second(5),
     );
 

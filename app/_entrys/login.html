@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-site="main">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <title>p1mo stats – sign in</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="shortcut icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../fonts/bungee-v17-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/board.css">
+
+    <script>
+        (function(){try{var t=localStorage.getItem("theme"),r=document.documentElement;if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}r.dataset.theme=t;r.style.colorScheme=t}catch(e){}})();
+    </script>
+</head>
+<body>
+    <header>
+        <div class="center">
+            <div class="sites">
+                <a class="site" data-site="main" href="/" aria-label="p1mo stats"><span class="reel" aria-hidden="true"><i data-c="p"></i><i data-c="1"></i><i data-c="m"></i><i data-c="o"></i><i class="key" data-c="s"></i><i class="key" data-c="t"></i><i class="key" data-c="a"></i><i class="key" data-c="t"></i><i class="key" data-c="s"></i></span></a>
+            </div>
+            <div class="tools">
+                <button class="tile theme" type="button" reveal="tiles" aria-pressed="false" aria-label="Switch to dark theme">
+                    <app-icon class="sun" name="sun"></app-icon>
+                    <app-icon class="moon" name="moon"></app-icon>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <div class="center">
+            <form class="login" method="post" action="/login">
+                <h1>Sign in</h1>
+                <div class="fields"></div>
+                {{#if message}}<p class="message" role="alert">{{message}}</p>{{/if}}
+            </form>
+        </div>
+    </main>
+    <footer>
+        <div class="center">
+            <div class="copy">
+                <span>&copy; 2026 p1mo.dev</span>
+                <span class="version">{{version}}</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../scripts/login.ts" type="module"></script>
+</body>
+</html>

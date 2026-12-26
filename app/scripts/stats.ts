@@ -2,6 +2,8 @@
 // button, makes it grow out of the button and keeps the numbers live. While the page is visible it calls /online, which is
 // also how the server knows that this guest is still here (src/visitors.rs).
 
+import { short } from "../components/short.ts";
+
 const toggle = document.querySelector<HTMLButtonElement>(".stats-toggle");
 const pop = document.querySelector<HTMLElement>(".stats-pop");
 
@@ -14,15 +16,6 @@ if (toggle && pop) {
   const text = (name: string): string => live.find((part) => part.dataset.live === name)?.textContent?.trim() ?? "";
 
   const count = (name: string): number => Number(live.find((part) => part.dataset.live === name)?.dataset.value) || 0;
-
-  const short = (value: number): string => {
-    for (const [unit, suffix] of [[1_000_000_000, "B"], [1_000_000, "M"], [1_000, "K"]] as const) {
-      if (value < unit) continue;
-      const tenths = Math.floor(value / (unit / 10));
-      return `${tenths < 100 ? tenths / 10 : Math.floor(tenths / 10)}${suffix}`;
-    }
-    return String(value);
-  };
 
   for (const part of live) {
     const written = part.textContent?.trim() ?? "";
