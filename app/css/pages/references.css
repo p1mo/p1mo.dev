@@ -647,6 +647,27 @@
     @apply ml-2 text-(--text)/25;
 }
 
+.ref-container .case .install {
+    font-family: var(--robo-mono);
+    @apply flex items-center gap-2 mt-4 pl-3 rounded-md text-xs leading-5 text-(--text) bg-(--background-1) border border-(--rule);
+}
+
+.ref-container .case .install code { @apply flex-1 min-w-0 py-2 overflow-x-auto whitespace-nowrap; scrollbar-width: none; }
+
+.ref-container .case .install button {
+    @apply grid place-items-center shrink-0 size-9 rounded-md cursor-pointer text-(--text)/55;
+    @apply focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--primary);
+    transition: color 160ms ease;
+}
+
+.ref-container .case .install button app-icon { @apply block size-4; }
+
+.ref-container .case .install button[data-copied] { @apply text-(--secondary); }
+
+@media (hover: hover) {
+    .ref-container .case .install button:hover { @apply text-(--primary); }
+}
+
 .ref-container .case .facts {
     font-family: var(--robo-mono);
     @apply flex flex-wrap items-center gap-x-5 gap-y-1 mt-4 text-xs leading-4 text-(--text)/50;
@@ -729,7 +750,7 @@
     transition: opacity 200ms ease;
 }
 
-.ref-container .shots .thumbs button app-image { @apply size-full; --pos: top; }
+.ref-container .shots .thumbs button app-image { @apply size-full; }
 .ref-container .shots .thumbs button:hover { @apply opacity-80; }
 .ref-container .shots .thumbs button[aria-current="true"] { @apply opacity-100; }
 .ref-container .shots .thumbs button:focus-visible { @apply outline-2 outline-offset-2 outline-(--primary); }
@@ -739,6 +760,24 @@
 .ref-container .screens[data-one] .screen { grid-area: 1 / 1; }
 .ref-container .screens[data-one] .screen:not([data-on]) { @apply invisible; }
 .ref-container .screens > canvas { @apply absolute left-0 top-0 rounded-lg pointer-events-none; filter: var(--image-filter); }
+
+.ref-container .screens[data-one] .screen:not([data-on]) :is(.thumbs app-image, .stage app-image:not([data-on])) { @apply hidden; }
+
+@media (width < 64rem) {
+    .ref-container .ref-section:has(.show) .headline { @apply mt-4 mb-4; }
+    .ref-container .show { @apply gap-y-3; }
+    .ref-container .screens .shots[data-ready] { @apply gap-2; }
+    .ref-container .show:has(.screens[data-one]) .cases { @apply flex flex-wrap content-start gap-x-4; }
+    .ref-container .show:has(.screens[data-one]) .case { @apply contents; }
+    .ref-container .show:has(.screens[data-one]) .fold { @apply order-1 w-full; }
+    .ref-container .case .name { @apply w-auto min-h-9 text-base; }
+    .ref-container .case .inside > :first-child { @apply mt-2; }
+    .ref-container .case .inside > :last-child { @apply mb-0; }
+    .ref-container .case .summary { @apply text-sm leading-5; }
+    .ref-container .case .tags { @apply mt-2 leading-4 flex-nowrap overflow-x-auto whitespace-nowrap; scrollbar-width: none; }
+    .ref-container .case .install { @apply mt-2; }
+    .ref-container .case .facts { @apply mt-1 gap-x-4; }
+}
 
 @media (width >= 64rem) {
     .ref-container .show { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -1068,6 +1107,25 @@
 
 
 
+
+.ref-container .pager {
+    font-family: var(--robo-mono);
+    @apply flex items-center justify-end gap-3 mt-4 text-xs font-medium tabular-nums text-(--text)/55 select-none;
+}
+
+.ref-container .pager button {
+    @apply grid place-items-center size-11 rounded-sm cursor-pointer text-(--text) border border-(--rule);
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
+    transition: color 160ms ease, border-color 160ms ease;
+}
+
+.ref-container .pager button app-icon { @apply block size-4; }
+
+.ref-container .pager button:disabled { @apply cursor-default opacity-30; }
+
+@media (hover: hover) {
+    .ref-container .pager button:enabled:hover { @apply text-(--primary) border-(--primary); }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .ref-container :is(.fold, .case .name, .star-list li, .rows .row, .rows .row .name, .ref-repos .repo, .ref-repos .repo .name) { transition: none; }

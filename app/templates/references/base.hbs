@@ -66,8 +66,10 @@
                                             {{#each this.tags}}<li>{{this}}</li>{{/each}}
                                         </ul>
                                     {{/if}}
+                                    {{#if this.install}}<p class="install"><code>{{this.install}}</code></p>{{/if}}
                                     <p class="facts">
                                         {{#if this.repoRef.repo}}<a href="https://github.com/{{this.repoRef.owner}}/{{this.repoRef.repo}}" target="_blank" rel="noopener noreferrer"><app-icon name="gh-brand"></app-icon>{{this.repoRef.owner}}/{{this.repoRef.repo}}</a>{{/if}}
+                                        {{#each this.packages}}<a href="{{this.url}}" target="_blank" rel="noopener noreferrer"><app-icon name="{{this.icon}}"></app-icon>{{this.label}}</a>{{/each}}
                                         {{#if this.liveUrl}}<a href="{{this.liveUrl}}" target="_blank" rel="noopener noreferrer"><app-icon name="globe"></app-icon>Live</a>{{/if}}
                                         {{#if this.status}}
                                             {{#unless (eq this.status.tone "unknown")}}<span class="dev"><i aria-hidden="true"></i>{{this.status.label}}</span>{{/unless}}
@@ -85,7 +87,7 @@
                         {{#if this.screenshots}}
                             <div class="screen shots" data-gallery role="group" aria-label="Screenshots of {{this.titleMain}}">
                                 {{#each this.screenshots}}
-                                    <app-image src="{{this}}" alt="{{../titleMain}}, screenshot {{@index}}" fallback="{{../titleMain}}"></app-image>
+                                    <app-image src="{{this}}" alt="{{../titleMain}}, screenshot {{@index}}" fallback="{{../titleMain}}" fit="contain"></app-image>
                                 {{/each}}
                             </div>
                         {{else}}

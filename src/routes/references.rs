@@ -240,6 +240,14 @@ pub struct TimelineEntry {
 
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PackageLink {
+    pub label: String,
+    pub icon: String,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct ShowcaseItem {
     pub slug: String,
@@ -253,6 +261,8 @@ pub struct ShowcaseItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub development: Option<Development>,
     pub live_url: String,
+    pub install: String,
+    pub packages: Vec<PackageLink>,
     pub screenshots: Vec<String>,
     pub featured: bool,
     /// Items without one come last, in the order they are written.
