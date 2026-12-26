@@ -5,6 +5,7 @@ mod routes;
 mod skills;
 mod logger;
 mod usage;
+mod visitors;
 
 mod jsondb;
 mod parker;

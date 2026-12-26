@@ -1,5 +1,6 @@
-// Server stats popup in the footer: the button opens it (popovertarget), this file places it next to the button,
-// makes it grow out of the button and sets the fill of the load meters.
+// Guests online and server stats in the footer: the button opens the popup (popovertarget), this file places it next to the
+// button, makes it grow out of the button and keeps the numbers live. While the page is visible it calls /online, which is
+// also how the server knows that this guest is still here (src/visitors.rs).
 
 const toggle = document.querySelector<HTMLButtonElement>(".stats-toggle");
 const pop = document.querySelector<HTMLElement>(".stats-pop");
@@ -8,11 +9,77 @@ if (toggle && pop) {
   const GAP = 26; // px between button and popup
   const EDGE = 12; // px to the window edge
 
-  // "12.40%" -> 0.124, for the rows that carry a percentage
-  for (const row of pop.querySelectorAll<HTMLElement>("[data-pct]")) {
-    const value = Number.parseFloat(row.dataset.pct ?? "");
-    row.style.setProperty("--p", Number.isFinite(value) ? String(Math.min(Math.max(value / 100, 0), 1)) : "0");
-  }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const live = [...document.querySelectorAll<HTMLElement>("[data-live]")];
+  const text = (name: string): string => live.find((part) => part.dataset.live === name)?.textContent?.trim() ?? "";
+
+  /** Meters and shares follow the numbers that are written in the page. */
+  const measure = (): void => {
+    for (const meter of pop.querySelectorAll<HTMLElement>("[data-of]")) {
+      const value = Number.parseFloat(text(meter.dataset.of ?? "")); // "12.40%"
+      meter.style.setProperty("--p", Number.isFinite(value) ? String(Math.min(Math.max(value / 100, 0), 1)) : "0");
+    }
+    for (const part of pop.querySelectorAll<HTMLElement>(".share i")) {
+      const guests = Number(text(part.className)) || 0;
+      part.hidden = guests === 0;
+      part.style.setProperty("--share", String(guests));
+    }
+    const [one, bot] = [text("guests") === "1", text("bots") === "1"];
+    const names = pop.querySelectorAll<HTMLElement>(".sum span");
+    if (names[0]) names[0].textContent = one ? "guest" : "guests";
+    if (names[1]) names[1].textContent = bot ? "bot" : "bots";
+  };
+  measure();
+
+  type Live = { online: Record<string, number> } & Record<string, unknown>;
+
+  const show = (data: Live): void => {
+    const values: Record<string, unknown> = { ...data, ...data.online };
+    for (const part of live) {
+      const value = values[part.dataset.live ?? ""];
+      if (typeof value !== "string" && typeof value !== "number") continue;
+      if (part.textContent === String(value)) continue;
+      part.textContent = String(value);
+      // a new sum rolls in from below
+      if (part.parentElement?.className === "sum" && !calm.matches && pop.matches(":popover-open")) {
+        part.animate([{ translate: "0 100%" }, { translate: "0 0" }], { duration: 420, easing: "cubic-bezier(0.2, 0.8, 0.1, 1)" });
+      }
+    }
+    measure();
+  };
+
+  // an iPad calls itself a Mac, but no Mac has a touch screen
+  const tablet = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  const address = tablet ? "/online?device=tablet" : "/online";
+  const REST = 30_000; // the server lets a guest go after 75 seconds
+  const OPEN = 2_000;
+  let timer = 0;
+  let asked = Date.now(); // the page itself was the first call
+
+  const plan = (): void => {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const pause = pop.matches(":popover-open") ? OPEN : REST;
+    timer = window.setTimeout(ask, Math.max(0, asked + pause - Date.now()));
+  };
+
+  const ask = async (): Promise<void> => {
+    clearTimeout(timer);
+    asked = Date.now();
+    try {
+      const response = await fetch(address, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(5_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      show((await response.json()) as Live);
+      delete pop.dataset.stale;
+    } catch {
+      pop.dataset.stale = ""; // the last numbers stay
+    }
+    plan();
+  };
+
+  if (tablet || !text("guests")) void ask();
+  else plan();
+  document.addEventListener("visibilitychange", plan);
 
   const place = (): void => {
     const button = toggle.getBoundingClientRect();
@@ -44,7 +111,10 @@ if (toggle && pop) {
     pop.style.removeProperty("visibility");
   });
   pop.addEventListener("toggle", (event) => {
-    toggle.setAttribute("aria-expanded", String((event as ToggleEvent).newState === "open"));
+    const open = (event as ToggleEvent).newState === "open";
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) void ask();
+    else plan();
   });
   window.addEventListener("resize", () => pop.matches(":popover-open") && place());
   window.addEventListener("scroll", () => pop.matches(":popover-open") && pop.hidePopover(), { passive: true });

@@ -1,6 +1,8 @@
+/* Home
+   Open sections (see open.css): no cards, everything stands on the page itself. */
 
 .home-container {
-    @apply flex flex-col gap-20 lg:gap-28 w-full min-w-0 max-w-6xl mx-auto pb-20 lg:pb-28 select-none;
+    @apply flex flex-col gap-28 lg:gap-40 w-full min-w-0 max-w-6xl mx-auto pb-20 lg:pb-28 select-none;
     padding-left: max(1rem, env(safe-area-inset-left));
     padding-right: max(1rem, env(safe-area-inset-right));
 }
@@ -10,23 +12,13 @@
     touch-action: manipulation;
 }
 
-.home-container section > .title,
-.home-container .skill-list > .title {
-    font-family: var(--bungee);
-    @apply flex justify-center items-center gap-3 w-full mb-8 lg:mb-10 text-lg lg:text-xl font-normal text-(--secondary);
+
+.home-container .headline {
+    @apply text-(--secondary);
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    --reel: var(--text);
 }
 
-.home-container section > .title::before,
-.home-container section > .title::after,
-.home-container .skill-list > .title::before,
-.home-container .skill-list > .title::after {
-    content: "";
-    @apply w-8 h-0.5 rounded-full bg-(--secondary);
-}
-
-.home-container .panel {
-    @apply grid grid-cols-[minmax(0,1fr)] w-full overflow-hidden rounded-2xl bg-(--background-1) border border-(--background-2);
-}
 
 
 
@@ -34,22 +26,22 @@
 
 
 .home-container .heading {
-    @apply grid grid-cols-1 items-center gap-10 pt-6;
-}
-
-.home-container .heading .info {
-    @apply flex flex-col items-center w-full max-w-120 mx-auto;
+    @apply grid grid-cols-[minmax(0,1fr)] pt-6;
     container-type: inline-size;
 }
 
+/* "Martin Bus" in Bungee is 6.58 times as wide as its font size, so the letters are exactly as wide as the page. The
+   margins take away the air on both sides of the letters. Another name needs another number. */
 .home-container .heading .name {
     font-family: var(--bungee);
-    @apply flex justify-center font-normal whitespace-nowrap text-(--text);
-    font-size: calc(100cqi / var(--name-width, 6.56));
-    line-height: round(1em, 1px); /* whole pixels, so everything below stands on full ones */
+    @apply flex font-normal whitespace-nowrap text-(--text);
+    font-size: calc(100cqi / var(--name-width, 6.58));
+    line-height: round(0.8em, 1px); /* whole pixels, so everything below stands on full ones */
     column-gap: 0.22em;
     margin-inline: -0.0625em -0.025em;
 }
+
+.home-container .heading .name .reel i { line-height: inherit; }
 
 .home-container .heading .name .first { --reel: var(--primary); }
 
@@ -58,6 +50,8 @@
     @apply text-(--primary);
 }
 
+/* a letter rolls over at once when the pointer touches it and takes its time on the way back: a stroke across the name
+   leaves a wave behind */
 .home-container .heading .name i::before,
 .home-container .heading .name i::after {
     transition: translate 900ms cubic-bezier(0.3, 0.6, 0.1, 1) 120ms;
@@ -73,12 +67,12 @@
 
 .home-container .heading .role {
     font-family: var(--bungee);
-    @apply mt-4 text-base lg:text-lg leading-6 font-normal text-(--secondary);
+    @apply mt-6 lg:mt-0 text-xl lg:text-2xl xl:text-3xl leading-tight lg:leading-tight xl:leading-tight font-normal text-(--secondary);
 }
 
 .home-container .heading .desc {
     font-family: var(--robo-mono);
-    @apply flex flex-wrap justify-center gap-x-1.5 sm:gap-x-2 mt-1.5 text-[clamp(0.625rem,3.3vw,0.75rem)] sm:text-sm leading-6 font-medium text-(--text)/65;
+    @apply flex flex-wrap gap-x-1.5 sm:gap-x-2 mt-2 text-[clamp(0.6875rem,3.4vw,0.875rem)] sm:text-sm leading-6 font-medium text-(--text)/65;
 }
 
 .home-container .heading .desc span + span::before {
@@ -87,12 +81,11 @@
     @apply mr-1.5 sm:mr-2 text-(--text)/30;
 }
 
-.home-container .heading .socials {
-    @apply relative flex gap-1 w-fit mt-7 p-[5px] rounded-xl bg-(--background-1) border border-(--background-2);
-}
+
+.home-container .heading .socials { @apply relative flex w-fit mt-4 lg:mt-5 -ml-3 lg:-ml-2.5; }
 
 .home-container .heading .socials a {
-    @apply grid place-items-center w-[clamp(2.5rem,12.5vw,2.75rem)] h-11 rounded-md text-(--text)/70;
+    @apply grid place-items-center w-[clamp(2.75rem,13vw,3rem)] h-11 rounded-lg text-(--text)/65;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
     transition: color 160ms ease, background-color 160ms ease;
 }
@@ -106,13 +99,9 @@
     background-color: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
-.home-container .heading .image {
-    @apply flex justify-center items-center order-first text-(--primary);
-}
+.home-container .heading .image { @apply flex justify-center order-first text-(--primary); }
 
-.home-container .heading .image svg {
-    @apply w-full max-w-sm h-auto;
-}
+.home-container .heading .image svg { @apply w-full max-w-md h-auto; }
 
 @media (orientation: landscape) and (height < 32rem) {
     .home-container .heading .image svg { max-height: 55svh; }
@@ -120,13 +109,16 @@
 
 @media (width >= 64rem) {
     .home-container .heading {
-        @apply gap-16 pt-14;
-        grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+        @apply gap-x-12 pt-10;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 57%);
     }
 
-    .home-container .heading .info { @apply items-start max-w-none; }
+    .home-container .heading .info { @apply order-first self-end pb-9; }
+    .home-container .heading .image { @apply order-0; }
+    .home-container .heading .name { @apply order-last col-span-2; }
 
-    .home-container .heading .socials a { @apply w-10 h-8; }
+    .home-container .heading .socials a { @apply size-10; }
+
 
     .home-container .heading .socials .name-tag {
         font-family: var(--robo-mono);
@@ -137,11 +129,7 @@
 
     .home-container .heading .socials a:is(:hover, :focus-visible) .name-tag { @apply opacity-100; }
 
-    .home-container .heading .image {
-        @apply order-none;
-        margin-right: -1.6%; /* the drawing has air on its right side; its line ends with the page now */
-    }
-
+    .home-container .heading .image { margin-right: -1.6%; } /* the drawing has air on its right side; its line ends with the page now */
     .home-container .heading .image svg { @apply max-w-none; }
 }
 
@@ -156,143 +144,63 @@
 
 
 
+/* ---- languages: the three greetings as outlines. Each has 4 of the 12 seconds in which it is said: the colour runs through the
+        letters, stays, and leaves on the other side. --turn is its place in the row ---- */
 
-.home-container .speak .panel {
-    font-family: var(--robo-mono);
-}
+.home-container .speak .talk { @apply grid gap-8 lg:gap-12 mt-8 lg:mt-12; container-type: inline-size; }
 
-.home-container .speak .say {
-    @apply flex flex-col justify-center gap-4 p-6 lg:px-10 lg:py-8;
-}
-
-.home-container .speak .say p { @apply grid justify-start; }
-
-.home-container .speak .say p > * {
-    grid-area: 1 / 1;
-    justify-self: start;
-}
-
-.home-container .speak .line {
-    @apply text-xs lg:text-sm leading-5 text-(--text)/50;
-}
-
-.home-container .speak .line b { @apply font-semibold text-(--primary); }
-
-.home-container .speak .tongue { @apply inline-grid; }
-.home-container .speak .tongue b { grid-area: 1 / 1; }
-
-.home-container .speak .word {
-    @apply text-[clamp(1.75rem,9vw,2.25rem)] lg:text-5xl leading-none lg:leading-none font-semibold text-(--primary);
-}
-
-.home-container .speak .word span { @apply flex whitespace-pre; }
-
-.home-container .speak .word i {
-    @apply block not-italic overflow-x-clip;
-    width: calc(var(--letters) * 1ch);
-}
-
-.home-container .speak .word span::after {
-    content: "";
-    @apply w-[0.5ch] ml-[0.12ch] bg-(--primary);
-}
+.home-container .speak li { @apply grid grid-cols-[minmax(0,1fr)] items-end gap-3; }
 
 .home-container .speak .who {
-    @apply grid grid-cols-3 border-t border-(--background-2);
+    font-family: var(--robo-mono);
+    @apply text-xs lg:text-sm leading-4 text-(--text)/50;
 }
 
-.home-container .speak .who li {
-    @apply relative grid justify-items-center gap-0.5 px-2 py-4 text-center;
+
+.home-container .speak .hello {
+    font-family: var(--bungee);
+    @apply relative w-max font-normal whitespace-pre text-transparent;
+    font-size: calc(100cqi / 7.25);
+    line-height: 0.8;
+    margin-left: -0.05em;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text) 24%, var(--background-0));
 }
 
-.home-container .speak .who li + li { @apply border-l border-(--background-2); }
-
-.home-container .speak .who .code {
-    @apply mb-1 text-xs leading-4 font-semibold text-(--text)/45;
+.home-container .speak .hello::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    @apply absolute left-0 top-0 text-(--primary);
+    -webkit-text-stroke: 1.5px var(--primary);
+    clip-path: inset(-30% 100% -10% 0);
 }
 
-.home-container .speak .who .name {
-    font-family: var(--robo);
-    @apply text-sm leading-5 font-semibold text-(--text);
-}
-
-.home-container .speak .who .hello {
-    font-family: var(--robo);
-    @apply text-xs leading-4 text-(--text)/55;
-}
-
-.home-container .speak .who li::before {
-    content: "";
-    @apply absolute inset-0 bg-(--background-2) opacity-0;
-}
-
-.home-container .speak .who li > * { @apply relative; }
-
-@media (width >= 64rem) {
-    .home-container .speak .panel { grid-template-columns: minmax(0, 1fr) 22rem; }
-
-    .home-container .speak .who {
-        @apply grid-cols-1 border-t-0 border-l;
-    }
-
-    .home-container .speak .who li {
-        @apply content-center justify-items-start gap-x-4 gap-y-0 h-20 px-6 py-0 text-left;
-        grid-template-columns: 1.5rem auto;
-    }
-
-    .home-container .speak .who li + li { @apply border-l-0 border-t; }
-
-    .home-container .speak .who .code {
-        @apply self-center mb-0;
-        grid-row: span 2;
-    }
+@media (width >= 40rem) {
+    .home-container .speak li { grid-template-columns: minmax(0, 1fr) auto; }
+    .home-container .speak .who { @apply order-last; }
+    .home-container .speak .hello { font-size: calc(100cqi / 8.2); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .home-container .speak :is([data-turn], .word i, .who .code),
-    .home-container .speak .who li::before {
-        animation-duration: 12s;
-        animation-iteration-count: infinite;
-        animation-delay: calc(var(--turn, 0) * 4s - 12s);
-    }
-
-    .home-container .speak [data-turn] { animation-name: speak-show; }
-
-    .home-container .speak .word i {
-        animation-name: speak-type;
-        animation-timing-function: steps(var(--letters));
-    }
-
-    .home-container .speak .who li::before { animation-name: speak-turn; }
-    .home-container .speak .who .code { animation-name: speak-code; }
+    .home-container .speak .hello::after { animation: speak-say 12s calc(var(--turn) * 4s - 12s) infinite; }
+    .home-container .speak .who { animation: speak-who 12s calc(var(--turn) * 4s - 12s) infinite; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .home-container .speak [data-turn]:not([data-turn="en"]) { visibility: hidden; }
-    .home-container .speak .who li[lang="en"]::before { @apply opacity-100; }
+    .home-container .speak li[lang="en"] .hello::after { clip-path: none; }
 }
 
-@keyframes speak-show {
-    0%, 33.3%    { visibility: visible; }
-    33.34%, 100% { visibility: hidden; }
+@keyframes speak-say {
+    0%        { clip-path: inset(-30% 100% -10% 0); animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+    12%       { clip-path: inset(-30% 0 -10% 0); }
+    29%       { clip-path: inset(-30% 0 -10% 0); animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
+    37%, 100% { clip-path: inset(-30% 0 -10% 100%); }
 }
 
-@keyframes speak-type {
-    0%          { width: 0; }
-    9%, 26%     { width: calc(var(--letters) * 1ch); }
-    32%, 100%   { width: 0; }
+@keyframes speak-who {
+    3%, 30%       { color: var(--primary); }
+    0%, 34%, 100% { color: color-mix(in srgb, var(--text) 50%, transparent); }
 }
 
-@keyframes speak-turn {
-    0%, 100%     { opacity: 0; }
-    2%, 31.5%    { opacity: 1; }
-    33.33%       { opacity: 0; }
-}
-
-@keyframes speak-code {
-    2%, 31.5%           { color: var(--primary); }
-    0%, 33.33%, 100%    { color: color-mix(in srgb, var(--text) 45%, transparent); }
-}
 
 
 
@@ -300,55 +208,56 @@
 
 
 .home-container .contact {
-    @apply items-center gap-5 px-6 pt-7 lg:px-10 lg:pt-9;
-    container-type: inline-size; /* the outline takes its size from the width of the panel */
+    @apply grid grid-cols-[minmax(0,1fr)] items-center gap-6;
+    container-type: inline-size; /* the outline takes its size from the width of the section */
 }
 
-.home-container .contact .ask {
-    font-family: var(--bungee);
-    @apply text-lg lg:text-xl leading-snug font-normal text-balance text-(--secondary);
-}
-
-@property --light-x { syntax: "<length-percentage>"; inherits: true; initial-value: -50%; }
-@property --light-y { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
-
+/* The letters of "Let's" are 2.94 and those of "Let's Talk" 5.92 times as wide as the font size. The margin on the left
+   takes away the air before the L, so the outline starts and ends with the row above.
+   It is there twice: as an outline, and in colour. The colour runs in while the pointer is on it or on the address. */
 .home-container .contact .shout {
     font-family: var(--bungee);
-    @apply grid w-max text-center font-normal whitespace-pre text-transparent pointer-events-none;
+    @apply grid w-max font-normal whitespace-pre text-transparent;
     font-size: calc((100cqi - 2px) / 2.94);
     line-height: 0.82;
-    margin: 0.75rem 0 -0.25em calc(1px - 0.0625em);
+    margin: 1rem 0 0 calc(1px - 0.0625em);
 }
 
 .home-container .contact .shout::before,
 .home-container .contact .shout::after {
     content: "Let\2019s\A Talk";
     grid-area: 1 / 1;
-    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text) 18%, var(--background-1));
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text) 24%, var(--background-0));
 }
 
 .home-container .contact .shout::after {
+    @apply text-(--primary);
     -webkit-text-stroke-color: var(--primary);
-    mask-image: radial-gradient(circle 1.6em at var(--light-x) var(--light-y), black 15%, transparent);
-    opacity: 0;
-    transition: opacity 400ms ease;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 700ms cubic-bezier(0.5, 0, 0.1, 1);
 }
-
-.home-container .contact[data-light] .shout::after { opacity: 1; }
-
-.home-container .contact .mail {
-    @apply inline-flex justify-center items-center gap-2.5 h-12 px-6 rounded-xl text-sm lg:text-base font-semibold;
-    @apply bg-(--primary) text-(--background-0) select-text;
-    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
-    transition: background-color 200ms ease;
-}
-
-.home-container .contact .mail app-icon { @apply block size-5; }
-
-.home-container .contact .mail:active { @apply bg-(--secondary); }
 
 @media (hover: hover) {
-    .home-container .contact .mail:hover { @apply bg-(--secondary); }
+    .home-container .contact .mail:hover + .shout::after,
+    .home-container .contact .shout:hover::after { clip-path: inset(0 0 0 0); }
+}
+
+.home-container .contact .mail:is(:active, :focus-visible) + .shout::after,
+.home-container .contact .shout:active::after { clip-path: inset(0 0 0 0); }
+
+.home-container .contact .mail {
+    @apply inline-flex items-center gap-3 h-11 w-fit text-lg lg:text-xl font-semibold rounded-sm;
+    @apply text-(--text) select-text;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary);
+    transition: color 200ms ease;
+}
+
+.home-container .contact .mail app-icon { @apply block size-5 lg:size-6 text-(--primary); }
+
+.home-container .contact .mail:active { @apply text-(--primary); }
+
+@media (hover: hover) {
+    .home-container .contact .mail:hover { @apply text-(--primary); }
 }
 
 @media (width >= 40rem) {
@@ -369,6 +278,8 @@
 
 
 
+/* ---- the opening, on the first page of a visit and after a reload (data-show, see header.ts). home.ts draws the picture
+        line by line meanwhile ---- */
 
 @media (prefers-reduced-motion: no-preference) {
     :root[data-show] .home-container .heading .name i::before {
@@ -386,10 +297,6 @@
 
     :root[data-show] .home-container .heading .desc { animation-delay: 640ms; }
 
-    :root[data-show] .home-container .heading .socials {
-        animation: home-bar 700ms cubic-bezier(0.3, 0.6, 0.1, 1) 780ms backwards;
-    }
-
     :root[data-show] .home-container .heading .socials app-icon {
         animation: reel-up 520ms cubic-bezier(0.2, 0.8, 0.1, 1) calc(860ms + var(--i, 0) * 50ms) backwards;
     }
@@ -403,58 +310,33 @@
 }
 
 @keyframes home-wipe {
-    from { clip-path: inset(-10% 100% -10% 0); }
-    to   { clip-path: inset(-10% 0 -10% 0); }
+    from { clip-path: inset(-30% 100% -30% 0); }
+    to   { clip-path: inset(-30% 0 -30% 0); }
 }
 
-@keyframes home-bar {
-    from { clip-path: inset(0 100% 0 0 round 12px); }
-    to   { clip-path: inset(0 0 0 0 round 12px); }
-}
+/* ---- further down every section builds itself when it is reached (the headlines do so on their own, see open.ts). home.ts
+        sets data-build to "wait" and "go" and takes it away at the end; without the script everything is simply there ---- */
+
+.home-container [data-build="wait"] > :not(.headline) { @apply invisible; }
+
+.home-container [data-build="go"] .word i { animation: build-roll 900ms cubic-bezier(0.2, 0.8, 0.1, 1) calc(var(--i, 0) * 45ms) backwards; }
+.home-container [data-build="go"] .glyph > * { animation: build-roll 900ms cubic-bezier(0.2, 0.8, 0.1, 1) 300ms backwards; }
+
+.home-container [data-build="go"] :is(.items, .detail, .mail) { animation: home-wipe 1000ms cubic-bezier(0.5, 0, 0.1, 1) 250ms backwards; }
+.home-container [data-build="go"] .detail { animation-delay: 450ms; }
+
+.home-container [data-build="go"] .hello { animation: home-wipe 1100ms cubic-bezier(0.5, 0, 0.1, 1) backwards; }
+.home-container [data-build="go"] li:nth-child(2) .hello { animation-delay: 140ms; }
+.home-container [data-build="go"] li:nth-child(3) .hello { animation-delay: 280ms; }
+
+@keyframes build-roll { from { translate: 0 110%; } }
 
 
+.home-container [data-build="go"] .shout { animation: home-wipe 1100ms cubic-bezier(0.5, 0, 0.1, 1) backwards; }
+.home-container [data-build="go"] .shout::after { animation: build-ink 2000ms 300ms backwards; }
 
-
-
-
-.home-container [data-build="wait"] > .title { clip-path: inset(0 50%); }
-.home-container [data-build="wait"] > .panel,
-.home-container .panel[data-build="wait"] { clip-path: inset(0 0 100% 0 round 16px); }
-
-.home-container [data-build="go"] > .title {
-    animation: build-title 800ms cubic-bezier(0.5, 0, 0.1, 1) backwards;
-}
-
-.home-container [data-build="go"] > .panel,
-.home-container .panel[data-build="go"] {
-    animation: build-panel 1000ms cubic-bezier(0.4, 0, 0.1, 1) 180ms backwards;
-}
-
-.home-container [data-build] :is(.item, .who li) { @apply overflow-hidden; }
-
-.home-container [data-build="go"] :is(.item > *, .who li > *) {
-    animation: build-roll 700ms cubic-bezier(0.2, 0.8, 0.1, 1) calc(360ms + var(--step, 0) * 60ms) backwards;
-}
-
-@keyframes build-title {
-    from { clip-path: inset(0 50%); }
-    to   { clip-path: inset(0 0); }
-}
-
-@keyframes build-panel {
-    from { clip-path: inset(0 0 100% 0 round 16px); }
-    to   { clip-path: inset(0 0 0 0 round 16px); }
-}
-
-@keyframes build-roll { from { translate: 0 4rem; } }
-
-.home-container .contact[data-build="go"] {
-    animation: build-panel 1000ms cubic-bezier(0.4, 0, 0.1, 1) 100ms backwards, build-light 1900ms cubic-bezier(0.45, 0, 0.35, 1) 500ms backwards;
-}
-
-.home-container .contact[data-build="go"] .shout::after { opacity: 1; }
-
-@keyframes build-light {
-    from { --light-x: -30%; }
-    to   { --light-x: 130%; }
+@keyframes build-ink {
+    0%   { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+    50%  { clip-path: inset(0 0 0 0); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+    100% { clip-path: inset(0 0 0 100%); }
 }

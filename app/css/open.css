@@ -1,0 +1,75 @@
+/* Shared by all pages: open sections instead of cards. A section starts with one fine line over the whole width of the window
+   and a large headline; what follows stands directly on the page. See scripts/open.ts */
+
+
+@property --rule-x { syntax: "<length-percentage>"; inherits: true; initial-value: -50%; }
+
+.rule {
+  @apply relative block h-px border-0 bg-(--background-3) pointer-events-none;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+
+.rule::after {
+  content: "";
+  @apply absolute inset-0 opacity-0;
+  background: linear-gradient(to right, transparent, var(--primary), transparent) no-repeat;
+  background-size: 24rem 100%;
+  background-position-x: calc(var(--rule-x) - 12rem);
+  transition: opacity 500ms ease;
+}
+
+.rule[data-light]::after { @apply opacity-100; }
+
+.rule[data-rule="wait"] { @apply invisible; }
+
+.rule[data-rule="go"] { animation: rule-draw 1300ms cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+.rule[data-rule="go"]::after { @apply opacity-100; animation: rule-light 1300ms cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+
+@keyframes rule-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes rule-light {
+  from { --rule-x: 0vw; }
+  to   { --rule-x: calc(100vw + 12rem); }
+}
+
+.headline {
+  font-family: var(--bungee);
+  @apply font-normal text-(--text);
+  font-size: clamp(min(2.25rem, 10.8vw), 6vw, 4.5rem);
+  line-height: round(1.05em, 1px);
+  margin-left: -0.05em; /* the letters start on the edge of the page, not the air before them */
+}
+
+.headline .reel { @apply flex-wrap; column-gap: 0.24em; --reel: var(--primary); }
+.headline .reel > span { @apply inline-flex; }
+
+
+.headline i::before,
+.headline i::after { transition: translate 900ms cubic-bezier(0.3, 0.6, 0.1, 1) 120ms; }
+
+@media (hover: hover) {
+  .headline i:hover::before,
+  .headline i:hover::after {
+    translate: 0 -100%;
+    transition: translate 320ms cubic-bezier(0.2, 0.8, 0.1, 1);
+  }
+}
+
+.headline[data-roll="wait"] i::before { translate: 0 100%; transition: none; }
+
+.headline[data-roll="go"] i::before {
+  animation: reel-up 760ms cubic-bezier(0.2, 0.8, 0.1, 1) calc(var(--i, 0) * 45ms) backwards;
+}
+
+
+.prompt {
+  font-family: var(--robo-mono);
+  @apply text-xs leading-4 whitespace-nowrap text-(--text)/45;
+}
+
+.prompt b { @apply font-semibold text-(--primary); }

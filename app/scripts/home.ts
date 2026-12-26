@@ -1,5 +1,3 @@
-
-
 // The motion of the home page. Without this file, or with reduced motion, everything is simply there.
 
 const home = document.querySelector<HTMLElement>(".home-container");
@@ -7,7 +5,6 @@ const home = document.querySelector<HTMLElement>(".home-container");
 if (home && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   if ("show" in document.documentElement.dataset) draw(home);
   build(home);
-  light(home);
 }
 
 /** The picture draws itself, from the floor up. Works with every drawing whose lines have the class "pg-line". */
@@ -57,38 +54,7 @@ function build(root: HTMLElement): void {
 
   for (const section of root.querySelectorAll<HTMLElement>(".skill-list, .speak, .contact")) {
     if (section.getBoundingClientRect().top < innerHeight * 0.82) continue; // already in sight
-    const cells = [...section.querySelectorAll<HTMLElement>(".item, .who li")];
-    const top = cells[0]?.offsetTop ?? 0;
-    const left = cells[0]?.offsetLeft ?? 0;
-    for (const cell of cells) {
-      // the wave runs from the upper left to the lower right
-      const step = Math.round((cell.offsetTop - top) / cell.offsetHeight + (cell.offsetLeft - left) / cell.offsetWidth);
-      cell.style.setProperty("--step", `${step}`);
-    }
     section.dataset.build = "wait";
     watch.observe(section);
   }
-}
-
-/** The outline "Let's Talk" lights up around the pointer. */
-function light(root: HTMLElement): void {
-  const panel = root.querySelector<HTMLElement>(".contact");
-  const shout = panel?.querySelector<HTMLElement>(".shout");
-  if (!panel || !shout) return;
-
-  let frame = 0;
-  panel.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || panel.dataset.build) return;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const box = shout.getBoundingClientRect();
-      panel.style.setProperty("--light-x", `${Math.round(event.clientX - box.left)}px`);
-      panel.style.setProperty("--light-y", `${Math.round(event.clientY - box.top)}px`);
-      panel.dataset.light = "";
-    });
-  });
-  panel.addEventListener("pointerleave", () => {
-    cancelAnimationFrame(frame);
-    delete panel.dataset.light;
-  });
 }

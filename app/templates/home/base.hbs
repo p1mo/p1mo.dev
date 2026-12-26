@@ -1,12 +1,12 @@
 <div class="home-container">
 
     <section class="heading">
+        <h1 class="name">
+            <span class="sr-only">Martin Bus</span>
+            <span class="reel first" aria-hidden="true"><i data-c="M"></i><i data-c="a"></i><i data-c="r"></i><i data-c="t"></i><i data-c="i"></i><i data-c="n"></i></span>
+            <span class="reel last" aria-hidden="true"><i data-c="B"></i><i data-c="u"></i><i data-c="s"></i></span>
+        </h1>
         <div class="info">
-            <h1 class="name">
-                <span class="sr-only">Martin Bus</span>
-                <span class="reel first" aria-hidden="true"><i data-c="M"></i><i data-c="a"></i><i data-c="r"></i><i data-c="t"></i><i data-c="i"></i><i data-c="n"></i></span>
-                <span class="reel last" aria-hidden="true"><i data-c="B"></i><i data-c="u"></i><i data-c="s"></i></span>
-            </h1>
             <p class="role">Software Engineer</p>
             <p class="desc">
                 <span>Webservices</span>
@@ -48,45 +48,34 @@
         </div>
     </section>
 
-    <skill-selector class="skill-list" role="region" aria-labelledby="skills-title" src="/skill/{name}/" random speed="8">
-        <h2 class="title" id="skills-title">Skills</h2>
-        <div class="panel">
-            <div class="items">
-                {{#each skill_list}}
-                    <button type="button" class="item" data-skill="{{this.uiid}}" aria-pressed="false">
-                        {{{this.icon}}}
-                        <span class="name">{{{this.name}}}</span>
-                    </button>
-                {{/each}}
-            </div>
-            <div class="console"></div>
+    <skill-selector class="skill-list" role="region" aria-labelledby="skills-title" src="/skill/{name}/" random pause="9">
+        <h2 class="headline" id="skills-title">Skills</h2>
+        <div class="items" role="group" aria-label="Languages">
+            {{#each skill_list}}
+                <button type="button" class="item" data-skill="{{this.uiid}}" aria-pressed="false">
+                    {{{this.icon}}}
+                    <span class="name">{{{this.name}}}</span>
+                </button>
+            {{/each}}
+        </div>
+        {{!-- the selected language as large as it gets; skills.ts fills it from the buttons --}}
+        <div class="stage" aria-hidden="true">
+            <div class="word"></div>
+            <div class="glyph"></div>
+        </div>
+        <div class="detail">
+            <p class="about"></p>
+            <pre class="code" aria-hidden="true"></pre>
         </div>
     </skill-selector>
 
     <section class="speak" aria-labelledby="langs-title">
-        <h2 class="title" id="langs-title">I Speak</h2>
-        <div class="panel">
-            <div class="say" aria-hidden="true">
-                <p class="line">
-                    <span>$ say hello --lang <span class="tongue"><b data-turn="de" style="--turn: 0">de</b><b data-turn="en" style="--turn: 1">en</b><b data-turn="pl" style="--turn: 2">pl</b></span></span>
-                </p>
-                <p class="word">
-                    <span data-turn="de" style="--turn: 0; --letters: 9"><i>Guten Tag</i></span>
-                    <span data-turn="en" style="--turn: 1; --letters: 11"><i>Hello there</i></span>
-                    <span data-turn="pl" style="--turn: 2; --letters: 5"><i>Cześć</i></span>
-                </p>
-                <p class="line">
-                    <span data-turn="de" style="--turn: 0">// good day</span>
-                    <span data-turn="en" style="--turn: 1">// hello there</span>
-                    <span data-turn="pl" style="--turn: 2">// hi</span>
-                </p>
-            </div>
-            <ul class="who">
-                <li lang="de" style="--turn: 0"><span class="code">DE</span><span class="name">Deutsch</span><span class="hello">Guten Tag</span></li>
-                <li lang="en" style="--turn: 1"><span class="code">EN</span><span class="name">English</span><span class="hello">Hello there</span></li>
-                <li lang="pl" style="--turn: 2"><span class="code">PL</span><span class="name">Polski</span><span class="hello">Cześć</span></li>
-            </ul>
-        </div>
+        <h2 class="headline" id="langs-title">I Speak</h2>
+        <ul class="talk">
+            <li lang="de" style="--turn: 0"><span class="who">Deutsch</span><span class="hello" data-text="Guten Tag">Guten Tag</span></li>
+            <li lang="en" style="--turn: 1"><span class="who">English</span><span class="hello" data-text="Hello there">Hello there</span></li>
+            <li lang="pl" style="--turn: 2"><span class="who">Polski</span><span class="hello" data-text="Cześć">Cześć</span></li>
+        </ul>
     </section>
 
     <!--
@@ -101,13 +90,13 @@
     </section>
     -->
 
-    <section class="contact panel" aria-labelledby="contact-title">
-        <h2 class="ask" id="contact-title">Questions or Something in Mind?</h2>
+    <section class="contact" aria-labelledby="contact-title">
+        <h2 class="headline ask" id="contact-title">Questions or Something in Mind?</h2>
         <a class="mail" href="mailto:p1mo@vemox.de">
             <app-icon name="at"></app-icon>
             <span>p1mo@vemox.de</span>
         </a>
-        <span class="shout" aria-hidden="true"></span>
+        <a class="shout" href="mailto:p1mo@vemox.de" tabindex="-1" aria-hidden="true"></a>
     </section>
 
     <easter-egg src="/easter-egg/0" tap-target=".tap-trigger"></easter-egg>

@@ -1,78 +1,87 @@
-
-{{#*inline "task-leaves"}}
+{{!-- every task without tasks of its own is one tile of the map --}}
+{{#*inline "task-tiles"}}
     {{#if this.tasks}}
-        {{#each this.tasks}}{{> task-leaves}}{{/each}}
+        {{#each this.tasks}}{{> task-tiles}}{{/each}}
     {{else}}
-        <i class="{{#if this.done}}done{{/if}}" title="{{this.name}}"></i>
+        <i class="tile{{#if this.done}} done{{/if}}" data-name="{{this.name}}"></i>
     {{/if}}
 {{/inline}}
 
 
+{{!-- the same tasks as a list, with their branches --}}
 {{#*inline "task-node"}}
     {{#if this.tasks}}
-        <li class="parent">
-            <span class="name">{{this.name}}</span>
-            <ul class="subtasks">
+        <li class="branch">
+            <p class="branch-name"><span>{{this.name}}</span><span class="num"></span></p>
+            <ul>
                 {{#each this.tasks}}{{> task-node}}{{/each}}
             </ul>
-            <span class="sub-count" aria-hidden="true"></span>
         </li>
     {{else}}
-        <li class="{{#if this.done}}done{{/if}}"><span class="name">{{this.name}}</span></li>
+        <li class="leaf{{#if this.done}} done{{/if}}"><i class="tick" aria-hidden="true"></i><span class="label">{{this.name}}</span><span class="sr-only">{{#if this.done}}(done){{else}}(open){{/if}}</span></li>
     {{/if}}
 {{/inline}}
 
-<h1 class="sr-only">My Projects</h1>
+
 <div class="project-container">
+    <h1 class="headline">Projects</h1>
+    <hr class="rule">
+
     {{#each projects}}
-        <article class="{{#if this.main}}main{{else}}sub{{/if}}">
-            <span class="logo">
-                {{#if (eq this.logo null)}}
-                    <app-icon name="portfolio"></app-icon>
-                {{else}}
-                    {{{this.logo}}}
-                {{/if}}
-            </span>
-            <h2 class="title">
-                {{this.title}}
-                {{#unless (eq this.info null)}}
-                    <span class="tag">{{this.info}}</span>
-                {{/unless}}
-            </h2>
-            <p class="desc">{{this.desc}}</p>
-            {{#if this.tasks}}
-                <details class="progress">
-                    <summary>
-                        <span class="bar" aria-hidden="true">
-                            {{#each this.tasks}}
-                                {{#if this.tasks}}
-                                    <span class="group">{{> task-leaves}}</span>
-                                {{else}}
-                                    {{> task-leaves}}
-                                {{/if}}
-                            {{/each}}
-                        </span>
-                        <span class="count"></span>
-                    </summary>
-                    <ul class="tasks">
-                        {{#each this.tasks}}{{> task-node}}{{/each}}
-                    </ul>
-                </details>
-            {{/if}}
-            <div class="site">
+        <article class="project{{#if this.main}} main{{/if}}">
+            <div class="stage" aria-hidden="true">
+                <span class="logo">
+                    {{#if (eq this.logo null)}}
+                        <app-icon name="portfolio"></app-icon>
+                    {{else}}
+                        {{{this.logo}}}
+                    {{/if}}
+                </span>
+            </div>
+
+            <div class="about">
+                <p class="state{{#if this.online}} online{{/if}}">
+                    <span>{{#if this.online}}Online{{else}}Offline{{/if}}</span>
+                    {{#unless (eq this.info null)}}<span class="info">{{this.info}}</span>{{/unless}}
+                </p>
+                <h2 class="title">{{this.title}}</h2>
+                <p class="desc">{{this.desc}}</p>
                 {{#if this.online}}
-                    {{#if this.site}}
-                        <a href="https://{{this.site}}" target="_blank" rel="noopener noreferrer" title="Website" aria-label="{{this.title}} website"><app-icon name="globe"></app-icon></a>
-                    {{/if}}
-                    {{#if this.discord}}
-                        <a href="https://{{this.discord}}" target="_blank" rel="noopener noreferrer" title="Discord" aria-label="{{this.title}} Discord"><app-icon name="discord-brand"></app-icon></a>
-                    {{/if}}
-                {{else}}
-                    <span class="info">Offline</span>
+                    <div class="links">
+                        {{#if this.site}}
+                            <a href="https://{{this.site}}" target="_blank" rel="noopener noreferrer"><app-icon name="globe"></app-icon><span>{{this.site}}</span></a>
+                        {{/if}}
+                        {{#if this.discord}}
+                            <a href="{{this.discord}}" target="_blank" rel="noopener noreferrer"><app-icon name="discord-brand"></app-icon><span>Discord</span></a>
+                        {{/if}}
+                    </div>
                 {{/if}}
             </div>
+
+            {{#if this.tasks}}
+                <div class="map" aria-hidden="true">
+                    <p class="total"><span class="percent"></span><span class="read"></span></p>
+                    <ul class="lanes">
+                        {{#each this.tasks}}
+                            <li><span class="lane">{{this.name}}</span><span class="tiles">{{> task-tiles}}</span></li>
+                        {{/each}}
+                    </ul>
+                </div>
+
+                <details class="board">
+                    <summary><span class="cmd">$ tasks <b>{{this.title}}</b></span><span class="count"></span><i class="sign" aria-hidden="true"></i></summary>
+                    <div class="sheet">
+                        <ul class="groups">
+                            {{#each this.tasks}}{{> task-node}}{{/each}}
+                        </ul>
+                    </div>
+                </details>
+            {{else}}
+                <span class="shout" data-title="{{this.title}}" aria-hidden="true"></span>
+            {{/if}}
         </article>
     {{/each}}
 </div>
+
 
 <easter-egg src="/easter-egg/3" tap-target=".tap-trigger"></easter-egg>

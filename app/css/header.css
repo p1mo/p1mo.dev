@@ -166,7 +166,7 @@ header .email .address {
 
   header .email::before {
     content: "";
-    @apply absolute inset-y-[-1px] right-[-1px] w-11 rounded-xl bg-(--background-1) border border-(--background-2);
+    @apply absolute -inset-y-px -right-px w-11 rounded-xl bg-(--background-1) border border-(--background-2);
     transition: width 420ms var(--ease), border-color 200ms ease;
   }
 
@@ -293,7 +293,7 @@ header nav .hold-r::before {
     --pad: 5px;
     --gap: 2px;
     --round: 14px;
-    @apply fixed w-fit h-[64px] mx-auto rounded-[20px] border-(--background-3);
+    @apply fixed w-fit h-16 mx-auto rounded-[20px] border-(--background-3);
     left: calc(max(0.75rem, env(safe-area-inset-left)) + 2 * var(--snap, 0px)); /* centred between both sides: half of it counts */
     right: max(0.75rem, env(safe-area-inset-right));
     bottom: max(0.75rem, env(safe-area-inset-bottom));

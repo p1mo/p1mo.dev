@@ -1,4 +1,3 @@
-
 .history-container {
     --spine: 1.25rem;
     @apply relative flex flex-col w-[calc(100%-2rem)] max-w-5xl mx-auto mt-8 lg:mt-16 mb-32;
@@ -35,7 +34,7 @@
 
 
 .history-container .card {
-    @apply relative grid pb-16;
+    @apply relative grid pb-24;
     grid-template-columns: 2.5rem 1fr;
     grid-template-areas:
         "node time"
@@ -45,31 +44,28 @@
 .history-container .card::before {
     content: "";
     grid-area: node;
-    @apply relative z-10 justify-self-center size-3 mt-2.5 rounded-full;
+    @apply relative z-10 justify-self-center size-3 mt-2.5 rounded-xs;
     @apply border-2 border-(--primary) bg-(--background-0);
     transition: background-color 200ms ease;
 }
 
 .history-container .card .time {
     grid-area: time;
-    font-family: var(--robo-mono);
     --tie: 1.25rem; /* length of the line from the label to the middle of the dot */
-    @apply relative inline-flex items-center justify-self-start h-8 px-3 mb-3 rounded-full whitespace-nowrap;
-    @apply border border-(--background-3) bg-(--background-0) text-base leading-none font-semibold tracking-wide text-(--secondary);
-    transition: border-color 200ms ease;
+    @apply relative inline-flex items-center justify-self-start h-8 mb-2 whitespace-nowrap;
+    font-family: var(--bungee);
+    @apply text-xl leading-none font-normal text-(--secondary);
 }
 
 .history-container .card .time::before {
     content: "";
     @apply absolute top-3.5 h-0.5 bg-(--background-3);
-    right: calc(100% + 1px);
-    width: var(--tie);
+    right: calc(100% + 0.5rem);
+    width: calc(var(--tie) - 0.5rem);
     transition: background-color 200ms ease;
 }
 
-.history-container .card:hover .time {
-    @apply border-(--primary)/40;
-}
+.history-container .card:hover .title { @apply text-(--primary); }
 
 .history-container .card:hover .time::before {
     @apply bg-(--primary)/40;
@@ -77,12 +73,12 @@
 
 .history-container .card .body {
     grid-area: body;
-    @apply relative p-5 rounded-xl bg-(--background-1) border border-(--background-2);
-    transition: border-color 200ms ease;
+    @apply relative;
 }
 
 .history-container .card .title {
-    @apply flex items-center gap-2 text-base lg:text-lg font-semibold text-(--text);
+    @apply flex items-center gap-2 text-lg lg:text-2xl leading-snug lg:leading-snug font-semibold tracking-tight text-balance text-(--text);
+    transition: color 200ms ease;
 }
 
 .history-container .card .icon {
@@ -94,7 +90,7 @@
 }
 
 .history-container .card .desc {
-    @apply mt-2 text-sm leading-relaxed text-(--text)/70 whitespace-pre-line;
+    @apply mt-2 text-sm lg:text-base leading-relaxed lg:leading-relaxed text-pretty text-(--text)/60 whitespace-pre-line;
 }
 
 .history-container .desc a {
@@ -110,22 +106,14 @@
 }
 
 
-.history-container .card:hover .body {
-    @apply border-(--primary)/40;
-}
-
 .history-container .card:hover::before {
     @apply bg-(--primary);
 }
 
 @media (width >= 64rem) {
     .history-container .card {
-        @apply pb-24;
+        @apply pb-28;
         grid-template-columns: 1fr 6rem 1fr;
-    }
-
-    .history-container .card + .card {
-        margin-top: -5rem;
     }
 
     .history-container .card::before {
@@ -133,12 +121,12 @@
     }
 
     .history-container .card .time {
-        --tie: 1.875rem;
-        @apply mb-0 mt-4.5;
+        --tie: 2.875rem;
+        @apply mb-0 mt-4.5 text-3xl lg:leading-none;
     }
 
-    .history-container .card:nth-child(odd of .card) .time { margin-left: -1.125rem; }
-    .history-container .card:nth-child(even of .card) .time { margin-right: -1.125rem; }
+    .history-container .card:nth-child(odd of .card) .time { margin-left: 0; }
+    .history-container .card:nth-child(even of .card) .time { margin-right: 0; }
 
     .history-container .card:nth-child(odd of .card) {
         grid-template-areas: "body node time";
@@ -154,22 +142,26 @@
 
     .history-container .card:nth-child(even of .card) .time::before {
         right: auto;
-        left: calc(100% + 1px);
+        left: calc(100% + 0.5rem);
     }
+
+    .history-container .card .body { @apply pt-3.5; }
+    .history-container .card:nth-child(odd of .card) .body { @apply text-right; }
+    .history-container .card:nth-child(odd of .card) .title { @apply justify-end; }
 
     .history-container .card .body::after {
         content: "";
-        @apply absolute top-8 w-12 h-0.5 bg-(--background-3);
+        @apply absolute top-8 w-9.5 h-0.5 bg-(--background-3);
         transition: background-color 200ms ease;
     }
 
     .history-container .card:nth-child(odd of .card) .body::after {
-        @apply left-full;
+        left: calc(100% + 0.625rem);
         transform-origin: left;
     }
 
     .history-container .card:nth-child(even of .card) .body::after {
-        @apply right-full;
+        right: calc(100% + 0.625rem);
         transform-origin: right;
     }
 
@@ -183,7 +175,7 @@
 
 
 .history-container .space {
-    @apply relative z-10 flex flex-col items-center self-center w-full my-6 lg:my-10 py-12 text-center;
+    @apply relative z-10 flex flex-col items-center self-center w-full mt-4 mb-16 lg:mt-6 lg:mb-28 py-12 text-center;
     background: var(--background-0);
     padding-inline: calc((100% - 2.5rem) / 3);
 }
@@ -191,7 +183,7 @@
 .history-container .space::before,
 .history-container .space::after {
     content: "";
-    @apply absolute -translate-x-1/2 rounded-full border-2 border-(--primary) bg-(--background-0);
+    @apply absolute -translate-x-1/2 rounded-xs border-2 border-(--primary) bg-(--background-0);
     left: var(--spine);
     height: 0.75rem;
     width: 0.75rem;
@@ -238,7 +230,7 @@
 }
 
 .history-container .space:first-child {
-    @apply mt-0 mb-8 lg:mb-12 pt-2 pb-10 lg:pb-14;
+    @apply mt-0 mb-16 lg:mb-28 pt-2 pb-10 lg:pb-14;
     padding-inline: 0;
 }
 
