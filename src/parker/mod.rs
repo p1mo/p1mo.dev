@@ -40,5 +40,6 @@ pub fn router() -> Router {
             Router::new()
                 .push(Router::with_path("icons/{filename}").get(crate::routes::icons_endpoint))
         })
-        .goal(init_default)
+        .push(Router::with_path("online").get(crate::visitors::online))
+        .push(Router::with_path("{**rest}").hoop(crate::visitors::track).goal(init_default))
 }

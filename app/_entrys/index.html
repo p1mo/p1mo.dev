@@ -136,11 +136,16 @@
                 <div class="online">
                     <p class="sum"><b data-live="guests">{{online.guests}}</b><span>guests</span></p>
                     <p class="sum" title="Seen in the last 5 minutes"><b data-live="bots">{{online.bots}}</b><span>bots</span></p>
-                    <div class="share" aria-hidden="true"><i class="desktop"></i><i class="phone"></i><i class="tablet"></i></div>
+                    <p class="group">sites</p>
                     <ul>
-                        <li class="desktop"><i aria-hidden="true"></i>desktop <b data-live="desktop">{{online.desktop}}</b></li>
-                        <li class="phone"><i aria-hidden="true"></i>phone <b data-live="phone">{{online.phone}}</b></li>
-                        <li class="tablet"><i aria-hidden="true"></i>tablet <b data-live="tablet">{{online.tablet}}</b></li>
+                        <li class="website"><span>p1mo.dev</span><i data-share="website" aria-hidden="true"></i><b data-live="website">{{online.website}}</b></li>
+                        <li class="park"><span>domain park</span><i data-share="park" aria-hidden="true"></i><b data-live="park">{{online.park}}</b></li>
+                    </ul>
+                    <p class="group">devices</p>
+                    <ul>
+                        <li class="desktop"><span>desktop</span><i data-share="desktop" aria-hidden="true"></i><b data-live="desktop">{{online.desktop}}</b></li>
+                        <li class="phone"><span>phone</span><i data-share="phone" aria-hidden="true"></i><b data-live="phone">{{online.phone}}</b></li>
+                        <li class="tablet"><span>tablet</span><i data-share="tablet" aria-hidden="true"></i><b data-live="tablet">{{online.tablet}}</b></li>
                     </ul>
                 </div>
                 <dl>

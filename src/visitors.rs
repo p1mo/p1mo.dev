@@ -1,4 +1,4 @@
-//! Who is on the site right now: guests with their kind of device, and bots.
+//! Who is on the site right now: guests with their kind of device and the site they are on, and bots.
 //!
 //! Everything stays in memory and is gone with the process. A visitor is a hash of address and user agent, made with a key that
 //! is random on every start; the address itself is never kept, and there is no cookie.
@@ -14,6 +14,7 @@ use sawe::salvo;
 use salvo::http::HeaderMap;
 use salvo::prelude::*;
 
+use crate::ServerKind;
 use crate::usage::Monitor;
 
 
@@ -43,6 +44,12 @@ enum Device {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Site {
+    Website,
+    Park,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Kind {
     Guest(Device),
     Bot,
@@ -62,6 +69,7 @@ impl Kind {
 #[derive(Debug, Clone, Copy)]
 struct Visitor {
     kind: Kind,
+    site: Site,
     last: Instant,
 }
 
@@ -81,6 +89,8 @@ pub struct Online {
     pub phone: usize,
     pub tablet: usize,
     pub bots: usize,
+    pub website: usize,
+    pub park: usize,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -92,7 +102,7 @@ pub struct Visitors {
 impl Visitors {
 
     /// Notes that somebody is here. `tablet` is what the page itself found out: an iPad calls itself a Mac.
-    fn note(&self, address: Option<IpAddr>, headers: &HeaderMap, tablet: bool, now: Instant) {
+    fn note(&self, address: Option<IpAddr>, headers: &HeaderMap, site: Site, tablet: bool, now: Instant) {
         let agent = header(headers, "user-agent");
         let id = self.key.hash_one((address, agent));
 
@@ -108,6 +118,7 @@ impl Visitors {
             Entry::Occupied(mut entry) => {
                 let visitor = entry.get_mut();
                 visitor.last = now;
+                visitor.site = site;
                 if tablet && visitor.kind != Kind::Bot {
                     visitor.kind = Kind::Guest(Device::Tablet);
                 }
@@ -117,7 +128,7 @@ impl Visitors {
                     Kind::Guest(_) if tablet => Kind::Guest(Device::Tablet),
                     kind => kind,
                 };
-                entry.insert(Visitor { kind, last: now });
+                entry.insert(Visitor { kind, site, last: now });
             },
         }
     }
@@ -131,6 +142,10 @@ impl Visitors {
                 Kind::Bot => sum.bots += 1,
                 Kind::Guest(device) => {
                     sum.guests += 1;
+                    match visitor.site {
+                        Site::Website => sum.website += 1,
+                        Site::Park => sum.park += 1,
+                    }
                     match device {
                         Device::Desktop => sum.desktop += 1,
                         Device::Phone => sum.phone += 1,
@@ -236,8 +251,15 @@ pub fn address(req: &Request) -> Option<IpAddr> {
     address_of(req.remote_addr().ip(), req.headers())
 }
 
-fn note(req: &Request, monitor: &Monitor, tablet: bool) {
-    monitor.visitors.note(address(req), req.headers(), tablet, Instant::now());
+fn site_of(depot: &Depot) -> Site {
+    match depot.get_typed::<Arc<ServerKind>>().map(|kind| kind.as_ref()) {
+        Ok(ServerKind::Parker) => Site::Park,
+        _ => Site::Website,
+    }
+}
+
+fn note(req: &Request, monitor: &Monitor, site: Site, tablet: bool) {
+    monitor.visitors.note(address(req), req.headers(), site, tablet, Instant::now());
 }
 
 
@@ -246,7 +268,7 @@ fn note(req: &Request, monitor: &Monitor, tablet: bool) {
 #[handler]
 pub async fn track(req: &mut Request, depot: &mut Depot) {
     if let Ok(monitor) = depot.get_typed::<Monitor>() {
-        note(req, monitor, false);
+        note(req, monitor, site_of(depot), false);
     }
 }
 
@@ -267,7 +289,7 @@ pub async fn online(req: &mut Request, depot: &mut Depot, res: &mut Response) {
         res.status_code(StatusCode::INTERNAL_SERVER_ERROR);
         return;
     };
-    note(req, monitor, req.query::<String>("device").as_deref() == Some("tablet"));
+    note(req, monitor, site_of(depot), req.query::<String>("device").as_deref() == Some("tablet"));
     let _ = res.add_header("Cache-Control", "no-store", true);
     res.render(Json(Live {
         online: monitor.visitors.online(),
@@ -329,27 +351,38 @@ mod tests {
         let start = Instant::now();
         let after = |seconds| start + Duration::from_secs(seconds);
 
-        visitors.note(ip(1), &headers(CHROME, "de"), false, start);
-        visitors.note(ip(1), &headers(CHROME, "de"), false, start); // a second page
-        visitors.note(ip(1), &headers(IPHONE, "de"), false, start); // the phone in the same network
-        visitors.note(ip(2), &headers(GOOGLEBOT, "en"), false, start);
-        assert_eq!(visitors.count(start), Online { guests: 2, desktop: 1, phone: 1, tablet: 0, bots: 1 });
+        visitors.note(ip(1), &headers(CHROME, "de"), Site::Website, false, start);
+        visitors.note(ip(1), &headers(CHROME, "de"), Site::Website, false, start); // a second page
+        visitors.note(ip(1), &headers(IPHONE, "de"), Site::Website, false, start); // the phone in the same network
+        visitors.note(ip(2), &headers(GOOGLEBOT, "en"), Site::Website, false, start);
+        assert_eq!(visitors.count(start), Online { guests: 2, desktop: 1, phone: 1, tablet: 0, bots: 1, website: 2, park: 0 });
 
-        visitors.note(ip(1), &headers(CHROME, "de"), false, after(60)); // only the desktop calls again
-        assert_eq!(visitors.count(after(80)), Online { guests: 1, desktop: 1, phone: 0, tablet: 0, bots: 1 });
+        visitors.note(ip(1), &headers(CHROME, "de"), Site::Website, false, after(60)); // only the desktop calls again
+        assert_eq!(visitors.count(after(80)), Online { guests: 1, desktop: 1, phone: 0, tablet: 0, bots: 1, website: 1, park: 0 });
         assert_eq!(visitors.count(after(301)), Online::default());
         assert!(visitors.seen.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_guest_counts_for_the_site_of_the_last_page() {
+        let visitors = Visitors::default();
+        let now = Instant::now();
+        visitors.note(ip(1), &headers(CHROME, "de"), Site::Park, false, now);
+        visitors.note(ip(2), &headers(CHROME, "de"), Site::Park, false, now);
+        visitors.note(ip(1), &headers(CHROME, "de"), Site::Website, false, now);
+        let sum = visitors.count(now);
+        assert_eq!((sum.guests, sum.website, sum.park), (2, 1, 1));
     }
 
     #[test]
     fn an_ipad_stays_a_tablet() {
         let visitors = Visitors::default();
         let now = Instant::now();
-        visitors.note(ip(1), &headers(MAC, "de"), false, now);
+        visitors.note(ip(1), &headers(MAC, "de"), Site::Website, false, now);
         assert_eq!(visitors.count(now).desktop, 1);
-        visitors.note(ip(1), &headers(MAC, "de"), true, now);
-        visitors.note(ip(1), &headers(MAC, "de"), false, now); // the next page
-        assert_eq!(visitors.count(now), Online { guests: 1, desktop: 0, phone: 0, tablet: 1, bots: 0 });
+        visitors.note(ip(1), &headers(MAC, "de"), Site::Website, true, now);
+        visitors.note(ip(1), &headers(MAC, "de"), Site::Website, false, now); // the next page
+        assert_eq!(visitors.count(now), Online { guests: 1, desktop: 0, phone: 0, tablet: 1, bots: 0, website: 1, park: 0 });
     }
 
     #[test]
@@ -357,7 +390,7 @@ mod tests {
         let visitors = Visitors::default();
         let now = Instant::now();
         for n in 0..LIMIT as u32 + 500 {
-            visitors.note(Some(IpAddr::from(n.to_be_bytes())), &headers(CHROME, "de"), false, now);
+            visitors.note(Some(IpAddr::from(n.to_be_bytes())), &headers(CHROME, "de"), Site::Website, false, now);
         }
         assert_eq!(visitors.count(now).guests, LIMIT);
     }
@@ -443,7 +476,7 @@ mod tests {
         ask(&service, "/page", IPHONE, "de").await;
         ask(&service, "/page", GOOGLEBOT, "en").await;
         let live = ask(&service, "/online", CHROME, "de").await;
-        assert_eq!(live["online"], serde_json::json!({ "guests": 2, "desktop": 1, "phone": 1, "tablet": 0, "bots": 1 }));
+        assert_eq!(live["online"], serde_json::json!({ "guests": 2, "desktop": 1, "phone": 1, "tablet": 0, "bots": 1, "website": 2, "park": 0 }));
         for name in ["uptime", "cpu_usage", "ram_usage", "perc_usage"] {
             assert!(live[name].is_string(), "{name}");
         }

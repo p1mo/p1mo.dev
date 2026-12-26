@@ -176,6 +176,8 @@ async fn main() -> anyhow::Result<()> {
 
     //println!("{}", hasher::encode(""));
 
+    let park_monitor = monitor.clone();
+
     let website = tokio::spawn({
 
         let kind = ServerKind::Website;
@@ -219,6 +221,7 @@ async fn main() -> anyhow::Result<()> {
                         .inject(std::sync::Arc::new(kind.clone()))
                         .inject(engine.clone())
                         .inject(jsondb::JsonDB::new())
+                        .inject(park_monitor)
                         .push(parker::router());
                     rtr
                 };

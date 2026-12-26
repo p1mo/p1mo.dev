@@ -11,6 +11,11 @@ header .tools { grid-column: -2; }
 
 header::before { content: none; }
 
+header .site .reel i:nth-child(7) { --i: 6; margin-left: 0.35em; }
+header .site .reel i:nth-child(8) { --i: 7; }
+header .site .reel i:nth-child(9) { --i: 8; }
+header .site .reel i:nth-child(10) { --i: 9; }
+
 .park {
     container-type: inline-size;
     @apply flex flex-col w-full max-w-6xl mx-auto py-10 lg:py-16;

@@ -19,6 +19,17 @@ if (domain && host) {
     document.title = `${host} – parked by p1mo.dev`;
 }
 
+const tablet = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const REST = 30_000;
+
+const stay = (): void => {
+    if (!document.hidden) void fetch(tablet ? "/online?device=tablet" : "/online").catch(() => undefined);
+};
+
+if (tablet) stay();
+setInterval(stay, REST);
+document.addEventListener("visibilitychange", stay);
+
 requestAnimationFrame(() => {
     document.documentElement.dataset.ready = "";
 });
