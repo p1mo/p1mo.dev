@@ -17,7 +17,7 @@ use tracing::{debug, error, info, warn};
 
 use crate::helpers::references::{on_stats_view, rfc3339_utc};
 use crate::helpers::http_client;
-use crate::routes::references::References;
+use crate::routes::references::{References, StarredRepo};
 use crate::{Error, JsonDB};
 
 const GITHUB_API: &str = "https://api.github.com";
@@ -32,6 +32,8 @@ const ROUND_EVERY: Duration = Duration::from_secs(60 * 60);
 const RETRY_AFTER_FAILURE: Duration = Duration::from_secs(10 * 60);
 /// Longest we wait for a rate-limit window to reset before giving up on the request.
 const MAX_RATE_WAIT: Duration = Duration::from_secs(15 * 60);
+/// How many of the own repositories with stars the page lists, the ones with the most stars first.
+const STARRED_ON_PAGE: i64 = 60;
 
 
 
@@ -63,6 +65,10 @@ pub struct Snapshot {
     /// RFC 3339, empty until a round worked completely.
     pub synced_at: String,
     pub repos: Vec<RepoLive>,
+    /// Own repositories that have stars, most stars first, at most [`STARRED_ON_PAGE`].
+    pub starred: Vec<StarredRepo>,
+    /// All of them, also those the page does not list.
+    pub starred_total: i64,
 }
 
 static LIVE: RwLock<Option<Arc<Snapshot>>> = RwLock::new(None);
@@ -81,6 +87,8 @@ fn publish(snapshot: Snapshot) {
 /// value GitHub has not got (no description, no language) keeps what the file says.
 pub fn apply_live(refs: &mut References) {
     let Some(snapshot) = live() else { return };
+    refs.starred = snapshot.starred.clone();
+    refs.starred_total = snapshot.starred_total;
     for repo in &mut refs.repositories {
         let Some(live) = snapshot.repos.iter().find(|r| r.owner.eq_ignore_ascii_case(&repo.owner) && r.repo.eq_ignore_ascii_case(&repo.repo)) else {
             continue;
@@ -143,6 +151,26 @@ async fn load_snapshot(pool: &SqlitePool, owners: &[String]) -> Result<Snapshot,
         });
     }
 
+    // the same repositories the totals count: own work, no forks
+    let starred_total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM gh_repos WHERE (listed = 1 OR tracked = 1) AND is_fork = 0 AND stars > 0").fetch_one(pool).await?;
+    let mut starred = Vec::new();
+    let rows = sqlx::query(
+        "SELECT owner, repo, description, language, stars, archived FROM gh_repos WHERE (listed = 1 OR tracked = 1) AND is_fork = 0 AND stars > 0 ORDER BY stars DESC, forks DESC, repo LIMIT ?1",
+    )
+    .bind(STARRED_ON_PAGE)
+    .fetch_all(pool)
+    .await?;
+    for row in rows {
+        starred.push(StarredRepo {
+            owner: row.try_get("owner")?,
+            repo: row.try_get("repo")?,
+            description: row.try_get::<Option<String>, _>("description")?.filter(|d| !d.trim().is_empty()),
+            language: row.try_get("language")?,
+            stars: row.try_get("stars")?,
+            archived: row.try_get("archived")?,
+        });
+    }
+
     let synced_at = sqlx::query_scalar::<_, String>("SELECT value FROM gh_state WHERE key = 'synced_at'").fetch_optional(pool).await?.unwrap_or_default();
 
     Ok(Snapshot {
@@ -153,6 +181,8 @@ async fn load_snapshot(pool: &SqlitePool, owners: &[String]) -> Result<Snapshot,
         languages,
         synced_at,
         repos,
+        starred,
+        starred_total,
     })
 }
 
@@ -727,12 +757,14 @@ mod tests {
             w.owners.insert("alice".into(), vec![
                 api_repo(1, "alice", "a", 5, "2026-12-01T00:00:00Z", false),
                 api_repo(2, "alice", "b", 2, "2026-12-01T00:00:00Z", false),
+                api_repo(4, "alice", "unstarred", 0, "2026-12-01T00:00:00Z", false),
                 api_repo(9, "alice", "forked", 100, "2026-12-01T00:00:00Z", true),
             ]);
             // an organisation repo only references.json knows
             w.owners.insert("*".into(), vec![api_repo(3, "org", "c", 7, "2026-12-02T00:00:00Z", false)]);
             w.languages.insert("alice/a".into(), json!({ "Rust": 1000, "CSS": 100 }));
             w.languages.insert("alice/b".into(), json!({ "Rust": 500 }));
+            w.languages.insert("alice/unstarred".into(), json!({}));
             w.languages.insert("alice/forked".into(), json!({ "C": 99999 }));
             w.languages.insert("org/c".into(), json!({ "TypeScript": 400 }));
             w.commits = 120;
@@ -750,7 +782,10 @@ mod tests {
         // round 1: everything is read
         assert!(sync_round(&pool, &owners, &tracked, None).await.unwrap());
         let snap = load_snapshot(&pool, &owners).await.unwrap();
-        assert_eq!(snap.total_repos, 3, "a, b and c count, the fork does not");
+        assert_eq!(snap.total_repos, 4, "a, b, c and unstarred count, the fork does not");
+        let names = |snap: &Snapshot| snap.starred.iter().map(|r| format!("{} {}", r.repo, r.stars)).collect::<Vec<_>>();
+        assert_eq!(names(&snap), ["c 7", "a 5", "b 2"], "own repositories by stars: no fork, none without a star");
+        assert_eq!(snap.starred_total, 3);
         assert_eq!(snap.total_stars, 5 + 2 + 7);
         assert_eq!(snap.total_commits, 120);
         assert_eq!(snap.languages["Rust"], 1500);
@@ -766,6 +801,7 @@ mod tests {
             let mut w = world.lock().unwrap();
             let list = w.owners.get_mut("alice").unwrap();
             list.retain(|r| r["name"] != "b");
+            list.iter_mut().find(|r| r["name"] == "unstarred").unwrap()["stargazers_count"] = json!(30);
             list[0] = api_repo(1, "alice", "a-renamed", 5, "2026-12-05T00:00:00Z", false);
             w.languages.insert("alice/a-renamed".into(), json!({ "Rust": 3000 }));
             w.search_fails = true;
@@ -775,8 +811,9 @@ mod tests {
         let tracked = vec![("org".to_string(), "c".to_string()), ("alice".to_string(), "a-renamed".to_string())];
         assert!(!sync_round(&pool, &owners, &tracked, None).await.unwrap(), "the failed commit search makes the round unclean");
         let snap = load_snapshot(&pool, &owners).await.unwrap();
-        assert_eq!(snap.total_repos, 1, "b is deleted, c does not exist any more");
-        assert_eq!(snap.repos.len(), 2, "forked is stored but not counted: {:?}", snap.repos.iter().map(|r| &r.repo).collect::<Vec<_>>());
+        assert_eq!(snap.total_repos, 2, "b is deleted, c does not exist any more");
+        assert_eq!(names(&snap), ["unstarred 30", "a-renamed 5"], "new stars change the order, deleted repositories are gone");
+        assert_eq!(snap.repos.len(), 3, "forked is stored but not counted: {:?}", snap.repos.iter().map(|r| &r.repo).collect::<Vec<_>>());
         assert_eq!(snap.languages.get("Rust"), Some(&3000), "languages follow the push even though the stars stayed the same");
         assert!(!snap.languages.contains_key("CSS") && !snap.languages.contains_key("TypeScript"));
         assert_eq!(snap.total_commits, 120, "the old commit count stays when the search fails");
@@ -811,6 +848,7 @@ mod tests {
         assert!(a.last_commit.as_deref().unwrap().starts_with("2026-12-"), "{:?}", a.last_commit);
         assert_eq!(a.updated_at.as_deref(), Some("2026-12"));
         assert_eq!(format!("{:?}", a.development), "Blocked", "development stays what references.json says");
+        assert_eq!(refs.starred.len(), 2, "the starred repositories reach the page");
         assert_eq!(refs.repositories[1].stars, None, "unknown repositories stay as they are");
 
         // the hook is registered once and still shows the newest snapshot later
@@ -821,7 +859,8 @@ mod tests {
             }
         }));
         let first = serde_json::to_value(&refs).unwrap();
-        assert_eq!(first["stats"]["totalStars"], 5);
+        assert_eq!(first["stats"]["totalStars"], 35);
+        assert_eq!(first["starred"]["repositories"][0]["starsText"], "30");
         let mut next = load_snapshot(&pool, &owners).await.unwrap();
         next.total_stars = 99;
         next.synced_at = "2030-01-01T00:00:00Z".into();

@@ -74,36 +74,49 @@
     <link rel="stylesheet" href="../css/main.css">
 
     <script>
-        (function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#10141b":"#f4efe6")}catch(e){}})();
+        (function(){try{var d=document,r=d.documentElement,l=location,t=localStorage.getItem("theme"),m=d.querySelector('meta[name="theme-color"]'),s=/^diy\./.test(l.hostname)?"diy":"main",v=sessionStorage.getItem("at");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}r.dataset.theme=t;r.style.colorScheme=t;r.dataset.site=s;if(m)m.setAttribute("content",t==="dark"?"#10141b":"#f4efe6");if(v===null)r.dataset.intro="";new MutationObserver(function(_,o){if(!d.querySelector("header .tools"))return;o.disconnect();d.querySelector('header .site[data-site="'+s+'"]').href="/";d.querySelectorAll("header app-icon").forEach(function(x){var i=sessionStorage.getItem("icon:"+x.getAttribute("name"));if(i&&!x.shadowRoot)x.innerHTML=i});var n=d.querySelector("header nav"),z=n.querySelector(".lens"),q=function(h){return h&&n.querySelector('a[href="'+h+'"]')},a=q(l.pathname.replace(/\/$/,"")||"/"),b=a&&q(v)||a,f=requestAnimationFrame;if(a){a.setAttribute("aria-current","page");b.dataset.at="";n.dataset.lens=""}f(function g(){if([].some.call(d.querySelectorAll('link[rel="stylesheet"]'),function(x){return!x.sheet}))return f(g);if(b){var k=n.getBoundingClientRect().left;n.style.setProperty("--snap",Math.round(k)-k+"px");var e=b.getBoundingClientRect(),w=z.getBoundingClientRect(),x=Math.round(e.left)-w.left,y=w.right-Math.round(e.right),c=(x+w.width-y)/2;if(v===null){x=c;y=w.width-c}z.style.cssText="--l:"+x+"px;--r:"+y+"px;--c:"+c+"px"}f(function(){r.dataset.ready=""})})}).observe(r,{childList:true,subtree:true})}catch(e){}})();
     </script>
 
 </head>
 <body>
     <header>
         <div class="center">
-            <div class="logo">p<span>1</span>mo</div>
-            <nav id="header-nav">
-                <a href="/">Home</a>
-                <a href="/projects">Projects</a>
-                <a href="/references">References</a>
-                <a href="/history">History</a>
-                <a class="mail" href="mailto:p1mo@vemox.de">p1mo@vemox.de</a>
-            </nav>
-            <div class="email">
-                <a href="mailto:p1mo@vemox.de">p1mo@vemox.de</a>
+            <div class="sites" role="group" aria-label="Sites">
+                <a class="site" data-site="main" href="https://p1mo.dev" aria-label="p1mo.dev"><span class="reel" aria-hidden="true"><i data-c="p"></i><i class="key" data-c="1"></i><i data-c="m"></i><i data-c="o"></i></span></a>
+                <!-- diy is not online yet: delete "hidden" to show it -->
+                <a class="site" data-site="diy" hidden href="https://diy.p1mo.dev" aria-label="diy.p1mo.dev"><span class="reel" aria-hidden="true"><i data-c="d"></i><i class="key" data-c="i"></i><i data-c="y"></i></span></a>
             </div>
+            <nav aria-label="Pages">
+                <div class="row">
+                    <a class="item" href="/"><app-icon name="house"></app-icon><span class="word">Home</span></a>
+                    <a class="item" href="/projects"><app-icon name="squares-four"></app-icon><span class="word">Projects</span></a>
+                    <a class="item" href="/references"><app-icon name="book-open"></app-icon><span class="word">References</span></a>
+                    <a class="item" href="/history"><app-icon name="clock-counter-clockwise"></app-icon><span class="word">History</span></a>
+                </div>
+                <div class="lens" aria-hidden="true">
+                    <div class="cut-l"><div class="hold-l"><div class="cut-r"><div class="hold-r">
+                        <div class="row">
+                            <span class="item"><app-icon name="house-fill"></app-icon><span class="word">Home</span></span>
+                            <span class="item"><app-icon name="squares-four-fill"></app-icon><span class="word">Projects</span></span>
+                            <span class="item"><app-icon name="book-open-fill"></app-icon><span class="word">References</span></span>
+                            <span class="item"><app-icon name="clock-counter-clockwise-fill"></app-icon><span class="word">History</span></span>
+                        </div>
+                    </div></div></div></div>
+                </div>
+            </nav>
             <div class="tools">
-                <button class="theme" type="button" reveal="tiles" aria-pressed="false" aria-label="Switch to dark theme">
+                <a class="tile email" href="mailto:p1mo@vemox.de" aria-label="p1mo@vemox.de">
+                    <span class="address">p1mo@vemox.de</span>
+                    <app-icon name="at"></app-icon>
+                </a>
+                <button class="tile theme" type="button" reveal="tiles" aria-pressed="false" aria-label="Switch to dark theme">
                     <app-icon class="sun" name="sun"></app-icon>
                     <app-icon class="moon" name="moon"></app-icon>
-                </button>
-                <button class="menu" type="button" aria-expanded="false" aria-controls="header-nav" aria-label="Open menu">
-                    <app-icon class="open" name="menu"></app-icon>
-                    <app-icon class="close" name="close"></app-icon>
                 </button>
             </div>
         </div>
     </header>
+    <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"header nav a, header .site"},"eagerness":"moderate"}]}</script>
     <main>
         <div class="center">{{{content}}}</div>
     </main>
@@ -112,16 +125,28 @@
             <div class="copy">
                 <span>&copy; 2026 p1mo.dev</span>
                 <span class="version">{{version}}</span>
-                <button class="stats-toggle" type="button" popovertarget="server-stats" aria-label="Server stats" title="Server stats">
+                <button class="stats-toggle" type="button" popovertarget="server-stats" aria-label="Guests online and server stats" title="Guests online and server stats">
+                    <span class="now"><b data-live="guests">{{online.guests}}</b> online</span>
                     <app-icon name="stats"></app-icon>
                 </button>
             </div>
-            <div class="stats-pop" id="server-stats" popover role="status" aria-label="Server stats">
-                <p class="head"><i class="live" aria-hidden="true"></i>Server</p>
+            <!-- data-live: stats.ts keeps these up to date, the names are the ones of /online -->
+            <div class="stats-pop" id="server-stats" popover role="group" aria-label="Guests online and server stats">
+                <p class="head"><i class="live" aria-hidden="true"></i>Live</p>
+                <div class="online">
+                    <p class="sum"><b data-live="guests">{{online.guests}}</b><span>guests</span></p>
+                    <p class="sum" title="Seen in the last 5 minutes"><b data-live="bots">{{online.bots}}</b><span>bots</span></p>
+                    <div class="share" aria-hidden="true"><i class="desktop"></i><i class="phone"></i><i class="tablet"></i></div>
+                    <ul>
+                        <li class="desktop"><i aria-hidden="true"></i>desktop <b data-live="desktop">{{online.desktop}}</b></li>
+                        <li class="phone"><i aria-hidden="true"></i>phone <b data-live="phone">{{online.phone}}</b></li>
+                        <li class="tablet"><i aria-hidden="true"></i>tablet <b data-live="tablet">{{online.tablet}}</b></li>
+                    </ul>
+                </div>
                 <dl>
-                    <div style="--n: 0" data-pct="{{cpu_usage}}"><dt>vCPU</dt><dd>{{cpu_usage}} <span>of {{cpu_cores}} vCores</span></dd><i class="meter" aria-hidden="true"></i></div>
-                    <div style="--n: 1" data-pct="{{perc_usage}}"><dt>RAM</dt><dd>{{ram_usage}} <span>{{perc_usage}}</span></dd><i class="meter" aria-hidden="true"></i></div>
-                    <div style="--n: 2"><dt>Uptime</dt><dd>{{uptime}}</dd></div>
+                    <div style="--n: 1"><dt>vCPU</dt><dd><b data-live="cpu_usage">{{cpu_usage}}</b> <span>of {{cpu_cores}} vCores</span></dd><i class="meter" data-of="cpu_usage" aria-hidden="true"></i></div>
+                    <div style="--n: 2"><dt>RAM</dt><dd><b data-live="ram_usage">{{ram_usage}}</b> <span data-live="perc_usage">{{perc_usage}}</span></dd><i class="meter" data-of="perc_usage" aria-hidden="true"></i></div>
+                    <div style="--n: 3"><dt>Uptime</dt><dd><b data-live="uptime">{{uptime}}</b></dd></div>
                 </dl>
             </div>
         </div>

@@ -1,35 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="348" height="348" viewBox="82 61 348 348" overflow="visible" xmlns:c2pa="http://c2pa.org/manifest">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 62 328 346" overflow="visible" xmlns:c2pa="http://c2pa.org/manifest">
   <title>Vemox logo (redesign, animated)</title>
   <style>
-    .blade { stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 1200; fill-opacity: 0; }
-    .bl { stroke: var(--primary, #22d3ee); fill: var(--primary, #22d3ee); animation: draw 1.2s ease .3s forwards, fill .8s ease 1.2s forwards, pulseL 5s ease-in-out 2.4s infinite; }
-    .br { stroke: var(--secondary, #8b5cf6); fill: var(--secondary, #8b5cf6); animation: draw 1.2s ease .5s forwards, fill .8s ease 1.4s forwards, pulseR 5s ease-in-out 2.6s infinite; }
-    .shine { animation: sweep 5s ease-in-out 2.4s infinite; }
-    @keyframes draw { to { stroke-dashoffset: 0; } }
-    @keyframes fill { to { fill-opacity: 1; } }
-    @keyframes sweep { 0% { transform: translateX(-260px) skewX(-20deg); } 45%,100% { transform: translateX(620px) skewX(-20deg); } }
-    @keyframes pulseL { 0%,100% { filter: drop-shadow(0 0 0 transparent); } 50% { filter: drop-shadow(0 0 14px var(--primary, #22d3ee)); } }
-    @keyframes pulseR { 0%,100% { filter: drop-shadow(0 0 0 transparent); } 50% { filter: drop-shadow(0 0 14px var(--secondary, #8b5cf6)); } }
+    .vx-blade { stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 1200; fill-opacity: 0; }
+    .vx-bl { stroke: var(--primary, #22d3ee); fill: var(--primary, #22d3ee); animation: vx-draw 1.2s ease .3s forwards, vx-fill .8s ease 1.2s forwards, vx-pulseL 5s ease-in-out 2.4s infinite; }
+    .vx-br { stroke: var(--secondary, #8b5cf6); fill: var(--secondary, #8b5cf6); animation: vx-draw 1.2s ease .5s forwards, vx-fill .8s ease 1.4s forwards, vx-pulseR 5s ease-in-out 2.6s infinite; }
+    .vx-shine { animation: vx-sweep 5s ease-in-out 2.4s infinite; }
+    @keyframes vx-draw { to { stroke-dashoffset: 0; } }
+    @keyframes vx-fill { to { fill-opacity: 1; } }
+    @keyframes vx-sweep { 0% { transform: translateX(-260px) skewX(-20deg); } 45%,100% { transform: translateX(620px) skewX(-20deg); } }
+    @keyframes vx-pulseL { 0%,100% { filter: drop-shadow(0 0 0 transparent); } 50% { filter: drop-shadow(0 0 14px var(--primary, #22d3ee)); } }
+    @keyframes vx-pulseR { 0%,100% { filter: drop-shadow(0 0 0 transparent); } 50% { filter: drop-shadow(0 0 14px var(--secondary, #8b5cf6)); } }
     @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; }
-      .blade { stroke-dashoffset: 0; fill-opacity: 1; }
+      .vx-blade, .vx-shine { animation: none !important; }
+      .vx-blade { stroke-dashoffset: 0; fill-opacity: 1; }
     }
   </style>
   <defs>
-    <linearGradient id="sh" x1="0" x2="1">
+    <linearGradient id="vx-sh" x1="0" x2="1">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/>
       <stop offset=".5" stop-color="#fff" stop-opacity=".6"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <clipPath id="vc">
+    <clipPath id="vx-vc">
       <polygon points="92,92 176,92 250,240 250,408"/>
       <polygon points="420,62 336,62 262,210 262,378"/>
     </clipPath>
   </defs>
 
   <g>
-    <polygon class="blade bl" points="92,92 176,92 250,240 250,408"/>
-    <polygon class="blade br" points="420,62 336,62 262,210 262,378"/>
-    <g clip-path="url(#vc)"><rect class="shine" x="0" y="40" width="70" height="400" fill="url(#sh)"/></g>
+    <polygon class="vx-blade vx-bl" points="92,92 176,92 250,240 250,408"/>
+    <polygon class="vx-blade vx-br" points="420,62 336,62 262,210 262,378"/>
+    <g clip-path="url(#vx-vc)"><rect class="vx-shine" x="0" y="40" width="70" height="400" fill="url(#vx-sh)"/></g>
   </g>
 </svg>

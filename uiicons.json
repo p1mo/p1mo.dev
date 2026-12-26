@@ -80,8 +80,18 @@
       "source": "phosphor",
       "icon": "image-broken"
     },
-
-
+    "toolbox": {
+      "source": "phosphor",
+      "icon": "toolbox"
+    },
+    "house": { "source": "phosphor", "icon": "house" },
+    "squares-four": { "source": "phosphor", "icon": "squares-four" },
+    "book-open": { "source": "phosphor", "icon": "book-open" },
+    "clock-counter-clockwise": { "source": "phosphor", "icon": "clock-counter-clockwise" },
+    "house-fill": { "source": "phosphor", "icon": "house", "kind": "fill" },
+    "squares-four-fill": { "source": "phosphor", "icon": "squares-four", "kind": "fill" },
+    "book-open-fill": { "source": "phosphor", "icon": "book-open", "kind": "fill" },
+    "clock-counter-clockwise-fill": { "source": "phosphor", "icon": "clock-counter-clockwise", "kind": "fill" },
 
 
     "star": {

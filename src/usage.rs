@@ -16,6 +16,7 @@ use sysinfo::{
 };
 
 use crate::Error;
+use super::visitors::{Online, Visitors};
 
 
 
@@ -127,6 +128,7 @@ fn collect_usage(
 pub struct Monitor {
     usage: Arc<RwLock<Usage>>,
     started: Arc<AtomicBool>,
+    pub visitors: Visitors,
 }
 
 
@@ -244,6 +246,11 @@ impl Monitor {
         *self.usage.read().unwrap_or_else(|e| e.into_inner())
     }
 
+
+    /// Guests and bots on the site right now.
+    pub fn online(&self) -> Online {
+        self.visitors.online()
+    }
 
     /// Returns formatted system usage.
     pub fn uptime_display(&self) -> String {

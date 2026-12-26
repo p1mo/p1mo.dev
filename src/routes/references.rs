@@ -6,7 +6,7 @@ use salvo::prelude::*;
 
 
 
-use crate::helpers::references::{ parsed_stats, default_stats, languages_by_size, day_of, inline_code, compact, compact_text, synced_label, rfc3339_utc, VIEW_HOOK };
+use crate::helpers::references::{ parsed_stats, default_stats, languages_by_size, day_of, inline_code, compact, compact_text, slug, synced_label, rfc3339_utc, VIEW_HOOK };
 
 use serde::ser::SerializeStruct;
 use serde::{Deserialize, Serialize, Serializer};
@@ -30,6 +30,11 @@ pub struct References {
     pub timeline: Vec<TimelineEntry>,
     pub showcase: Vec<ShowcaseItem>,
     pub references: Vec<Reference>,
+    /// Own repositories with stars, most stars first. Not part of `references.json`, [`crate::github::apply_live`] fills it.
+    #[serde(skip)]
+    pub starred: Vec<StarredRepo>,
+    #[serde(skip)]
+    pub starred_total: i64,
 }
 
 impl References {
@@ -207,6 +212,19 @@ pub struct Repository {
 
 
 
+/// One of the own repositories that has stars on GitHub.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct StarredRepo {
+    pub owner: String,
+    pub repo: String,
+    pub description: Option<String>,
+    pub language: Option<String>,
+    pub stars: i64,
+    pub archived: bool,
+}
+
+
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct TimelineEntry {
@@ -286,13 +304,14 @@ impl Serialize for References {
         by_order.sort_by_key(|item| item.order.unwrap_or(i32::MAX));
         let showcase: Vec<ShowcaseView> = by_order.into_iter().map(|item| ShowcaseView::new(self, item)).collect();
 
-        let mut state = serializer.serialize_struct("References", 6)?;
+        let mut state = serializer.serialize_struct("References", 7)?;
         state.serialize_field("stats", &StatsView::new(&self.stats))?;
         state.serialize_field("repositories", &repositories)?;
         state.serialize_field("repositoryGroups", &groups)?;
         state.serialize_field("timeline", &self.timeline)?;
         state.serialize_field("showcase", &showcase)?;
         state.serialize_field("references", &self.references)?;
+        state.serialize_field("starred", &StarredView::new(&self.starred, self.starred_total))?;
         state.end()
     }
 }
@@ -390,6 +409,8 @@ pub struct RepositoryView<'a> {
     pub development_label: &'static str,
     pub development_tone: &'static str,
     pub last_commit_date: Option<String>,
+    /// The name the stylesheet knows the language by.
+    pub language_slug: Option<String>,
 }
 
 impl<'a> RepositoryView<'a> {
@@ -399,7 +420,46 @@ impl<'a> RepositoryView<'a> {
             development_label: repo.development.label(),
             development_tone: repo.development.tone(),
             last_commit_date: repo.last_commit.as_deref().map(day_of),
+            language_slug: repo.language.as_deref().map(slug),
         }
+    }
+}
+
+/// The starred repositories as the page shows them.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StarredView<'a> {
+    pub total: i64,
+    pub repositories: Vec<StarredRepoView<'a>>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StarredRepoView<'a> {
+    #[serde(flatten)]
+    pub repo: &'a StarredRepo,
+    pub language_slug: Option<String>,
+    /// `94.2K`
+    pub stars_text: String,
+    /// Length of the meter in tiles, 1 to [`StarredView::TILES`]. The square root keeps small repositories visible.
+    pub level: i64,
+}
+
+impl<'a> StarredView<'a> {
+    pub const TILES: i64 = 24;
+
+    fn new(starred: &'a [StarredRepo], total: i64) -> Self {
+        let most = starred.iter().map(|repo| repo.stars).max().unwrap_or(0).max(1) as f64;
+        let repositories = starred
+            .iter()
+            .map(|repo| StarredRepoView {
+                repo,
+                language_slug: repo.language.as_deref().map(slug),
+                stars_text: compact_text(repo.stars),
+                level: (((repo.stars.max(0) as f64 / most).sqrt() * Self::TILES as f64).round() as i64).max(1),
+            })
+            .collect();
+        Self { total, repositories }
     }
 }
 
@@ -508,6 +568,7 @@ pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
     Ok(Text::Html(depot.tpl_render(AssetsKind::Entrys, "index.html", &serde_json::json!({
         "content": template,
         "version": format!("v{}", env!("CARGO_PKG_VERSION")),
+        "online": monitor.online(),
         "uptime": &monitor.uptime_display(),
         "cpu_usage": &monitor.cpu_as_string(),
         "cpu_cores": &monitor.cores_as_string(),

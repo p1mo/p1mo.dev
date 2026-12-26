@@ -1,37 +1,5 @@
-const title = document.querySelector<HTMLElement>(".home-container .heading .info .title");
-
-const MIN = 28; // px: smaller than this and the name wraps between first and last name instead
-const MAX = 96; // px: a very short name does not grow beyond this
-const STROKE = 1.5; // px: the outline of the last name sticks out half of this on each side
-
-const context = document.createElement("canvas").getContext("2d");
-
-const fit = (): void => {
-  if (!title || !context) return;
-
-  const text = (title.textContent ?? "").replace(/\s+/g, " ").trim();
-  context.font = `100px ${getComputedStyle(title).fontFamily}`;
-  const metrics = context.measureText(text);
-  const ink = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight; // the letters themselves, without side bearings
-  const available = title.parentElement?.clientWidth ?? 0; // the column: the h1 itself shrinks to its text
-  if (!ink || !available) return;
-
-  // quarter pixels: one pixel of font size is ~7px of width on a 10 letter name, too coarse to line up with the cards
-  const wanted = Math.floor(((100 * (available - STROKE)) / ink) * 4) / 4;
-  const fits = wanted >= MIN;
-  title.toggleAttribute("data-fit", fits); // one line only if it fits at MIN or more
-  // a name too long for one line goes back to the CSS size and wraps between first and last name
-  if (fits) title.style.setProperty("--name-size", `${Math.min(MAX, wanted)}px`);
-  else title.style.removeProperty("--name-size");
-};
-
-if (title) {
-  fit();
-  void document.fonts.ready.then(fit); // Bungee changes the width once it has loaded
-  new ResizeObserver(fit).observe(title.parentElement ?? title);
-}
-
-
+// <skill-selector>: shows one language at a time. The buttons are the source: their names, their logos, and the address of the text
+// about them (src). After "pause" seconds it is the turn of the next one, until somebody chooses.
 
 type SkillDetail = { name: string };
 
@@ -44,50 +12,68 @@ declare global {
 }
 
 const TAG = "skill-selector";
-const FADE_MS = 160;     // old text fades out while the new one loads
-const GROW_MS = 380;     // the console glides to the height of the new text
-const DEFAULT_SPEED = 8; // ms per character
 const FAILED = "Could not load this skill. Click it again to retry.";
 
-const reduced = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const wait = (ms: number, signal: AbortSignal): Promise<void> =>
-  new Promise((resolve) => {
-    if (ms <= 0 || signal.aborted) return resolve();
-    const id = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => { clearTimeout(id); resolve(); }, { once: true });
-  });
+const HELLO: Record<string, string> = {
+  rust: `fn main() {
+    let name = "Martin";
+    println!("Hello, I'm {name}");
+}`,
+  go: `package main
 
-function beats(ch: string, next: string | undefined): number {
-  if (ch === "\n") return 8;
-  const gap = next === undefined || /\s/.test(next);
-  if (gap && ".!?:".includes(ch)) return 6;
-  if (gap && ",;".includes(ch)) return 3;
-  return 0;
-}
+import "fmt"
 
-function typeText(node: Text, text: string, msPerChar: number, signal: AbortSignal): Promise<void> {
-  const chars = Array.from(text); // whole code points, no split emoji
-  return new Promise((resolve) => {
-    let i = 0;
-    let last = performance.now();
-    let due = 0;
+func main() {
+    fmt.Println("Hello, I'm Martin")
+}`,
+  zig: `const print = @import("std").debug.print;
 
-    const tick = (now: number) => {
-      if (signal.aborted) return resolve();
-      due = Math.min(due + (now - last), 250); // a background tab must not dump everything at once
-      last = now;
-      while (i < chars.length && due >= msPerChar) {
-        const ch = chars[i++] as string;
-        node.appendData(ch);
-        due -= msPerChar * (1 + beats(ch, chars[i]));
-      }
-      if (i < chars.length) requestAnimationFrame(tick);
-      else resolve();
-    };
-    requestAnimationFrame(tick);
-  });
-}
+pub fn main() void {
+    print("Hello, I'm Martin\\n", .{});
+}`,
+  js: `const name = "Martin";
+
+console.log(\`Hello, I'm \${name}\`);`,
+  py: `name = "Martin"
+
+print(f"Hello, I'm {name}")`,
+  julia: `name = "Martin"
+
+println("Hello, I'm $name")`,
+  ts: `const hello = (name: string): string =>
+    \`Hello, I'm \${name}\`;
+
+console.log(hello("Martin"));`,
+  c: `#include <stdio.h>
+
+int main(void) {
+    printf("Hello, I'm Martin\\n");
+    return 0;
+}`,
+  cplus: `#include <print>
+
+int main() {
+    std::println("Hello, I'm Martin");
+}`,
+  php: `<?php
+
+$name = "Martin";
+
+echo "Hello, I'm {$name}\\n";`,
+  kotlin: `fun main() {
+    val name = "Martin"
+    println("Hello, I'm $name")
+}`,
+  swift: `let name = "Martin"
+
+print("Hello, I'm \\(name)")`,
+};
+
+const TOKENS =
+  /(?<t>"(?:\\.|[^"\\])*"|`[^`]*`|<[a-z.]+>)|(?<k><\?php|#include|\b(?:fn|let|package|import|func|const|pub|void|return|int|string|echo|fun|val)\b)/g;
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 function toText(data: unknown): string {
   if (typeof data === "string") return data;
@@ -96,19 +82,28 @@ function toText(data: unknown): string {
   return "";
 }
 
-const make = (className: string, ...attrs: [string, string][]): HTMLSpanElement => {
-  const el = document.createElement("span");
-  el.className = className;
-  for (const [key, value] of attrs) el.setAttribute(key, value);
-  return el;
-};
+
+function paint(line: string): HTMLSpanElement {
+  const row = document.createElement("span");
+  let end = 0;
+  for (const match of line.matchAll(TOKENS)) {
+    const word = document.createElement("span");
+    word.className = match.groups?.k ? "k" : "t";
+    word.textContent = match[0];
+    row.append(line.slice(end, match.index), word);
+    end = match.index + match[0].length;
+  }
+  row.append(line.slice(end));
+  return row;
+}
 
 export class SkillSelector extends HTMLElement {
   #items: HTMLElement[] = [];
-  #box!: HTMLElement;       // .console
-  #ghost!: HTMLElement;     // invisible full text: gives the box its final height (and re-wraps on resize)
-  #typed!: Text;            // the text node that is typed into
-  #live!: HTMLElement;      // screen readers
+  #word!: HTMLElement;
+  #glyph!: HTMLElement;
+  #about!: HTMLElement;
+  #code!: HTMLElement;
+  #lens: HTMLElement | null = null;
   #current: string | null = null;
   #ctrl: AbortController | null = null;
   #cache = new Map<string, string>();
@@ -132,61 +127,45 @@ export class SkillSelector extends HTMLElement {
 
   async select(name: string): Promise<void> {
     const item = this.#items.find((el) => el.dataset.skill === name);
-    if (!item || (name === this.#current && this.#box.dataset.state !== "error")) return;
+    if (!item || (name === this.#current && this.#about.dataset.state !== "error")) return;
 
+    const first = this.#current === null;
     this.#current = name;
-    this.#mark(item);
+    for (const other of this.#items) {
+      other.classList.toggle("selected", other === item);
+      other.setAttribute("aria-pressed", String(other === item));
+    }
+    this.#slide(!first);
+    this.#swap(item, first);
+    this.#write(HELLO[name] ?? "");
     this.dispatchEvent(new CustomEvent("skill:select", { bubbles: true, detail: { name } }));
 
     this.#ctrl?.abort(); // a fast second click wins, the first one just stops
-    const ctrl = new AbortController();
-    this.#ctrl = ctrl;
-    const { signal } = ctrl;
-    const still = reduced();
-
-    this.#box.dataset.state = "loading";
-    this.#box.setAttribute("aria-busy", "true");
-
-    let text: string;
-    let failed = false;
+    const { signal } = (this.#ctrl = new AbortController());
     try {
-      const [loaded] = await Promise.all([this.#load(name, signal), wait(still ? 0 : FADE_MS, signal)]);
-      text = loaded;
+      const text = await this.#load(name, signal);
+      if (!signal.aborted) this.#say(text, "ready");
     } catch (error) {
       if (signal.aborted) return;
-      failed = true;
-      text = FAILED;
+      this.#say(FAILED, "error");
       this.dispatchEvent(new CustomEvent("skill:error", { bubbles: true, detail: { name, error } }));
     }
-    if (signal.aborted) return;
-
-    await this.#show(text, signal, still);
-    if (signal.aborted) return;
-
-    this.#box.dataset.state = failed ? "error" : "ready";
-    this.#box.removeAttribute("aria-busy");
   }
 
   #init(): void {
-    if (this.#ready) return;
-    const box = this.querySelector<HTMLElement>(".console");
-    if (!box) return;
+    const [word, glyph, about, code] = [".word", ".glyph", ".about", ".code"].map((part) => this.querySelector<HTMLElement>(part));
+    if (this.#ready || !word || !glyph || !about || !code) return;
     this.#ready = true;
-
-    this.#box = box;
+    [this.#word, this.#glyph, this.#about, this.#code] = [word, glyph, about, code];
     this.#items = [...this.querySelectorAll<HTMLElement>("[data-skill]")];
-
-    const typed = make("out", ["aria-hidden", "true"]);
-    this.#typed = typed.appendChild(document.createTextNode(""));
-    this.#ghost = make("ghost", ["aria-hidden", "true"]);
-    this.#live = make("sr", ["aria-live", "polite"]);
-    box.removeAttribute("aria-live");
-    box.replaceChildren(this.#ghost, typed, this.#live);
-    box.dataset.state = "ready";
+    this.#layer();
 
     this.addEventListener("click", (event) => {
       const item = (event.target as Element).closest<HTMLElement>("[data-skill]");
-      if (item && this.contains(item) && item.dataset.skill) void this.select(item.dataset.skill);
+      if (!item?.dataset.skill) return;
+      delete this.dataset.auto; // from now on the visitor decides
+      about.setAttribute("aria-live", "polite");
+      void this.select(item.dataset.skill);
     });
 
     this.addEventListener("keydown", (event) => {
@@ -203,28 +182,111 @@ export class SkillSelector extends HTMLElement {
       this.#items[to]?.focus();
     });
 
-    const first =
+    // the line in the selected tab is the clock (skills.css): when it is full, the next one follows
+    const pause = Number(this.getAttribute("pause"));
+    if (pause > 0) {
+      this.style.setProperty("--pause", `${pause}s`);
+      this.dataset.auto = "";
+      this.addEventListener("animationend", (event) => {
+        if (event.animationName !== "skill-turn" || !("auto" in this.dataset)) return;
+        const at = this.#items.findIndex((item) => item.dataset.skill === this.#current);
+        void this.select(this.#items[(at + 1) % this.#items.length]?.dataset.skill ?? "");
+      });
+      new IntersectionObserver(([entry]) => this.toggleAttribute("data-away", !entry?.isIntersecting)).observe(this);
+    }
+
+    const start =
       this.getAttribute("initial") ??
-      (this.hasAttribute("random")
-        ? this.#items[Math.floor(Math.random() * this.#items.length)]?.dataset.skill
-        : undefined);
-    if (first) void this.select(first);
+      this.#items[this.hasAttribute("random") ? Math.floor(Math.random() * this.#items.length) : 0]?.dataset.skill;
+    if (start) void this.select(start);
   }
 
-  #mark(active: HTMLElement): void {
-    // the line under a skill grows in from the side the previous one was on, and pulls back toward the new one
-    const prev = this.#items.find((item) => item.classList.contains("selected"));
-    if (prev && prev !== active) {
-      const forward = this.#items.indexOf(active) > this.#items.indexOf(prev);
-      active.style.setProperty("--line-origin", forward ? "left" : "right");
-      prev.style.setProperty("--line-origin", forward ? "right" : "left");
+
+  #layer(): void {
+    const row = this.#items[0]?.parentElement;
+    if (!row) return;
+    this.#lens = document.createElement("div");
+    this.#lens.className = "lens";
+    this.#lens.inert = true;
+    this.#lens.setAttribute("aria-hidden", "true");
+    for (const item of this.#items) {
+      const copy = document.createElement("span");
+      copy.className = item.className;
+      copy.append(...[...item.childNodes].map((part) => part.cloneNode(true)));
+      this.#lens.append(copy);
+    }
+    row.append(this.#lens);
+    // other columns, other places: the tile is there at once
+    new ResizeObserver(() => this.#slide(false)).observe(row);
+  }
+
+
+  #slide(smooth: boolean): void {
+    const lens = this.#lens;
+    const at = this.#items.findIndex((item) => item.dataset.skill === this.#current);
+    const item = this.#items[at];
+    const row = item?.parentElement;
+    if (!lens || !item || !row) return;
+    [...lens.children].forEach((copy, n) => copy.classList.toggle("selected", n === at));
+    lens.toggleAttribute("data-slide", smooth);
+    const [left, top] = [item.offsetLeft, item.offsetTop];
+    lens.style.setProperty("--left", `${left}px`);
+    lens.style.setProperty("--top", `${top}px`);
+    lens.style.setProperty("--right", `${row.clientWidth - left - item.offsetWidth}px`);
+    lens.style.setProperty("--bottom", `${row.clientHeight - top - item.offsetHeight}px`);
+  }
+
+
+  #swap(item: HTMLElement, first: boolean): void {
+    const name = document.createElement("span");
+    [...(item.textContent ?? "").trim()].forEach((letter, n) => {
+      const cell = document.createElement("i");
+      cell.textContent = letter;
+      cell.style.setProperty("--i", `${n}`);
+      name.append(cell);
+    });
+    const logo = item.querySelector(":scope > app-icon")?.cloneNode() as HTMLElement | undefined;
+    logo?.style.setProperty("--i", "2");
+
+    if (first || reduced.matches) {
+      this.#word.replaceChildren(name);
+      this.#glyph.replaceChildren(...(logo ? [logo] : []));
+      return;
     }
 
-    for (const item of this.#items) {
-      const on = item === active;
-      item.classList.toggle("selected", on);
-      item.setAttribute("aria-pressed", String(on));
-    }
+    // at most one old name is on its way out, however fast the clicks come
+    while (this.#word.children.length > 1) this.#word.firstElementChild?.remove();
+    while (this.#glyph.children.length > 1) this.#glyph.firstElementChild?.remove();
+    const gone = [...this.#word.children, ...this.#glyph.children];
+    const old = [...this.#word.querySelectorAll<HTMLElement>("i"), ...this.#glyph.querySelectorAll<HTMLElement>("app-icon")];
+    const fresh = [...name.children, ...(logo ? [logo] : [])] as HTMLElement[];
+    for (const part of old) part.dataset.move = "out";
+    for (const part of fresh) part.dataset.move = "in";
+    this.#word.append(name);
+    if (logo) this.#glyph.append(logo);
+    setTimeout(() => gone.forEach((part) => part.remove()), 450);
+  }
+
+  #write(code: string): void {
+    let at = 0;
+    const rows = (code ? code.split("\n") : []).map((line) => {
+      const row = paint(line);
+      row.style.setProperty("--len", `${Math.max(1, line.length)}`);
+      row.style.setProperty("--at", `${at}`);
+      at += line.length;
+      return row;
+    });
+    this.#code.replaceChildren(...rows); // new elements, so their animation starts anew
+    this.#code.toggleAttribute("data-type", !reduced.matches);
+  }
+
+  #say(text: string, state: "ready" | "error"): void {
+    this.#about.textContent = text;
+    this.#about.dataset.state = state;
+    if (reduced.matches) return;
+    this.#about.removeAttribute("data-type");
+    void this.#about.offsetWidth; // the same animation once more
+    this.#about.dataset.type = "";
   }
 
   async #load(name: string, signal: AbortSignal): Promise<string> {
@@ -256,32 +318,6 @@ export class SkillSelector extends HTMLElement {
     this.#cache.set(name, text);
     this.dispatchEvent(new CustomEvent("skill:load", { bubbles: true, detail: { name, text } }));
     return text;
-  }
-
-  async #show(text: string, signal: AbortSignal, still: boolean): Promise<void> {
-    const before = this.#box.offsetHeight;
-
-    this.#typed.data = "";          // old text is already faded out
-    this.#ghost.textContent = text; // the box now has its final height
-    this.#live.textContent = text;
-    this.#box.dataset.state = "typing";
-
-    const after = this.#box.offsetHeight;
-    if (!still && before !== after) {
-      this.#box.animate(
-        { blockSize: [`${before}px`, `${after}px`] },
-        { duration: GROW_MS, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
-      );
-    }
-
-    if (still) {
-      this.#typed.data = text;
-      return;
-    }
-
-    const speed = Number(this.getAttribute("speed"));
-    await typeText(this.#typed, text, speed > 0 ? speed : DEFAULT_SPEED, signal);
-    if (!signal.aborted) this.#typed.data = text;
   }
 }
 

@@ -18,8 +18,15 @@ class AppIconElement extends HTMLElement {
         this.icon(this.ui_name);
     }
 
-    async icon(name: string) {        
-        const icon = await this.fetchSVG(name);
+    // An icon that was loaded before is drawn at once: every link reloads the page, and an icon that is fetched again
+    // would be missing in the first frame.
+    icon(name: string) {
+        const cached = this.cached(name);
+        if (cached) this.draw(cached);
+        else void this.fetchSVG(name).then((icon) => this.draw(icon));
+    }
+
+    draw(icon: string) {
         const svg = this.ui_parser.parseFromString(icon, "image/svg+xml");
 
         this.style.width = this.ui_size + " !important";
@@ -46,9 +53,23 @@ class AppIconElement extends HTMLElement {
         
     }
 
+    cached(name: string): string | null {
+        try {
+            return sessionStorage.getItem(`icon:${name}`);
+        } catch {
+            return null;
+        }
+    }
+
     async fetchSVG(name: string) {
         const req = await fetch(`/icons/${name}.svg`);
-        return await req.text()
+        const icon = await req.text();
+        try {
+            if (req.ok) sessionStorage.setItem(`icon:${name}`, icon);
+        } catch {
+            // private mode or full: the icon is fetched again on the next page
+        }
+        return icon;
     }
 
 }

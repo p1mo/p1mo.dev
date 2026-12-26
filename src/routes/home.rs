@@ -31,6 +31,7 @@ pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
     Ok(Text::Html(depot.tpl_render(AssetsKind::Entrys, "index.html", &serde_json::json!({
         "content": content,
         "version": format!("v{}", env!("CARGO_PKG_VERSION")),
+        "online": monitor.online(),
         "uptime": &monitor.uptime_display(),
         "cpu_usage": &monitor.cpu_as_string(),
         "cpu_cores": &monitor.cores_as_string(),

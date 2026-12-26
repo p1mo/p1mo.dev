@@ -1,15 +1,15 @@
 [package]
 name = "p1mo_dev"
 links = "p1mo_dev"
-version = "0.2.10"
+version = "0.3.0"
 edition = "2024"
 
 [build-dependencies]
-sawe = { version = "0.1.16", features = ["templates-build"] }
+sawe = { version = "0.1.16", path = "../sawe", features = ["templates-build"] }
 
 [dependencies]
 anyhow = "1.0.105"
-thiserror = "2.0.21"
+thiserror = "2.0.24"
 
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter", "fmt"] }
@@ -28,5 +28,5 @@ serde = { version = "1.0.230", features = ["derive"] }
 
 reqwest = { version = "0.13.5", features = ["json", "stream", "socks", "rustls", "zstd", "gzip", "brotli", "deflate"] }
 
-sawe = { version = "0.1.16", features = [ "all", "db-sqlite" ] }
+sawe = { version = "0.1.16", path = "../sawe", features = [ "all", "db-sqlite" ] }
 salvo = { version = "1.3.0", default-features = false, features = [ "catch-panic", "compression", "rate-limiter", "proxy" ] }

@@ -110,12 +110,14 @@ pub fn router() -> Router {
             salvo::routing::PathFilter::register_wisp_regex("eid", eid);
 
             Router::with_hoop(limiter)
+                .push(Router::with_path("online").get(crate::visitors::online))
                 .push(Router::with_path("skill/{id}").get(skill_finder))
                 .push(Router::with_path("easter-egg/{id:eid}").get(eastergg::init_default))
         })
         // Website Routes
         .push({
             Router::with_hoop(Compression::new().enable_gzip(CompressionLevel::Minsize))
+                .hoop(crate::visitors::track)
                 .push(Router::new().get(home::init_default))
                 .push(Router::with_path("history").get(history::init_default))
                 .push(Router::with_path("projects").get(projects::init_default))

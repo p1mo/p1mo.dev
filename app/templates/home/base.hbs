@@ -1,12 +1,13 @@
 <div class="home-container">
 
     <section class="heading">
+        <h1 class="name">
+            <span class="sr-only">Martin Bus</span>
+            <span class="reel first" aria-hidden="true"><i data-c="M"></i><i data-c="a"></i><i data-c="r"></i><i data-c="t"></i><i data-c="i"></i><i data-c="n"></i></span>
+            <span class="reel last" aria-hidden="true"><i data-c="B"></i><i data-c="u"></i><i data-c="s"></i></span>
+        </h1>
         <div class="info">
-            <h1 class="title">
-                <span class="first">Martin</span>
-                <span class="last">Bus</span>
-            </h1>
-            <p class="sub">Software Engineer</p>
+            <p class="role">Software Engineer</p>
             <p class="desc">
                 <span>Webservices</span>
                 <span>Desktop</span>
@@ -17,27 +18,27 @@
 
                 <a href="https://github.com/p1mo" target="_blank" rel="noopener noreferrer">
                     <app-icon name="gh-brand"></app-icon>
-                    <span class="name">GitHub</span>
+                    <span class="name-tag">GitHub</span>
                 </a>
                 <a href="https://buymeacoffee.com/p1mo" target="_blank" rel="noopener noreferrer">
                     <app-icon name="coffee-brand"></app-icon>
-                    <span class="name">BuyMeACoffee</span>
+                    <span class="name-tag">BuyMeACoffee</span>
                 </a>
                 <a href="https://apex.tracker.gg/apex/profile/origin/p1mo/legends" target="_blank" rel="noopener noreferrer">
                     <app-icon name="game-controller"></app-icon>
-                    <span class="name">Apex Legends</span>
+                    <span class="name-tag">Apex Legends</span>
                 </a>
                 <a href="https://jsr.io/@p1mo" target="_blank" rel="noopener noreferrer">
                     <app-icon name="jsr-brand"></app-icon>
-                    <span class="name">jsr.io</span>
+                    <span class="name-tag">jsr.io</span>
                 </a>
                 <a href="https://www.npmjs.com/~p1mo" target="_blank" rel="noopener noreferrer">
                     <app-icon name="npm-brand"></app-icon>
-                    <span class="name">npmjs.com</span>
+                    <span class="name-tag">npmjs.com</span>
                 </a>
                 <a href="https://crates.io/users/p1mo" target="_blank" rel="noopener noreferrer">
                     <app-icon name="crate-brand"></app-icon>
-                    <span class="name">crates.io</span>
+                    <span class="name-tag">crates.io</span>
                 </a>
 
             </nav>
@@ -47,9 +48,9 @@
         </div>
     </section>
 
-    <skill-selector class="skill-list" role="region" aria-labelledby="skills-title" src="/skill/{name}/" random speed="8">
-        <h2 class="title" id="skills-title">Skills</h2>
-        <div class="items">
+    <skill-selector class="skill-list" role="region" aria-labelledby="skills-title" src="/skill/{name}/" random pause="9">
+        <h2 class="headline" id="skills-title">Skills</h2>
+        <div class="items" role="group" aria-label="Languages">
             {{#each skill_list}}
                 <button type="button" class="item" data-skill="{{this.uiid}}" aria-pressed="false">
                     {{{this.icon}}}
@@ -57,12 +58,24 @@
                 </button>
             {{/each}}
         </div>
-        <div class="console"></div>
+        {{!-- the selected language as large as it gets; skills.ts fills it from the buttons --}}
+        <div class="stage" aria-hidden="true">
+            <div class="word"></div>
+            <div class="glyph"></div>
+        </div>
+        <div class="detail">
+            <p class="about"></p>
+            <pre class="code" aria-hidden="true"></pre>
+        </div>
     </skill-selector>
 
-    <section class="langs" aria-labelledby="langs-title">
-        <h2 class="title" id="langs-title">I Speak</h2>
-        <div class="image">{{{langs_svg}}}</div>
+    <section class="speak" aria-labelledby="langs-title">
+        <h2 class="headline" id="langs-title">I Speak</h2>
+        <ul class="talk">
+            <li lang="de" style="--turn: 0"><span class="who">Deutsch</span><span class="hello" data-text="Guten Tag">Guten Tag</span></li>
+            <li lang="en" style="--turn: 1"><span class="who">English</span><span class="hello" data-text="Hello there">Hello there</span></li>
+            <li lang="pl" style="--turn: 2"><span class="who">Polski</span><span class="hello" data-text="Cześć">Cześć</span></li>
+        </ul>
     </section>
 
     <!--
@@ -78,12 +91,12 @@
     -->
 
     <section class="contact" aria-labelledby="contact-title">
-        <h2 class="title" id="contact-title">Questions or Something in Mind?</h2>
-        <p class="text">Let’s Talk</p>
+        <h2 class="headline ask" id="contact-title">Questions or Something in Mind?</h2>
         <a class="mail" href="mailto:p1mo@vemox.de">
             <app-icon name="at"></app-icon>
             <span>p1mo@vemox.de</span>
         </a>
+        <a class="shout" href="mailto:p1mo@vemox.de" tabindex="-1" aria-hidden="true"></a>
     </section>
 
     <easter-egg src="/easter-egg/0" tap-target=".tap-trigger"></easter-egg>

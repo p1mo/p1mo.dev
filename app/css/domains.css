@@ -61,7 +61,7 @@ body {
   @apply px-5 py-6 text-sm leading-relaxed sm:px-8 sm:py-8 sm:text-base;
 }
 
-.t-line    { @apply break-words; }
+.t-line    { @apply wrap-break-word; }
 .t-prompt  { @apply text-(--primary); }
 .t-path    { @apply mr-1 opacity-50; }
 .t-comment { @apply ml-1 whitespace-nowrap opacity-40; }
