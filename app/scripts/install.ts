@@ -39,6 +39,6 @@ const addCopy = (line: HTMLElement): void => {
   show(false);
 };
 
-document.querySelectorAll<HTMLElement>(".ref-container .case .install").forEach(addCopy);
+document.querySelectorAll<HTMLElement>(".gh-container .case .install").forEach(addCopy);
 
 export {};

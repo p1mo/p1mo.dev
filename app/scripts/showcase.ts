@@ -1,7 +1,7 @@
 // The showcase: one entry is open at a time, and all pictures share one stage. The picture does not fade, it is exchanged tile
 // by tile, starting where the pointer was. Without this file every entry is open and every picture is there.
 
-const show = document.querySelector<HTMLElement>(".ref-container .show");
+const show = document.querySelector<HTMLElement>(".gh-container .show");
 const screens = show?.querySelector<HTMLElement>(".screens");
 
 if (show && screens) {

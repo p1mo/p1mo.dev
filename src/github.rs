@@ -1,6 +1,6 @@
-//! GitHub -> SQLite -> references page.
+//! GitHub -> SQLite -> github page.
 //!
-//! * `run_sync` reads the owners of `config.json` and every repository named in `database/references.json`
+//! * `run_sync` reads the owners of `config.json` and every repository named in `database/github.json`
 //!   from the GitHub API and keeps them in the `gh_*` tables (see `_migrations/01_create.sql`).
 //! * After every round the page data is rebuilt from SQL into one in-memory snapshot. The stats hook (registered
 //!   once) and [`apply_live`] read that snapshot on every request, so the page always shows the newest round.
@@ -15,9 +15,9 @@ use sawe::sqlx::{self, Row, SqlitePool};
 use sawe::tokio::time::sleep;
 use tracing::{debug, error, info, warn};
 
-use crate::helpers::references::{on_stats_view, rfc3339_utc};
+use crate::helpers::github::{on_stats_view, rfc3339_utc};
 use crate::helpers::http_client;
-use crate::routes::references::{References, StarredRepo};
+use crate::routes::github::{GithubPage, StarredRepo};
 use crate::{Error, JsonDB};
 
 const GITHUB_API: &str = "https://api.github.com";
@@ -54,7 +54,7 @@ pub struct RepoLive {
     pub last_commit_at: Option<String>,
 }
 
-/// The numbers on top of the references page plus every stored repository.
+/// The numbers on top of the github page plus every stored repository.
 #[derive(Debug, Clone, Default)]
 pub struct Snapshot {
     pub total_repos: i64,
@@ -73,7 +73,7 @@ pub struct Snapshot {
 
 static LIVE: RwLock<Option<Arc<Snapshot>>> = RwLock::new(None);
 
-/// The newest snapshot, `None` while the database has nothing yet (the values of `references.json` show then).
+/// The newest snapshot, `None` while the database has nothing yet (the values of `github.json` show then).
 pub fn live() -> Option<Arc<Snapshot>> {
     LIVE.read().unwrap_or_else(|e| e.into_inner()).clone()
 }
@@ -82,14 +82,14 @@ fn publish(snapshot: Snapshot) {
     *LIVE.write().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(snapshot));
 }
 
-/// Writes the live data of GitHub into the repositories of `references.json`: stars, forks, description, language,
+/// Writes the live data of GitHub into the repositories of `github.json`: stars, forks, description, language,
 /// last commit and last push. `development`, `featured` and everything else you wrote there stays as it is, and a
 /// value GitHub has not got (no description, no language) keeps what the file says.
-pub fn apply_live(refs: &mut References) {
+pub fn apply_live(page: &mut GithubPage) {
     let Some(snapshot) = live() else { return };
-    refs.starred = snapshot.starred.clone();
-    refs.starred_total = snapshot.starred_total;
-    for repo in &mut refs.repositories {
+    page.starred = snapshot.starred.clone();
+    page.starred_total = snapshot.starred_total;
+    for repo in &mut page.repositories {
         let Some(live) = snapshot.repos.iter().find(|r| r.owner.eq_ignore_ascii_case(&repo.owner) && r.repo.eq_ignore_ascii_case(&repo.repo)) else {
             continue;
         };
@@ -112,7 +112,7 @@ pub fn apply_live(refs: &mut References) {
 
 async fn load_snapshot(pool: &SqlitePool, owners: &[String]) -> Result<Snapshot, Error> {
     // what counts for the totals (here and in the language query): own work, no forks, of the configured owners
-    // and the repositories named in references.json
+    // and the repositories named in github.json
     let totals = sqlx::query(
         "SELECT COUNT(*) AS repos, COALESCE(SUM(stars), 0) AS stars, COALESCE(SUM(forks), 0) AS forks FROM gh_repos WHERE (listed = 1 OR tracked = 1) AND is_fork = 0",
     )
@@ -188,7 +188,7 @@ async fn load_snapshot(pool: &SqlitePool, owners: &[String]) -> Result<Snapshot,
 
 async fn refresh_snapshot(pool: &SqlitePool, owners: &[String]) {
     match load_snapshot(pool, owners).await {
-        Ok(snapshot) if snapshot.repos.is_empty() && snapshot.synced_at.is_empty() => debug!("github cache is empty, page keeps the values of references.json"),
+        Ok(snapshot) if snapshot.repos.is_empty() && snapshot.synced_at.is_empty() => debug!("github cache is empty, page keeps the values of github.json"),
         Ok(snapshot) => publish(snapshot),
         Err(e) => error!(error = %e, "could not rebuild the github snapshot"),
     }
@@ -460,20 +460,20 @@ async fn store_languages(pool: &SqlitePool, repo_id: i64, languages: &BTreeMap<S
 // the sync
 // ------------------------------------------------------------------------------------------------------------
 
-/// The repositories `references.json` talks about: the repository list and every showcase item.
-fn tracked_repos(refs: &References) -> Vec<(String, String)> {
+/// The repositories `github.json` talks about: the repository list and every showcase item.
+fn tracked_repos(page: &GithubPage) -> Vec<(String, String)> {
     let mut seen = HashSet::new();
-    refs.repositories
+    page.repositories
         .iter()
         .map(|r| (r.owner.clone(), r.repo.clone()))
-        .chain(refs.showcase.iter().map(|s| (s.repo_ref.owner.clone(), s.repo_ref.repo.clone())))
+        .chain(page.showcase.iter().map(|s| (s.repo_ref.owner.clone(), s.repo_ref.repo.clone())))
         .filter(|(owner, repo)| !owner.is_empty() && !repo.is_empty())
         .filter(|(owner, repo)| seen.insert((owner.to_lowercase(), repo.to_lowercase())))
         .collect()
 }
 
 /// Runs for the whole lifetime of the server: one round now, then every hour (every ten minutes after a round
-/// in which a request failed). `references.json` is read from `jsondb` the same way the page reads it.
+/// in which a request failed). `github.json` is read from `jsondb` the same way the page reads it.
 pub async fn run_sync(pool: &SqlitePool, owners: Vec<String>, jsondb: Arc<JsonDB>) -> Result<(), Error> {
     let token = std::env::var("GITHUB_TOKEN").ok().filter(|t| !t.is_empty());
     if token.is_none() {
@@ -498,8 +498,8 @@ pub async fn run_sync(pool: &SqlitePool, owners: Vec<String>, jsondb: Arc<JsonDB
     refresh_snapshot(pool, &owners).await;
 
     loop {
-        let refs: References = jsondb.find("references.json").unwrap_or_default();
-        let wait = match sync_round(pool, &owners, &tracked_repos(&refs), token.as_deref()).await {
+        let page: GithubPage = jsondb.find("github.json").unwrap_or_default();
+        let wait = match sync_round(pool, &owners, &tracked_repos(&page), token.as_deref()).await {
             Ok(true) => ROUND_EVERY,
             Ok(false) => RETRY_AFTER_FAILURE,
             Err(e) => {
@@ -570,7 +570,7 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
         }
     }
 
-    // 2. repositories of references.json that no owner list brought along (other accounts, organisations)
+    // 2. repositories of github.json that no owner list brought along (other accounts, organisations)
     sqlx::query("UPDATE gh_repos SET tracked = 0").execute(pool).await?;
     for (owner, repo) in tracked {
         let fresh: Option<i64> = sqlx::query_scalar("SELECT repo_id FROM gh_repos WHERE owner = ?1 AND repo = ?2 AND synced_at = ?3")
@@ -583,7 +583,7 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
             match fetch_repo(&http, owner, repo, token).await {
                 Ok(Some(api)) => upsert_repo(pool, &api, false, &now).await?,
                 Ok(None) => {
-                    warn!(owner, repo, "repository named in references.json does not exist on GitHub");
+                    warn!(owner, repo, "repository named in github.json does not exist on GitHub");
                     let ids: Vec<i64> = sqlx::query_scalar("SELECT repo_id FROM gh_repos WHERE owner = ?1 AND repo = ?2").bind(owner).bind(repo).fetch_all(pool).await?;
                     delete_repos(pool, &ids).await?;
                     continue;
@@ -597,7 +597,7 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
         sqlx::query("UPDATE gh_repos SET tracked = 1 WHERE owner = ?1 AND repo = ?2").bind(owner).bind(repo).execute(pool).await?;
     }
 
-    // 3. languages (every repository) and the last commit (repositories of references.json) when the repository was
+    // 3. languages (every repository) and the last commit (repositories of github.json) when the repository was
     //    pushed to since they were read. Stars and forks alone do not matter here, a push does.
     let due = sqlx::query(
         "SELECT repo_id, owner, repo, pushed_at, tracked FROM gh_repos WHERE (listed = 1 OR tracked = 1) AND (details_pushed_at IS NOT pushed_at OR (tracked = 1 AND last_commit_at IS NULL AND pushed_at IS NOT NULL))",
@@ -644,7 +644,7 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
         };
     }
 
-    // 4. what no owner list and no references.json entry names any more is gone on GitHub (deleted, renamed away, transferred)
+    // 4. what no owner list and no github.json entry names any more is gone on GitHub (deleted, renamed away, transferred)
     let gone: Vec<i64> = sqlx::query_scalar("SELECT repo_id FROM gh_repos WHERE listed = 0 AND tracked = 0").fetch_all(pool).await?;
     if !gone.is_empty() {
         info!(count = gone.len(), "removing repositories that are not listed or tracked any more");
@@ -760,7 +760,7 @@ mod tests {
                 api_repo(4, "alice", "unstarred", 0, "2026-12-01T00:00:00Z", false),
                 api_repo(9, "alice", "forked", 100, "2026-12-01T00:00:00Z", true),
             ]);
-            // an organisation repo only references.json knows
+            // an organisation repo only github.json knows
             w.owners.insert("*".into(), vec![api_repo(3, "org", "c", 7, "2026-12-02T00:00:00Z", false)]);
             w.languages.insert("alice/a".into(), json!({ "Rust": 1000, "CSS": 100 }));
             w.languages.insert("alice/b".into(), json!({ "Rust": 500 }));
@@ -834,22 +834,22 @@ mod tests {
         assert_ne!(snap.synced_at, synced_1);
         assert!(snap.synced_at.ends_with('Z') && snap.synced_at.contains('T'), "RFC 3339: {}", snap.synced_at);
 
-        // the page: stats hook and repositories of references.json
+        // the page: stats hook and repositories of github.json
         publish(snap);
-        let mut refs: References = serde_json::from_value(json!({
+        let mut page: GithubPage = serde_json::from_value(json!({
             "repositories": [{ "owner": "alice", "repo": "a-renamed", "development": "blocked", "last_commit": "2000-01-01T00:00:00Z" }, { "owner": "nobody", "repo": "x" }],
             "showcase": [{ "slug": "s", "title": "S", "repoRef": { "owner": "alice", "repo": "a-renamed" } }]
         })).unwrap();
-        apply_live(&mut refs);
-        let a = &refs.repositories[0];
+        apply_live(&mut page);
+        let a = &page.repositories[0];
         assert_eq!((a.stars, a.forks), (Some(5), Some(1)));
         assert_eq!(a.description.as_deref(), Some("a-renamed description"));
         assert_eq!(a.language.as_deref(), Some("Rust"));
         assert!(a.last_commit.as_deref().unwrap().starts_with("2026-12-"), "{:?}", a.last_commit);
         assert_eq!(a.updated_at.as_deref(), Some("2026-12"));
-        assert_eq!(format!("{:?}", a.development), "Blocked", "development stays what references.json says");
-        assert_eq!(refs.starred.len(), 2, "the starred repositories reach the page");
-        assert_eq!(refs.repositories[1].stars, None, "unknown repositories stay as they are");
+        assert_eq!(format!("{:?}", a.development), "Blocked", "development stays what github.json says");
+        assert_eq!(page.starred.len(), 2, "the starred repositories reach the page");
+        assert_eq!(page.repositories[1].stars, None, "unknown repositories stay as they are");
 
         // the hook is registered once and still shows the newest snapshot later
         assert!(on_stats_view(|view| {
@@ -858,14 +858,14 @@ mod tests {
                 view.set_synced(&live.synced_at);
             }
         }));
-        let first = serde_json::to_value(&refs).unwrap();
+        let first = serde_json::to_value(&page).unwrap();
         assert_eq!(first["stats"]["totalStars"], 35);
         assert_eq!(first["starred"]["repositories"][0]["starsText"], "30");
         let mut next = load_snapshot(&pool, &owners).await.unwrap();
         next.total_stars = 99;
         next.synced_at = "2030-01-01T00:00:00Z".into();
         publish(next);
-        let second = serde_json::to_value(&refs).unwrap();
+        let second = serde_json::to_value(&page).unwrap();
         assert_eq!(second["stats"]["totalStars"], 99, "a later snapshot reaches the page through the same hook");
         assert_eq!(second["stats"]["lastSyncedAt"], "2030-01-01T00:00:00Z");
     }

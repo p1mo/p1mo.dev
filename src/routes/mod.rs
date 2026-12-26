@@ -5,7 +5,7 @@ mod eastergg;
 mod history;
 mod home;
 mod projects;
-pub mod references;
+pub mod github;
 
 use crate::{AssetsKind, Error, JsonDBDepotExt, Language};
 
@@ -13,7 +13,14 @@ use sawe::TemplatesDepotExt;
 
 use sawe::salvo;
 use salvo::prelude::*;
+use salvo::writing::Redirect;
 use salvo::rate_limiter::{BasicQuota, FixedGuard, MokaStore, RateLimiter};
+
+#[sawe::sitemap(exclude)]
+#[handler]
+async fn references_redirect() -> Redirect {
+    Redirect::permanent("/github")
+}
 
 #[handler]
 pub async fn assets_endpoint(req: &mut Request, res: &mut Response, depot: &mut Depot) -> Result<(), crate::Error> {
@@ -121,6 +128,7 @@ pub fn router() -> Router {
                 .push(Router::new().get(home::init_default))
                 .push(Router::with_path("history").get(history::init_default))
                 .push(Router::with_path("projects").get(projects::init_default))
-                .push(Router::with_path("references").get(references::init_default))
+                .push(Router::with_path("github").get(github::init_default))
+                .push(Router::with_path("references").get(references_redirect))
         })
 }

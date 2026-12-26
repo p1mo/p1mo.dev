@@ -1,13 +1,13 @@
 // The most starred repositories: as many lines as fit next to the languages, the rest on demand. Without this file the whole
 // list is there.
 
-const list = document.querySelector<HTMLElement>(".ref-stats .star-list");
-const more = document.querySelector<HTMLButtonElement>(".ref-stats .more");
+const list = document.querySelector<HTMLElement>(".gh-stats .star-list");
+const more = document.querySelector<HTMLButtonElement>(".gh-stats .more");
 
 if (list) {
   const items = [...list.children] as HTMLElement[];
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const languages = document.querySelectorAll(".ref-stats .legend li").length;
+  const languages = document.querySelectorAll(".gh-stats .legend li").length;
   // the height of mosaic and legend in lines of the list; never fewer than five
   const fits = Math.max(5, Math.min(8, 1 + Math.ceil(languages / 3)));
   const first = items.length <= fits + 1 ? items.length : fits;

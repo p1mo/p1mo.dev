@@ -6,7 +6,7 @@ use salvo::prelude::*;
 
 
 
-use crate::helpers::references::{ parsed_stats, default_stats, languages_by_size, day_of, inline_code, compact, compact_text, slug, synced_label, rfc3339_utc, VIEW_HOOK };
+use crate::helpers::github::{ parsed_stats, default_stats, languages_by_size, day_of, inline_code, compact, compact_text, slug, synced_label, rfc3339_utc, VIEW_HOOK };
 
 use serde::ser::SerializeStruct;
 use serde::{Deserialize, Serialize, Serializer};
@@ -23,21 +23,21 @@ use std::time::{SystemTime, UNIX_EPOCH};   // zu den imports
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-pub struct References {
+pub struct GithubPage {
     #[serde(deserialize_with = "parsed_stats", default = "default_stats")]
     pub stats: Stats,
     pub repositories: Vec<Repository>,
     pub timeline: Vec<TimelineEntry>,
     pub showcase: Vec<ShowcaseItem>,
     pub references: Vec<Reference>,
-    /// Own repositories with stars, most stars first. Not part of `references.json`, [`crate::github::apply_live`] fills it.
+    /// Own repositories with stars, most stars first. Not part of `github.json`, [`crate::github::apply_live`] fills it.
     #[serde(skip)]
     pub starred: Vec<StarredRepo>,
     #[serde(skip)]
     pub starred_total: i64,
 }
 
-impl References {
+impl GithubPage {
     pub fn repository(&self, repo_ref: &RepoRef) -> Option<&Repository> {
         self.repositories.iter().find(|r| r.owner == repo_ref.owner && r.repo == repo_ref.repo)
     }
@@ -287,7 +287,7 @@ pub struct Reference {
 
 
 
-impl Serialize for References {
+impl Serialize for GithubPage {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut featured_first: Vec<&Repository> = self.repositories.iter().collect();
         featured_first.sort_by_key(|repo| !repo.featured);
@@ -314,7 +314,7 @@ impl Serialize for References {
         by_order.sort_by_key(|item| item.order.unwrap_or(i32::MAX));
         let showcase: Vec<ShowcaseView> = by_order.into_iter().map(|item| ShowcaseView::new(self, item)).collect();
 
-        let mut state = serializer.serialize_struct("References", 7)?;
+        let mut state = serializer.serialize_struct("GithubPage", 7)?;
         state.serialize_field("stats", &StatsView::new(&self.stats))?;
         state.serialize_field("repositories", &repositories)?;
         state.serialize_field("repositoryGroups", &groups)?;
@@ -501,7 +501,7 @@ pub struct ShowcaseView<'a> {
 }
 
 impl<'a> ShowcaseView<'a> {
-    fn new(data: &References, item: &'a ShowcaseItem) -> Self {
+    fn new(data: &GithubPage, item: &'a ShowcaseItem) -> Self {
         let (main, sub) = item.title.split_once(" - ").unwrap_or((item.title.as_str(), ""));
         let status = data.development_of(item).map(|development| RepoStatus {
             label: development.label(),
@@ -555,8 +555,8 @@ pub struct Language<'a> {
 
 
 #[sawe::sitemap(
-    name = "References",
-    description = "A curated collection of useful resources, tools, websites, and references related to p1mo's work.",
+    name = "GitHub",
+    description = "GitHub activity, repositories, showcase projects and useful links from p1mo.",
     changefreq = "weekly",
     priority = 1,
     lastmod = "2026-12-14",
@@ -566,14 +566,14 @@ pub async fn init_default(depot: &mut Depot) -> Result<Text<String>, Error> {
 
     let monitor = depot.get_typed::<crate::usage::Monitor>().unwrap();
 
-    let mut refs = depot.find_db::<References>("references.json").unwrap();
+    let mut page = depot.find_db::<GithubPage>("github.json").unwrap();
 
     // stars, forks, description, language and last commit of the repositories come live from the github tables
-    crate::github::apply_live(&mut refs);
+    crate::github::apply_live(&mut page);
 
     
 
-    let template = depot.tpl_render(AssetsKind::Templates, "references/base.hbs", &serde_json::json!(refs))?;
+    let template = depot.tpl_render(AssetsKind::Templates, "github/base.hbs", &serde_json::json!(page))?;
 
     Ok(Text::Html(depot.tpl_render(AssetsKind::Entrys, "index.html", &serde_json::json!({
         "content": template,

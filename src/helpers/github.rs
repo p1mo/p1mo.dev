@@ -4,9 +4,9 @@ use std::sync::OnceLock;
 
 
 
-use crate::routes::references::Stats;
-use crate::routes::references::Language;
-use crate::routes::references::StatsView;
+use crate::routes::github::Stats;
+use crate::routes::github::Language;
+use crate::routes::github::StatsView;
 
 
 static STATS_HOOK: OnceLock<Box<dyn Fn(&mut Stats) + Send + Sync>> = OnceLock::new();

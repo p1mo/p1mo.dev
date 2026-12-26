@@ -1,69 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="main">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>p1mo.dev - domains</title>
-    <meta name="description" content="Domain Parking Website by p1mo.dev">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-    <!-- Search engine indexing -->
+    <title>{{domain}} – parked by p1mo.dev</title>
+    <meta name="description" content="{{domain}} is parked by p1mo.dev">
     <meta name="robots" content="index, follow">
-
-    <!-- Canonical URL -->
     <link rel="canonical" href="https://p1mo.dev/">
 
-    <!-- Optional: Open Graph metadata for social sharing -->
-    <meta property="og:title" content="p1mo.dev - domains">
-    <meta property="og:description" content="Domain Parking Website by p1mo.dev">
+    <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://domains.p1mo.dev/">
-    <meta property="og:image" content="../static/og-image.png">
+    <meta property="og:title" content="{{domain}} – parked by p1mo.dev">
+    <meta property="og:description" content="{{domain}} is parked by p1mo.dev">
+    <meta property="og:url" content="https://{{domain}}/">
+    <meta property="og:image" content="https://p1mo.dev/static/og-image-dark.png">
 
     <link rel="shortcut icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../fonts/bungee-v17-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/domains.css">
+
+    <script>
+        (function(){try{var t=localStorage.getItem("theme"),r=document.documentElement;if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}r.dataset.theme=t;r.style.colorScheme=t}catch(e){}})();
+    </script>
 </head>
 <body>
-    <main class="park">
-        <div class="backdrop" aria-hidden="true"></div>
-
-        <section class="term" style="--len: {{len domain}}" aria-labelledby="park-domain">
-            <header class="term-bar">
-                <span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="term-title">domain park</span>
-                <span class="term-tty" aria-hidden="true">tty1</span>
-            </header>
-
-            <div class="term-body">
-                <p class="t-line">
-                    <span class="t-prompt">guest@park</span><span class="t-path">:~$</span>
-                    <span class="type type-verb">whois</span> <span class="type type-arg">{{domain}}</span>
-                </p>
-
-                <dl class="t-out">
-                    <div class="t-row"><dt>status</dt><dd><span class="t-dot" aria-hidden="true"></span>parked</dd></div>
-                    <div class="t-row"><dt>holder</dt><dd>p1mo.dev</dd></div>
-                    <div class="t-row"><dt>info</dt><dd>p1mo.dev</dd></div>
-                </dl>
-
-                <h1 id="park-domain" class="domain">
-                    <span class="type domain-text">{{domain}}</span><span class="cursor" aria-hidden="true"></span>
-                </h1>
-
-                <p class="t-line t-last">
-                    <span class="t-prompt">guest@park</span><span class="t-path">:~$</span>
-                    open <a class="t-link" href="https://p1mo.dev" target="_blank" rel="noopener">p1mo.dev</a>
-                    <span class="t-comment"># for more infos</span>
-                </p>
+    <header>
+        <div class="center">
+            <div class="sites">
+                <a class="site" data-site="main" href="https://p1mo.dev" aria-label="p1mo.dev"><span class="reel" aria-hidden="true"><i data-c="p"></i><i class="key" data-c="1"></i><i data-c="m"></i><i data-c="o"></i></span></a>
             </div>
-
-            <footer class="term-status" aria-hidden="true">
-                <span class="ts-mode">park</span>
-                <span class="ts-win">0:whois*</span>
-                <span class="ts-clock" data-clock>--:--:--</span>
-            </footer>
-        </section>
-
+            <div class="tools">
+                <a class="tile email" href="mailto:p1mo@vemox.de" aria-label="p1mo@vemox.de">
+                    <span class="address">p1mo@vemox.de</span>
+                    <app-icon name="at"></app-icon>
+                </a>
+                <button class="tile theme" type="button" reveal="tiles" aria-pressed="false" aria-label="Switch to dark theme">
+                    <app-icon class="sun" name="sun"></app-icon>
+                    <app-icon class="moon" name="moon"></app-icon>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <div class="center">
+            <div class="park">
+                <p class="label" aria-hidden="true">$ whois</p>
+                <h1 class="domain" style="--len: {{len domain}}"><span class="name">{{name}}</span><wbr><span class="tld">{{tld}}</span></h1>
+                <hr class="rule">
+                <dl class="facts">
+                    <div><dt>status</dt><dd class="status"><i aria-hidden="true"></i>parked</dd></div>
+                    <div><dt>holder</dt><dd>p1mo</dd></div>
+                    <div><dt>more</dt><dd><a href="https://p1mo.dev">p1mo.dev<app-icon name="arrow-up-right"></app-icon></a></dd></div>
+                </dl>
+            </div>
+        </div>
     </main>
+    <footer>
+        <div class="center">
+            <div class="copy">
+                <span>&copy; 2026 p1mo.dev</span>
+                <span class="version">{{version}}</span>
+            </div>
+        </div>
+    </footer>
+
     <script src="../scripts/domains.ts" type="module"></script>
 </body>
 </html>

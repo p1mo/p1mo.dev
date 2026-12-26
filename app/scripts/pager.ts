@@ -41,6 +41,6 @@ const paginate = (list: HTMLElement): void => {
   show(0);
 };
 
-document.querySelectorAll<HTMLElement>(".ref-container .rows").forEach(paginate);
+document.querySelectorAll<HTMLElement>(".gh-container .rows").forEach(paginate);
 
 export {};
