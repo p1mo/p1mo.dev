@@ -28,7 +28,7 @@ impl JsonDB {
     {
         for entry in self.inner.iter() {
             if entry.path().ends_with(path.as_ref()) {
-                return Some(serde_json::from_slice(&entry.content().ok()?).ok()?)
+                return serde_json::from_slice(&entry.content().ok()?).ok()
             }
         }
         None

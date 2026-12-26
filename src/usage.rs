@@ -156,10 +156,7 @@ impl Monitor {
             Err(err) => {
                 self.started.store(false, Ordering::Release);
 
-                return Err(Error::Io(io::Error::new(
-                    io::ErrorKind::Other,
-                    err.to_string(),
-                )));
+                return Err(Error::Io(io::Error::other(err.to_string())));
             }
         };
 
@@ -169,10 +166,7 @@ impl Monitor {
             Err(err) => {
                 self.started.store(false, Ordering::Release);
 
-                return Err(Error::Io(io::Error::new(
-                    io::ErrorKind::Other,
-                    err.to_string(),
-                )));
+                return Err(Error::Io(io::Error::other(err.to_string())));
             }
         };
 

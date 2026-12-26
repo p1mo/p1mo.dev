@@ -23,18 +23,23 @@ struct EasterLink {
 
 
 #[handler]
-pub async fn init_default(depot: &mut Depot, req: &mut Request) -> Result<Json<serde_json::Value>, Error> {
+pub async fn init_default(depot: &mut Depot, req: &mut Request, res: &mut Response) -> Result<(), Error> {
 
     let id = req.params().get("id").cloned().unwrap_or_default();
 
-    let easter_egg = depot.find_db::<EasterEgg>(format!("easteregg.{}.json", id)).unwrap();
+    let Some(easter_egg) = depot.find_db::<EasterEgg>(format!("easteregg.{}.json", id)) else {
+        res.status_code(StatusCode::NOT_FOUND);
+        return Ok(());
+    };
 
-    Ok(Json(serde_json::json!(EasterEgg {
+    res.render(Json(EasterEgg {
         icon: easter_egg.icon,
         title: easter_egg.title,
-        message: crate::hasher::decode(&easter_egg.message).unwrap(),
+        message: crate::hasher::decode(&easter_egg.message).map_err(Error::Other)?,
         duration: easter_egg.duration,
         link: easter_egg.link
-    })))
+    }));
+
+    Ok(())
 
 }

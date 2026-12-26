@@ -96,7 +96,7 @@ These are the direct dependencies declared in [`Cargo.toml`](Cargo.toml). Each c
 | Crate | Version requirement | Used for |
 | --- | ---: | --- |
 | [`salvo`](https://crates.io/crates/salvo) · [docs](https://docs.rs/salvo/latest/salvo/) | `1.3.0` | HTTP server framework. Enabled features: `catch-panic`, `compression`, `rate-limiter`, and `proxy`. |
-| [`sawe`](https://crates.io/crates/sawe) · [docs](https://docs.rs/sawe/latest/sawe/) | `0.1.13` | Toolkit for the Salvo web framework, providing higher-level application building blocks. The application enables `all` and `db-sqlite`; it is also used as a build dependency with `templates-build`. |
+| [`sawe`](https://crates.io/crates/sawe) · [docs](https://docs.rs/sawe/latest/sawe/) | `0.1.16` | Toolkit for the Salvo web framework, providing higher-level application building blocks. The application enables `all` and `db-sqlite`; it is also used as a build dependency with `templates-build`. |
 | [`serde`](https://crates.io/crates/serde) · [docs](https://docs.rs/serde/latest/serde/) | `1.0.230` | Serialization and deserialization. |
 | [`serde_json`](https://crates.io/crates/serde_json) · [docs](https://docs.rs/serde_json/latest/serde_json/) | `1.0.152` | JSON parsing and generation. |
 | [`schemars`](https://crates.io/crates/schemars) · [docs](https://docs.rs/schemars/latest/schemars/) | `1.2.2` | JSON Schema support. |
@@ -109,7 +109,7 @@ These are the direct dependencies declared in [`Cargo.toml`](Cargo.toml). Each c
 | Crate | Version requirement | Used for |
 | --- | ---: | --- |
 | [`anyhow`](https://crates.io/crates/anyhow) · [docs](https://docs.rs/anyhow/latest/anyhow/) | `1.0.105` | Application error context and propagation. |
-| [`thiserror`](https://crates.io/crates/thiserror) · [docs](https://docs.rs/thiserror/latest/thiserror/) | `2.0.21` | Typed error definitions. |
+| [`thiserror`](https://crates.io/crates/thiserror) · [docs](https://docs.rs/thiserror/latest/thiserror/) | `2.0.24` | Typed error definitions. |
 | [`tracing`](https://crates.io/crates/tracing) · [docs](https://docs.rs/tracing/latest/tracing/) | `0.1.45` | Structured diagnostics and instrumentation. |
 | [`tracing-subscriber`](https://crates.io/crates/tracing-subscriber) · [docs](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/) | `0.3.24` | Subscriber formatting and configurable log-level output. Enabled features: `env-filter` and `fmt`. |
 | [`base64`](https://crates.io/crates/base64) · [docs](https://docs.rs/base64/latest/base64/) | `0.23.1` | Base64 encoding and decoding. |
