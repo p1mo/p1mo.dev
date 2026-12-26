@@ -7,6 +7,7 @@ pub struct Config {
     pub acme: AcmeConfig,
     pub parker: Option<Parker>,
     pub github: Vec<String>,
+    pub domains: Vec<Vec<String>>,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]

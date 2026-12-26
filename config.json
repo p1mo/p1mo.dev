@@ -15,5 +15,11 @@
         "fensziii",
         "luffyxddev",
         "zypher420"
+    ],
+    "domains": [
+        [ "p1mo.dev", "http://127.0.0.1:2222" ],
+        [ "www.p1mo.dev", "http://127.0.0.1:2222" ],
+        [ "vemox.de", "http://127.0.0.1:2223" ],
+        [ "www.vemox.de", "http://127.0.0.1:2223" ]
     ]
 }

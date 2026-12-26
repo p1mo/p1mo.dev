@@ -145,16 +145,16 @@ async fn main() -> anyhow::Result<()> {
             return;
         }
 
-        let p1mo = "http://127.0.0.1:2222";
-        let park = "http://127.0.0.1:2223";
-
         let mut proxy = ReverseProxy::new("0.0.0.0");
 
-        proxy.add_proxy("p1mo.dev", p1mo);
-        proxy.add_proxy("www.p1mo.dev", p1mo);
-
-        proxy.add_proxy("vemox.de", park);
-        proxy.add_proxy("www.vemox.de", park);
+        for domain in &conf.domains {
+            match domain.as_slice() {
+                [host, target] => {
+                    proxy.add_proxy(host, target);
+                },
+                _ => tracing::warn!("invalid domain entry: {domain:?}"),
+            }
+        }
 
         proxy.run_acme(&acme, None)
         .await
