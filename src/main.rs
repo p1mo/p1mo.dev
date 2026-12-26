@@ -11,6 +11,7 @@ mod visitors;
 
 mod jsondb;
 mod parker;
+mod secret;
 mod helpers;
 mod server;
 mod stats;
@@ -99,6 +100,9 @@ async fn robots_txt(res: &mut Response) {
 
 
 
+const DATABASE_FILE: &str = "temp/p1mo.db";
+const DATABASE_LIMIT_MB: u64 = 1024;
+
 #[tokio::main(flavor = "multi_thread")]
 async fn main() -> anyhow::Result<()> {
 
@@ -123,7 +127,7 @@ async fn main() -> anyhow::Result<()> {
 
     let database = {
         let db = Database::new();
-        db.open(DbKind::Local, "sqlite://temp/p1mo.db?mode=rwc").await?;
+        db.open(DbKind::Local, &format!("sqlite://{DATABASE_FILE}?mode=rwc")).await?;
         helpers::apply_db_migration(db.get(&DbKind::Local).as_ref().unwrap()).await?;
         db
     };
@@ -189,10 +193,24 @@ async fn main() -> anyhow::Result<()> {
 
     let park_monitor = monitor.clone();
 
+    let mut kept = None;
+
     let stats_join = match (conf.stats, stats::Auth::from_env()) {
         (Some(page), Ok(auth)) => {
-            let history = stats::History::new(database.get(&DbKind::Local).ok_or_else(|| anyhow::anyhow!("local database missing"))?);
-            history.run(monitor.clone());
+            let hosts = domains.0.iter().map(|domain| domain.host.to_ascii_lowercase()).collect();
+            let history = stats::History::new(
+                database.get(&DbKind::Local).ok_or_else(|| anyhow::anyhow!("local database missing"))?,
+                hosts,
+                DATABASE_FILE,
+                page.database_limit_mb.unwrap_or(DATABASE_LIMIT_MB) * 1024 * 1024,
+            );
+            history.restore_state(&auth).await;
+            history.run(monitor.clone(), auth.clone());
+            history.sync_repo_traffic();
+            if let Some(owners) = conf.packages {
+                history.sync_packages(owners);
+            }
+            kept = Some((history.clone(), auth.clone()));
 
             let kind = ServerKind::Stats;
 
@@ -283,6 +301,10 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let (wres, pres, sres) = tokio::join!(website, optional_task(parker_join), optional_task(stats_join));
+
+    if let Some((history, auth)) = kept {
+        history.save_state(&auth).await;
+    }
 
     tracing::info!("webserver: {:?}", wres??);
     tracing::info!("parking:   {:?}", pres?);

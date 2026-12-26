@@ -12,18 +12,26 @@
     },
     "stats": {
         "host": "127.0.0.1",
-        "port": 2224
+        "port": 2224,
+        "database_limit_mb": 1024
+    },
+    "packages": {
+        "crates": ["p1mo"],
+        "npm": ["vemox"],
+        "jsr": ["vemox", "p1mo"]
     },
     "github": [
         "p1mo",
         "fensziii",
         "luffyxddev",
-        "zypher420"
+        "zypher420",
+        "keoku-xyz"
     ],
     "domains": [
         [ "p1mo.dev", "http://127.0.0.1:2222" ],
         [ "www.p1mo.dev", "http://127.0.0.1:2222" ],
         [ "vemox.de", "http://127.0.0.1:2223" ],
-        [ "www.vemox.de", "http://127.0.0.1:2223" ]
+        [ "www.vemox.de", "http://127.0.0.1:2223" ],
+        [ "stats.p1mo.dev", "http://127.0.0.1:2224" ]
     ]
 }

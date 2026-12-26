@@ -7,6 +7,7 @@ pub struct Config {
     pub acme: AcmeConfig,
     pub parker: Option<Parker>,
     pub stats: Option<Stats>,
+    pub packages: Option<Packages>,
     pub github: Vec<String>,
     pub domains: Vec<Vec<String>>,
 }
@@ -21,6 +22,17 @@ pub struct Parker {
 pub struct Stats {
     pub host: String,
     pub port: i16,
+    pub database_limit_mb: Option<u64>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct Packages {
+    #[serde(default)]
+    pub crates: Vec<String>,
+    #[serde(default)]
+    pub npm: Vec<String>,
+    #[serde(default)]
+    pub jsr: Vec<String>,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]

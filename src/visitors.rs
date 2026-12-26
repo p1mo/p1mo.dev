@@ -1,7 +1,7 @@
 //! Who is on the site right now: guests with their kind of device and the site they are on, and bots.
 //!
 //! Everything stays in memory and is gone with the process. A visitor is a blake3 hash of address and user agent, made with a key
-//! that is random on every start; the address itself is never kept, and there is no cookie.
+//! from secret.rs; the address itself is never kept, and there is no cookie.
 
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
@@ -163,14 +163,8 @@ impl Visitors {
 
 
 
-static SECRET: LazyLock<[u8; 32]> = LazyLock::new(|| {
-    let mut bytes = [0; 32];
-    getrandom::fill(&mut bytes).expect("the system has no random numbers");
-    bytes
-});
-
 fn hash_of(address: Option<IpAddr>, agent: &str) -> blake3::Hash {
-    let mut hasher = blake3::Hasher::new_keyed(&SECRET);
+    let mut hasher = blake3::Hasher::new_keyed(crate::secret::get());
     match address {
         Some(IpAddr::V4(ip)) => hasher.update(&ip.octets()),
         Some(IpAddr::V6(ip)) => hasher.update(&ip.octets()),

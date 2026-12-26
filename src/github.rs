@@ -23,7 +23,7 @@ use crate::{Error, JsonDB};
 const GITHUB_API: &str = "https://api.github.com";
 
 /// `GITHUB_API_URL` replaces the API address (GitHub Enterprise, tests).
-fn api_base() -> String {
+pub(crate) fn api_base() -> String {
     std::env::var("GITHUB_API_URL").ok().filter(|u| !u.is_empty()).unwrap_or_else(|| GITHUB_API.to_string()).trim_end_matches('/').to_string()
 }
 const USER_AGENT: &str = "p1mo-github-sync/1.0"; // GitHub requires a User-Agent
