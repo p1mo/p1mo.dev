@@ -53,7 +53,7 @@ The guiding idea is straightforward: keep the experience focused, the architectu
 - **SQLite persistence** — a local SQLite database stores GitHub repository, commit, and language information. Migrations are applied during startup.
 - **Automated GitHub synchronisation** — configured GitHub accounts are synchronised on startup and then hourly.
 - **Rate-limit-aware API access** — the GitHub client reads rate-limit headers, handles `403` and `429` responses with backoff, and supports authenticated requests through `GITHUB_TOKEN`.
-- **Production-oriented server setup** — configured TLS, panic handling, compression and rate-limiter support, logging, and graceful shutdown through the server layer.
+- **Production-oriented server setup** — automatic Let's Encrypt certificates, panic handling, compression and rate-limiter support, logging, and graceful shutdown through the server layer.
 - **SEO essentials** — the sitemap is generated from the application router and `robots.txt` is served by the application.
 - **Optional secondary service** — a separate `parker` listener can be enabled in the runtime configuration.
 
@@ -210,16 +210,19 @@ $env:P1MO_LOG_LEVEL = "info"
 
 ## Configuration
 
-The configuration is deserialized into the structures in [`src/config.rs`](src/config.rs). It defines the main listener, TLS certificate paths, an optional secondary `parker` listener, and the GitHub accounts to synchronise.
+The configuration is deserialized into the structures in [`src/config.rs`](src/config.rs). It defines the main listener, the ACME settings for the certificates, an optional secondary `parker` listener, and the GitHub accounts to synchronise.
 
 Example:
 
 ```json
 {
-  "host": "0.0.0.0",
+  "host": "127.0.0.1",
   "port": 2222,
-  "tls_cert": "tls/web/certs.pem",
-  "tls_key": "tls/web/key.pem",
+  "acme": {
+    "email": "you@example.com",
+    "cache_path": "temp/acme",
+    "staging": false
+  },
   "parker": null,
   "github": [
     "p1mo"
@@ -235,7 +238,7 @@ Example:
 | `P1MO_LOG_LEVEL` | Maximum log level. Accepted values: `info`, `debug`, `error`, `trace`. | `info` |
 | `GITHUB_TOKEN` | Optional GitHub token for authenticated REST API requests. | Unauthenticated requests when unset. |
 
-> Keep access tokens and private TLS keys out of version control. Provide secrets through your process environment or service manager.
+> Keep access tokens and the certificate cache out of version control. Provide secrets through your process environment or service manager.
 
 ## Data and generated files
 
@@ -249,7 +252,7 @@ Example:
 | `temp/p1mo.db` | Local SQLite database created by the application. |
 | `Cargo.toml` | Rust package metadata, direct dependencies, and feature flags. |
 | `build.rs` | Build-time integration with `sawe`. |
-| `config.json` | Runtime server, TLS, and GitHub configuration. |
+| `config.json` | Runtime server, ACME, and GitHub configuration. |
 | `p1mo_dev.service` | Example systemd service unit. |
 
 The `temp/` directory contains generated assets and runtime database files. Ensure it is writable by the application user in production and do not treat it as source content.
@@ -258,17 +261,19 @@ The `temp/` directory contains generated assets and runtime database files. Ensu
 
 A systemd unit is included in [`p1mo_dev.service`](p1mo_dev.service). It provides a starting point for running the release binary as a dedicated service user.
 
-The checked-in unit uses `/opt/p1modev` as its working directory and restricts writable access to `/opt/p1modev/temp`. Adjust the user, group, binary path, configuration, TLS paths, and permissions for your deployment before enabling it.
+The checked-in unit uses `/opt/p1modev` as its working directory and restricts writable access to `/opt/p1modev/temp`. Adjust the user, group, binary path, configuration, and permissions for your deployment before enabling it.
 
 A typical deployment flow:
 
 1. Build the frontend and Rust release binary.
-2. Copy the executable, runtime configuration, and TLS material to the server.
-3. Ensure the service user can read the configuration and certificates.
+2. Copy the executable and runtime configuration to the server.
+3. Point the proxied domains at the server and keep ports 80 and 443 reachable.
 4. Ensure the application can write to its `temp/` directory.
 5. Install and enable the adjusted systemd unit.
 
-The main server is configured through `host`, `port`, `tls_cert`, and `tls_key`. The optional `parker` configuration starts a second listener with its own host, port, and TLS files.
+The built-in reverse proxy listens on ports 80 and 443 and manages the certificates through `acme`. The main server is configured through `host` and `port` and speaks plain HTTP, so keep it on a loopback address. The optional `parker` configuration starts a second listener with its own host and port.
+
+In development (`cargo run`) no certificates are requested and the reverse proxy stays off. Both listeners serve HTTPS with self-signed certificates that are created in `tls/web` and `tls/park`. Release builds use `acme`.
 
 ## Contributing
 

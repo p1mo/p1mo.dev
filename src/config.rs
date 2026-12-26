@@ -4,8 +4,7 @@ use crate::Error;
 pub struct Config {
     pub host: String,
     pub port: i16,
-    pub tls_cert: String,
-    pub tls_key: String,
+    pub acme: AcmeConfig,
     pub parker: Option<Parker>,
     pub github: Vec<String>,
 }
@@ -14,8 +13,13 @@ pub struct Config {
 pub struct Parker {
     pub host: String,
     pub port: i16,
-    pub tls_cert: String,
-    pub tls_key: String,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub struct AcmeConfig {
+    pub email: String,
+    pub cache_path: String,
+    pub staging: bool,
 }
 
 pub fn load_config<P>(path: P) -> Result<Config, Error>
