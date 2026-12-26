@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -24,13 +25,20 @@ pub enum Check {
     Blocked(Duration),
 }
 
-#[derive(Debug, Clone, serde::Serialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Event {
     pub id: u64,
     pub at: u64,
     pub visitor: String,
-    pub result: &'static str,
+    pub result: Cow<'static, str>,
     pub count: u64,
+}
+
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+pub struct Saved {
+    events: Events,
+    attempts: Vec<(String, u32, u64, Option<u64>)>,
+    sessions: Vec<(String, u64)>,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -40,7 +48,7 @@ pub struct Block {
     pub seconds: u64,
 }
 
-#[derive(Default)]
+#[derive(Default, Clone, serde::Serialize, serde::Deserialize)]
 struct Events {
     last: u64,
     list: VecDeque<Event>,
@@ -88,7 +96,7 @@ impl Auth {
         if key.len() < KEY_MIN {
             return Err(Error::Other(format!("P1MO_STATS_KEY needs at least {KEY_MIN} characters")));
         }
-        let secret = random()?;
+        let secret = *blake3::keyed_hash(crate::secret::get(), key.as_bytes()).as_bytes();
         Ok(Self {
             inner: Arc::new(Inner {
                 secret,
@@ -122,7 +130,7 @@ impl Auth {
 
     fn remember(&self, visitor: blake3::Hash, result: &'static str) {
         let visitor = visitor.to_hex()[..12].to_string();
-        let at = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| time.as_secs());
+        let at = unix_now();
         let mut events = self.inner.events.lock().unwrap_or_else(|e| e.into_inner());
 
         if let Some(event) = events.list.back_mut().filter(|event| event.visitor == visitor && event.result == result) {
@@ -136,7 +144,49 @@ impl Auth {
         if events.list.len() >= EVENTS {
             events.list.pop_front();
         }
-        events.list.push_back(Event { id, at, visitor, result, count: 1 });
+        events.list.push_back(Event { id, at, visitor, result: result.into(), count: 1 });
+    }
+
+    pub fn export(&self) -> Saved {
+        let (now, unix) = (Instant::now(), unix_now());
+        let ahead = |until: Instant| unix + until.saturating_duration_since(now).as_secs();
+
+        let mut attempts: Vec<(String, u32, u64, Option<u64>)> = self.inner.attempts.lock().unwrap_or_else(|e| e.into_inner()).iter()
+            .filter(|(_, attempt)| !attempt.is_over(now))
+            .map(|(visitor, attempt)| (visitor.to_hex().to_string(), attempt.failures, unix.saturating_sub(now.saturating_duration_since(attempt.since).as_secs()), attempt.blocked.map(ahead)))
+            .collect();
+        attempts.sort();
+
+        let mut sessions: Vec<(String, u64)> = self.inner.sessions.lock().unwrap_or_else(|e| e.into_inner()).iter()
+            .filter(|(_, until)| **until > now)
+            .map(|(token, until)| (token.to_hex().to_string(), ahead(*until)))
+            .collect();
+        sessions.sort();
+
+        Saved { events: self.inner.events.lock().unwrap_or_else(|e| e.into_inner()).clone(), attempts, sessions }
+    }
+
+    pub fn import(&self, saved: Saved) {
+        let (now, unix) = (Instant::now(), unix_now());
+        let ahead = |until: u64| now + Duration::from_secs(until.saturating_sub(unix));
+
+        let mut attempts = self.inner.attempts.lock().unwrap_or_else(|e| e.into_inner());
+        for (visitor, failures, since, blocked) in saved.attempts {
+            let Ok(visitor) = blake3::Hash::from_hex(&visitor) else {
+                continue;
+            };
+            let since = now.checked_sub(Duration::from_secs(unix.saturating_sub(since))).unwrap_or(now);
+            attempts.insert(visitor, Attempt { failures, since, blocked: blocked.map(ahead) });
+        }
+
+        let mut sessions = self.inner.sessions.lock().unwrap_or_else(|e| e.into_inner());
+        for (token, until) in saved.sessions {
+            if let Ok(token) = blake3::Hash::from_hex(&token) && until > unix {
+                sessions.insert(token, ahead(until));
+            }
+        }
+
+        *self.inner.events.lock().unwrap_or_else(|e| e.into_inner()) = saved.events;
     }
 
     pub fn events(&self) -> Vec<Event> {
@@ -207,6 +257,10 @@ impl Auth {
 
 
 
+fn unix_now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| time.as_secs())
+}
+
 pub fn random() -> Result<[u8; 32], Error> {
     let mut bytes = [0; 32];
     getrandom::fill(&mut bytes).map_err(|e| Error::Other(e.to_string()))?;
@@ -259,10 +313,27 @@ mod tests {
         for _ in 0..ATTEMPTS + 2 {
             auth.check(visitor("a"), "wrong", now);
         }
-        let events: Vec<(&str, u64)> = auth.events().iter().map(|event| (event.result, event.count)).collect();
-        assert_eq!(events, [("blocked", 3), ("wrong key", 4)]);
+        let events: Vec<(String, u64)> = auth.events().iter().map(|event| (event.result.to_string(), event.count)).collect();
+        assert_eq!(events, [("blocked".to_string(), 3), ("wrong key".to_string(), 4)]);
         assert_eq!(auth.blocks(now).len(), 1);
         assert!(auth.blocks(now + BLOCK).is_empty());
+    }
+
+    #[test]
+    fn keeps_blocks_and_sessions_over_a_restart() {
+        let auth = Auth::new(KEY).unwrap();
+        let now = Instant::now();
+        let token = auth.open_session(now).unwrap();
+        for _ in 0..ATTEMPTS {
+            auth.check(visitor("a"), "wrong", now);
+        }
+        let saved = serde_json::to_string(&auth.export()).unwrap();
+
+        let next = Auth::new(KEY).unwrap();
+        next.import(serde_json::from_str(&saved).unwrap());
+        assert!(next.has_session(&token, Instant::now()));
+        assert!(next.blocked(visitor("a"), Instant::now()).is_some());
+        assert_eq!(next.events().len(), auth.events().len());
     }
 
     #[test]

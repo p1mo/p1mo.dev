@@ -5,11 +5,13 @@ use std::{
         atomic::{AtomicBool, Ordering},
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use sysinfo::{
     get_current_pid,
+    Disks,
+    Networks,
     ProcessRefreshKind,
     ProcessesToUpdate,
     System,
@@ -17,6 +19,11 @@ use sysinfo::{
 
 use crate::Error;
 use super::visitors::{Online, Visitors};
+
+
+
+const DISK_EVERY: Duration = Duration::from_secs(60);
+const VIRTUAL: [&str; 6] = ["lo", "Loopback", "veth", "docker", "br-", "virbr"];
 
 
 
@@ -30,6 +37,21 @@ pub struct Usage {
     pub ram_used: u64,        // Process RAM (bytes)
     pub ram_virtual: u64,     // Process virtual memory (bytes)
     pub ram_total: u64,       // Total system RAM (bytes)
+
+    pub net_in: u64,          // Received by the server (bytes per second)
+    pub net_out: u64,         // Sent by the server (bytes per second)
+    pub disk_used: u64,       // Used space of the disk the server runs on (bytes)
+    pub disk_total: u64,      // Size of that disk (bytes)
+
+    pub disk_read: u64,
+    pub disk_write: u64,
+
+    pub system_uptime: u64,
+    pub system_cpu: f32,
+    pub system_ram: u64,
+    pub swap_used: u64,
+    pub swap_total: u64,
+    pub load: [f64; 3],
 }
 
 
@@ -120,7 +142,35 @@ fn collect_usage(
         ram_used: process.memory(),
         ram_virtual: process.virtual_memory(),
         ram_total: sys.total_memory(),
+
+        system_uptime: System::uptime().unwrap_or_default(),
+        system_cpu: sys.global_cpu_usage(),
+        system_ram: sys.used_memory(),
+        swap_used: sys.used_swap(),
+        swap_total: sys.total_swap(),
+        load: System::load_average().map_or([0.0; 3], |load| [load.one, load.five, load.fifteen]),
+
+        ..Usage::default()
     })
+}
+
+fn traffic(networks: &Networks) -> (u64, u64) {
+    networks
+        .iter()
+        .filter(|(name, _)| !VIRTUAL.iter().any(|prefix| name.to_string_lossy().starts_with(prefix)))
+        .fold((0, 0), |(received, sent), (_, data)| (received + data.received(), sent + data.transmitted()))
+}
+
+fn disk_space() -> (u64, u64) {
+    let (Ok(disks), Ok(folder)) = (Disks::new_with_refreshed_list(), std::env::current_dir()) else {
+        return (0, 0);
+    };
+
+    disks
+        .iter()
+        .filter(|disk| folder.starts_with(disk.mount_point()))
+        .max_by_key(|disk| disk.mount_point().as_os_str().len())
+        .map_or((0, 0), |disk| (disk.total_space().saturating_sub(disk.available_space()), disk.total_space()))
 }
 
 
@@ -189,10 +239,12 @@ impl Monitor {
                 let refresh = ProcessRefreshKind::nothing()
                     .with_cpu()
                     .with_memory()
+                    .with_disk_usage()
                     .without_tasks();
 
                 // Initial memory refresh.
                 sys.refresh_memory();
+                sys.refresh_cpu_usage();
 
                 // Initial process refresh (CPU baseline).
                 sys.refresh_processes_specifics(
@@ -200,6 +252,11 @@ impl Monitor {
                     true,
                     refresh,
                 );
+
+                let mut networks = Networks::new_with_refreshed_list().ok();
+                let mut refreshed = Instant::now();
+                let mut disk = disk_space();
+                let mut measured = Instant::now();
 
                 // Publish initial statistics.
                 if let Some(snapshot) = collect_usage(&sys, pid, cpu_cores) {
@@ -212,6 +269,7 @@ impl Monitor {
 
                     // Refresh system memory.
                     sys.refresh_memory();
+                    sys.refresh_cpu_usage();
 
                     // Refresh only our own process.
                     sys.refresh_processes_specifics(
@@ -220,9 +278,36 @@ impl Monitor {
                         refresh,
                     );
 
+                    let (received, sent) = match networks.as_mut() {
+                        Some(networks) => {
+                            networks.refresh(true);
+                            traffic(networks)
+                        },
+                        None => (0, 0),
+                    };
+                    let seconds = refreshed.elapsed().as_secs_f64().max(0.001);
+                    refreshed = Instant::now();
+
+                    if measured.elapsed() >= DISK_EVERY {
+                        disk = disk_space();
+                        measured = Instant::now();
+                    }
+
+                    let (read, written) = sys.process(pid).map_or((0, 0), |process| {
+                        let io = process.disk_usage();
+                        (io.read_bytes, io.written_bytes)
+                    });
+
                     if let Some(snapshot) = collect_usage(&sys, pid, cpu_cores) {
-                        *usage.write().unwrap_or_else(|e| e.into_inner()) =
-                            snapshot;
+                        *usage.write().unwrap_or_else(|e| e.into_inner()) = Usage {
+                            disk_read: (read as f64 / seconds) as u64,
+                            disk_write: (written as f64 / seconds) as u64,
+                            net_in: (received as f64 / seconds) as u64,
+                            net_out: (sent as f64 / seconds) as u64,
+                            disk_used: disk.0,
+                            disk_total: disk.1,
+                            ..snapshot
+                        };
                     }
                 }
             });

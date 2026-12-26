@@ -50,6 +50,7 @@ header .site .reel i:nth-child(9) { --i: 8; }
     --charts-muted-color: color-mix(in srgb, var(--text) 60%, var(--background-1));
     --charts-border-color: transparent;
     --charts-marker: var(--background-1);
+    --charts-point-radius: 0;
     --charts-series-1: var(--primary);
     --charts-series-2: var(--secondary);
     --charts-series-3: var(--icon-blue);
@@ -72,14 +73,24 @@ header .site .reel i:nth-child(9) { --i: 8; }
 
 .board .overview,
 .board .github,
+.board .domains,
 .board .audience,
-.board .security { @apply flex flex-col gap-4 pt-4; }
+.board .security,
+.board .packages,
+.board .system { @apply flex flex-col gap-4 pt-4; }
+
+.board .repo-traffic { @apply flex flex-col gap-4; }
 
 .board .github > *,
+.board .domains > *,
 .board .audience > *,
-.board .security > * { @apply min-w-0; }
+.board .security > *,
+.board .packages > *,
+.board .system > *,
+.board .cleanup > *,
+.board .repo-traffic > * { @apply min-w-0; }
 
-.board .range { @apply flex justify-end min-w-0; }
+.board .range { @apply flex flex-wrap justify-end gap-2 min-w-0; }
 
 .board .range label:has(input:checked) { @apply bg-(--primary) text-(--background-0); }
 
@@ -109,6 +120,91 @@ header .site .reel i:nth-child(9) { --i: 8; }
     @apply text-xs leading-5 font-medium text-(--icon-red);
 }
 
-.board .security h2 { @apply text-sm font-semibold; }
+.board .security h2,
+.board .repo-traffic h2,
+.board .system h2 { @apply text-sm font-semibold; }
+
+.board .alarm:empty { @apply hidden; }
+
+.board .alarm { @apply flex flex-col gap-2 mb-4; }
+
+.board .alarm p { @apply rounded-lg border border-(--icon-yellow) px-4 py-3 text-sm font-semibold; }
+
+.board .alarm p[data-level="critical"] { @apply border-(--icon-red) text-(--icon-red); }
+
+.board .cleanup { @apply flex flex-col gap-3 text-sm; }
+
+.board .cleanup .usage { @apply flex h-3 overflow-hidden rounded-full border border-(--background-3) bg-(--background-1); }
+
+.board .cleanup .usage i { width: calc(var(--p) * 100%); }
+
+.board .cleanup [data-kind] { --kind: var(--icon-grey); }
+
+.board .cleanup [data-kind="system"] { --kind: var(--primary); }
+
+.board .cleanup [data-kind="visits"] { --kind: var(--secondary); }
+
+.board .cleanup [data-kind="packages"] { --kind: var(--icon-blue); }
+
+.board .cleanup [data-kind="repos"] { --kind: var(--icon-purple); }
+
+.board .cleanup .usage [data-kind] { background: var(--kind); }
+
+.board .cleanup .kinds { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3; }
+
+.board .cleanup .kinds label {
+    border-top-color: var(--kind);
+    @apply grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-2 gap-y-1 rounded-lg border border-t-4 border-x-(--background-3) border-b-(--background-3) bg-(--background-1) p-3 cursor-pointer;
+}
+
+.board .cleanup .kinds label:has(input:checked) { @apply border-x-(--primary) border-b-(--primary); }
+
+.board .cleanup .kinds .name { @apply font-semibold; }
+
+.board .cleanup .kinds .size,
+.board .cleanup .kinds .period,
+.board .cleanup .kinds .matched {
+    font-family: var(--robo-mono);
+    @apply col-start-2 text-xs leading-4 text-(--text)/60;
+}
+
+.board .cleanup .kinds .matched { @apply min-h-4 text-(--text); }
+
+.board .cleanup .range { @apply justify-start; }
+
+.board .cleanup .vui-segmented__track { @apply flex-wrap; }
+
+.board .cleanup .dates:not([hidden]) { @apply flex flex-wrap gap-3; }
+
+.board .cleanup .dates label { @apply flex flex-col gap-1; }
+
+.board .cleanup input[type="date"] { @apply rounded-md border border-(--background-3) bg-(--background-1) px-3 py-2 text-(--text); }
+
+.board .cleanup input[type="checkbox"] { @apply size-4 accent-(--primary); }
+
+.board .cleanup .confirm { @apply flex; }
 
 .board .audience .long { @apply block max-w-64 truncate; }
+
+.board .traffic { @apply grid grid-cols-1 gap-3; }
+
+.board .traffic > * { @apply min-w-0; }
+
+.board .audience tr.opens { @apply cursor-pointer; }
+
+.detail { @apply flex flex-col gap-4 min-w-0; }
+
+.detail .facts { @apply grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm; }
+
+.detail .facts dt { @apply text-(--text)/60; }
+
+.detail .facts dd { @apply break-words; }
+
+.detail .pages {
+    font-family: var(--robo-mono);
+    @apply text-xs leading-5 whitespace-pre-wrap break-all;
+}
+
+.board .system .figures > .broad { @apply col-span-2 lg:col-span-1; }
+
+.board .system .charts .full { @apply lg:col-span-3; }

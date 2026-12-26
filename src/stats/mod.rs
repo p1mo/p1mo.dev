@@ -1,6 +1,11 @@
 mod auth;
 mod github;
 mod history;
+mod packages;
+mod repo_traffic;
+mod state;
+mod storage;
+mod traffic;
 
 use std::time::Instant;
 
@@ -19,6 +24,7 @@ use salvo::writing::Redirect;
 
 pub use auth::Auth;
 pub use history::History;
+pub use traffic::count as count_visit;
 
 
 
@@ -67,7 +73,53 @@ struct Server {
 }
 
 #[derive(serde::Serialize)]
+struct System {
+    net_in: String,
+    net_out: String,
+    disk_used: String,
+    disk_total: String,
+    disk_level: storage::Level,
+    database: String,
+    database_limit: String,
+    database_level: storage::Level,
+    forecast: storage::Forecast,
+    disk_read: String,
+    disk_write: String,
+    cpu: String,
+    ram: String,
+    swap: String,
+    load: String,
+    uptime: String,
+}
+
+impl System {
+
+    fn new(usage: Usage, (bytes, limit): (u64, u64), forecast: storage::Forecast) -> Self {
+        Self {
+            net_in: format!("{}/s", Usage::format_bytes(usage.net_in)),
+            net_out: format!("{}/s", Usage::format_bytes(usage.net_out)),
+            disk_used: Usage::format_bytes(usage.disk_used),
+            disk_total: Usage::format_bytes(usage.disk_total),
+            disk_level: storage::Level::disk(usage.disk_used, usage.disk_total),
+            database: Usage::format_bytes(bytes),
+            database_limit: Usage::format_bytes(limit),
+            database_level: storage::Level::database(bytes, limit),
+            forecast,
+            disk_read: format!("{}/s", Usage::format_bytes(usage.disk_read)),
+            disk_write: format!("{}/s", Usage::format_bytes(usage.disk_write)),
+            cpu: format!("{:.2}%", usage.system_cpu),
+            ram: format!("{} / {}", Usage::format_bytes(usage.system_ram), usage.ram_total_display()),
+            swap: format!("{} / {}", Usage::format_bytes(usage.swap_used), Usage::format_bytes(usage.swap_total)),
+            load: usage.load.map(|load| format!("{load:.2}")).join(" "),
+            uptime: Usage { uptime: usage.system_uptime, ..usage }.uptime_display(),
+        }
+    }
+
+}
+
+#[derive(serde::Serialize)]
 struct Board {
+    system: System,
     online: Online,
     server: Server,
     history: Vec<history::Sample>,
@@ -197,8 +249,7 @@ async fn logout(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Res
     Ok(())
 }
 
-#[handler]
-async fn data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
+fn allowed(req: &Request, depot: &Depot, res: &mut Response) -> Result<bool, Error> {
     let auth = depot.get_typed::<Auth>().map_err(|_| Error::Other("stats auth missing".to_string()))?;
     let bearer = req.headers().get(header::AUTHORIZATION).and_then(|value| value.to_str().ok()).and_then(|value| value.strip_prefix("Bearer "));
 
@@ -209,7 +260,7 @@ async fn data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Resul
             auth::Check::Blocked(wait) => {
                 let message = blocked_message(res, wait);
                 res.render(Text::Plain(message));
-                return Ok(());
+                return Ok(false);
             },
         },
         None => is_logged_in(req, auth),
@@ -218,8 +269,97 @@ async fn data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Resul
     if !allowed {
         res.status_code(StatusCode::UNAUTHORIZED);
         res.render(Text::Plain("unauthorized"));
+    }
+    Ok(allowed)
+}
+
+#[handler]
+async fn traffic_data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
+    if !allowed(req, depot, res)? {
         return Ok(());
     }
+    let history = depot.get_typed::<History>().map_err(|_| Error::Other("stats data missing".to_string()))?;
+    let range = history::Range::named(&req.query::<String>("range").unwrap_or_default());
+    res.render(Json(history.traffic(range).await?));
+    Ok(())
+}
+
+#[handler]
+async fn packages_data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
+    if !allowed(req, depot, res)? {
+        return Ok(());
+    }
+    let history = depot.get_typed::<History>().map_err(|_| Error::Other("stats data missing".to_string()))?;
+    res.render(Json(history.packages().await?));
+    Ok(())
+}
+
+#[handler]
+async fn repo_data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
+    if !allowed(req, depot, res)? {
+        return Ok(());
+    }
+    let history = depot.get_typed::<History>().map_err(|_| Error::Other("stats data missing".to_string()))?;
+    res.render(Json(history.repo_traffic().await?));
+    Ok(())
+}
+
+#[handler]
+async fn database_data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
+    if !allowed(req, depot, res)? {
+        return Ok(());
+    }
+    let history = depot.get_typed::<History>().map_err(|_| Error::Other("stats data missing".to_string()))?;
+    res.render(Json(history.storage().await?));
+    Ok(())
+}
+
+#[handler]
+async fn database_cleanup(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
+    if !from_this_site(req) {
+        res.status_code(StatusCode::FORBIDDEN);
+        res.render(Text::Plain("forbidden"));
+        return Ok(());
+    }
+    if !allowed(req, depot, res)? {
+        return Ok(());
+    }
+    let history = depot.get_typed::<History>().map_err(|_| Error::Other("stats data missing".to_string()))?;
+    let cleaned = match req.parse_json::<storage::Cleanup>().await {
+        Ok(cleanup) => history.clean(&cleanup).await?,
+        Err(_) => None,
+    };
+    match cleaned {
+        Some(cleaned) => res.render(Json(cleaned)),
+        None => {
+            res.status_code(StatusCode::BAD_REQUEST);
+            res.render(Text::Plain("bad range"));
+        },
+    }
+    Ok(())
+}
+
+#[handler]
+async fn visitor_data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
+    if !allowed(req, depot, res)? {
+        return Ok(());
+    }
+    match req.query::<u64>("id").and_then(guests::detail) {
+        Some(detail) => res.render(Json(detail)),
+        None => {
+            res.status_code(StatusCode::NOT_FOUND);
+            res.render(Text::Plain("not found"));
+        },
+    }
+    Ok(())
+}
+
+#[handler]
+async fn data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Result<(), Error> {
+    if !allowed(req, depot, res)? {
+        return Ok(());
+    }
+    let auth = depot.get_typed::<Auth>().map_err(|_| Error::Other("stats auth missing".to_string()))?;
 
     let (Ok(monitor), Ok(history), Ok(domains)) = (depot.get_typed::<Monitor>(), depot.get_typed::<History>(), depot.get_typed::<Domains>()) else {
         return Err(Error::Other("stats data missing".to_string()));
@@ -227,6 +367,7 @@ async fn data(req: &mut Request, depot: &mut Depot, res: &mut Response) -> Resul
     let usage = monitor.get();
 
     res.render(Json(Board {
+        system: System::new(usage, history.database(), history.forecast().await?),
         online: monitor.online(),
         server: Server {
             uptime: monitor.uptime_display(),
@@ -274,5 +415,10 @@ pub fn router() -> Router {
                 .push(Router::with_path("login").post(login))
                 .push(Router::with_path("logout").post(logout))
                 .push(Router::with_path("data").hoop(Compression::new().enable_gzip(CompressionLevel::Fastest)).get(data))
+                .push(Router::with_path("traffic").hoop(Compression::new().enable_gzip(CompressionLevel::Fastest)).get(traffic_data))
+                .push(Router::with_path("visitor").get(visitor_data))
+                .push(Router::with_path("packages").hoop(Compression::new().enable_gzip(CompressionLevel::Fastest)).get(packages_data))
+                .push(Router::with_path("repos").hoop(Compression::new().enable_gzip(CompressionLevel::Fastest)).get(repo_data))
+                .push(Router::with_path("database").get(database_data).post(database_cleanup))
         })
 }
