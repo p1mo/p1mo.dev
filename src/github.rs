@@ -18,6 +18,7 @@ use tracing::{debug, error, info, warn};
 use crate::helpers::github::{on_stats_view, rfc3339_utc};
 use crate::helpers::http_client;
 use crate::routes::github::{GithubPage, StarredRepo};
+use crate::stats::variable_of;
 use crate::{Error, JsonDB};
 
 const GITHUB_API: &str = "https://api.github.com";
@@ -262,9 +263,30 @@ fn until_reset(headers: &reqwest::header::HeaderMap) -> Option<Duration> {
     reset.duration_since(SystemTime::now()).ok()
 }
 
+/// The tokens to try for an owner: `GITHUB_TOKEN_<OWNER>`, then `GITHUB_TOKEN`, the same variables the traffic
+/// statistics read. Empty when neither is set.
+fn tokens_of(owner: &str, value: impl Fn(&str) -> Option<String>) -> Vec<String> {
+    let mut tokens: Vec<String> = [variable_of(owner), "GITHUB_TOKEN".to_string()]
+        .iter()
+        .filter_map(|variable| value(variable))
+        .map(|token| token.trim().to_string())
+        .filter(|token| !token.is_empty())
+        .collect();
+    tokens.dedup();
+    tokens
+}
+
+fn environment(variable: &str) -> Option<String> {
+    std::env::var(variable).ok()
+}
+
 /// GET with the headers GitHub wants. Rate limits (`429`, or `403` with an empty window) are waited out, any other
-/// `403` is a real refusal and fails at once instead of waiting five minutes five times.
-async fn github_get(http: &reqwest::Client, url: &str, token: Option<&str>) -> Result<Reply, Error> {
+/// `403` is a real refusal and fails at once instead of waiting five minutes five times. A token that is rejected
+/// (`401`) or refused (`403`) is dropped for this request and the next one is tried, at last no token at all
+/// (everything read here is public).
+async fn github_get(http: &reqwest::Client, url: &str, tokens: &[String]) -> Result<Reply, Error> {
+    let mut tokens = tokens.iter();
+    let mut token = tokens.next();
     let mut attempt = 0;
     loop {
         attempt += 1;
@@ -292,12 +314,23 @@ async fn github_get(http: &reqwest::Client, url: &str, token: Option<&str>) -> R
                 }
                 return Ok(Reply::Found(resp));
             }
+            401 if token.is_some() => {
+                warn!(url, "GitHub rejected a token (expired or revoked?), trying without it");
+                token = tokens.next();
+                attempt = 0;
+            }
             404 => return Ok(Reply::NotFound),
             409 => return Ok(Reply::Empty),
             403 | 429 => {
                 let limited = status == 429
                     || header_u64(resp.headers(), "x-ratelimit-remaining") == Some(0)
                     || resp.headers().contains_key("retry-after");
+                if !limited && token.is_some() {
+                    warn!(url, "a token may not read this, trying without it");
+                    token = tokens.next();
+                    attempt = 0;
+                    continue;
+                }
                 if !limited {
                     let body = resp.text().await.unwrap_or_default();
                     return Err(Error::Other(format!("GitHub refused {url}: {status} {body}")));
@@ -322,12 +355,12 @@ async fn github_get(http: &reqwest::Client, url: &str, token: Option<&str>) -> R
 }
 
 /// `/users/{owner}/repos`, every page. `None` when the owner does not exist (any more).
-async fn fetch_owner_repos(http: &reqwest::Client, owner: &str, token: Option<&str>) -> Result<Option<Vec<ApiRepo>>, Error> {
+async fn fetch_owner_repos(http: &reqwest::Client, owner: &str, tokens: &[String]) -> Result<Option<Vec<ApiRepo>>, Error> {
     let api = api_base();
     let mut all = Vec::new();
     for page in 1u32.. {
         let url = format!("{api}/users/{owner}/repos?type=owner&per_page=100&page={page}");
-        let Reply::Found(resp) = github_get(http, &url, token).await? else { return Ok(None) };
+        let Reply::Found(resp) = github_get(http, &url, tokens).await? else { return Ok(None) };
         let batch: Vec<ApiRepo> = resp.json().await?;
         let last = batch.len() < 100;
         all.extend(batch);
@@ -338,18 +371,18 @@ async fn fetch_owner_repos(http: &reqwest::Client, owner: &str, token: Option<&s
     Ok(Some(all))
 }
 
-async fn fetch_repo(http: &reqwest::Client, owner: &str, repo: &str, token: Option<&str>) -> Result<Option<ApiRepo>, Error> {
+async fn fetch_repo(http: &reqwest::Client, owner: &str, repo: &str, tokens: &[String]) -> Result<Option<ApiRepo>, Error> {
     let api = api_base();
-    match github_get(http, &format!("{api}/repos/{owner}/{repo}"), token).await? {
+    match github_get(http, &format!("{api}/repos/{owner}/{repo}"), tokens).await? {
         Reply::Found(resp) => Ok(Some(resp.json().await?)),
         _ => Ok(None),
     }
 }
 
 /// Bytes per language of a repository. `None` when the repository is gone.
-async fn fetch_languages(http: &reqwest::Client, owner: &str, repo: &str, token: Option<&str>) -> Result<Option<BTreeMap<String, i64>>, Error> {
+async fn fetch_languages(http: &reqwest::Client, owner: &str, repo: &str, tokens: &[String]) -> Result<Option<BTreeMap<String, i64>>, Error> {
     let api = api_base();
-    match github_get(http, &format!("{api}/repos/{owner}/{repo}/languages"), token).await? {
+    match github_get(http, &format!("{api}/repos/{owner}/{repo}/languages"), tokens).await? {
         Reply::Found(resp) => Ok(Some(resp.json().await?)),
         Reply::NotFound => Ok(None),
         Reply::Empty => Ok(Some(BTreeMap::new())),
@@ -357,9 +390,9 @@ async fn fetch_languages(http: &reqwest::Client, owner: &str, repo: &str, token:
 }
 
 /// Date of the newest commit on the default branch. `Ok(None)` for an empty repository.
-async fn fetch_last_commit(http: &reqwest::Client, owner: &str, repo: &str, token: Option<&str>) -> Result<Option<String>, Error> {
+async fn fetch_last_commit(http: &reqwest::Client, owner: &str, repo: &str, tokens: &[String]) -> Result<Option<String>, Error> {
     let api = api_base();
-    match github_get(http, &format!("{api}/repos/{owner}/{repo}/commits?per_page=1"), token).await? {
+    match github_get(http, &format!("{api}/repos/{owner}/{repo}/commits?per_page=1"), tokens).await? {
         Reply::Found(resp) => {
             let commits: Vec<ApiCommit> = resp.json().await?;
             Ok(commits.into_iter().next().and_then(|c| c.commit.committer.and_then(|s| s.date).or(c.commit.author.and_then(|s| s.date))))
@@ -369,10 +402,10 @@ async fn fetch_last_commit(http: &reqwest::Client, owner: &str, repo: &str, toke
 }
 
 /// Commits of the owner in all public repositories (commit search, its own rate-limit bucket).
-async fn fetch_commit_count(http: &reqwest::Client, owner: &str, token: Option<&str>) -> Result<i64, Error> {
+async fn fetch_commit_count(http: &reqwest::Client, owner: &str, tokens: &[String]) -> Result<i64, Error> {
     let api = api_base();
     let url = format!("{api}/search/commits?q=author:{owner}&per_page=1");
-    match github_get(http, &url, token).await? {
+    match github_get(http, &url, tokens).await? {
         Reply::Found(resp) => Ok(resp.json::<CommitsSearch>().await?.total_count),
         _ => Err(Error::Other(format!("commit search for {owner} found nothing"))),
     }
@@ -475,9 +508,10 @@ fn tracked_repos(page: &GithubPage) -> Vec<(String, String)> {
 /// Runs for the whole lifetime of the server: one round now, then every hour (every ten minutes after a round
 /// in which a request failed). `github.json` is read from `jsondb` the same way the page reads it.
 pub async fn run_sync(pool: &SqlitePool, owners: Vec<String>, jsondb: Arc<JsonDB>) -> Result<(), Error> {
-    let token = std::env::var("GITHUB_TOKEN").ok().filter(|t| !t.is_empty());
-    if token.is_none() {
-        warn!("No GITHUB_TOKEN set, running unauthenticated (60 requests per hour). A token gives 5000 per hour.");
+    for owner in &owners {
+        if tokens_of(owner, environment).is_empty() {
+            warn!(owner, variable = variable_of(owner), "no token for this owner and no GITHUB_TOKEN, running unauthenticated (60 requests per hour, too few for a full round)");
+        }
     }
 
     // The hook is registered once and reads whatever snapshot is newest when a page is rendered.
@@ -499,7 +533,7 @@ pub async fn run_sync(pool: &SqlitePool, owners: Vec<String>, jsondb: Arc<JsonDB
 
     loop {
         let page: GithubPage = jsondb.find("github.json").unwrap_or_default();
-        let wait = match sync_round(pool, &owners, &tracked_repos(&page), token.as_deref()).await {
+        let wait = match sync_round(pool, &owners, &tracked_repos(&page), environment).await {
             Ok(true) => ROUND_EVERY,
             Ok(false) => RETRY_AFTER_FAILURE,
             Err(e) => {
@@ -513,7 +547,7 @@ pub async fn run_sync(pool: &SqlitePool, owners: Vec<String>, jsondb: Arc<JsonDB
 }
 
 /// One round. `Ok(true)` when every request worked.
-async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, String)], token: Option<&str>) -> Result<bool, Error> {
+async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, String)], env: fn(&str) -> Option<String>) -> Result<bool, Error> {
     let http = http_client(Duration::from_secs(20))?;
     let now = now_rfc3339();
     let mut clean = true;
@@ -535,7 +569,8 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
     // 1. every configured owner: repository list and commit count. A failing owner keeps its old rows.
     for owner in owners {
         info!(owner, "syncing owner");
-        match fetch_owner_repos(&http, owner, token).await {
+        let tokens = tokens_of(owner, env);
+        match fetch_owner_repos(&http, owner, &tokens).await {
             Ok(Some(list)) => {
                 sqlx::query("UPDATE gh_repos SET listed = 0 WHERE owner = ?1").bind(owner).execute(pool).await?;
                 for repo in &list {
@@ -552,7 +587,7 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
                 clean = false;
             }
         }
-        match fetch_commit_count(&http, owner, token).await {
+        match fetch_commit_count(&http, owner, &tokens).await {
             Ok(commits) => {
                 sqlx::query(
                     "INSERT INTO gh_owners (owner, commits, synced_at) VALUES (?1, ?2, ?3) ON CONFLICT(owner) DO UPDATE SET commits = excluded.commits, synced_at = excluded.synced_at",
@@ -580,7 +615,7 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
             .fetch_optional(pool)
             .await?;
         if fresh.is_none() {
-            match fetch_repo(&http, owner, repo, token).await {
+            match fetch_repo(&http, owner, repo, &tokens_of(owner, env)).await {
                 Ok(Some(api)) => upsert_repo(pool, &api, false, &now).await?,
                 Ok(None) => {
                     warn!(owner, repo, "repository named in github.json does not exist on GitHub");
@@ -608,8 +643,9 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
         let (id, owner, repo): (i64, String, String) = (row.try_get("repo_id")?, row.try_get("owner")?, row.try_get("repo")?);
         let pushed_at: Option<String> = row.try_get("pushed_at")?;
         let tracked: bool = row.try_get("tracked")?;
+        let tokens = tokens_of(&owner, env);
 
-        let languages = match fetch_languages(&http, &owner, &repo, token).await {
+        let languages = match fetch_languages(&http, &owner, &repo, &tokens).await {
             Ok(Some(languages)) => languages,
             Ok(None) => {
                 delete_repos(pool, &[id]).await?;
@@ -622,7 +658,7 @@ async fn sync_round(pool: &SqlitePool, owners: &[String], tracked: &[(String, St
             }
         };
         let last_commit = if tracked {
-            match fetch_last_commit(&http, &owner, &repo, token).await {
+            match fetch_last_commit(&http, &owner, &repo, &tokens).await {
                 Ok(date) => Some(date),
                 Err(e) => {
                     warn!(owner, repo, error = %e, "last commit failed, will try again");
@@ -730,7 +766,11 @@ mod tests {
                     let n = socket.read(&mut buf).await.unwrap_or(0);
                     let request = String::from_utf8_lossy(&buf[..n]).to_string();
                     let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
-                    let (status, body) = respond(&world.lock().unwrap(), &path);
+                    let (status, body) = if request.contains("Bearer expired") {
+                        (401, "{}".to_string())
+                    } else {
+                        respond(&world.lock().unwrap(), &path)
+                    };
                     let reply = format!("HTTP/1.1 {status} X\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}", body.len());
                     let _ = socket.write_all(reply.as_bytes()).await;
                 });
@@ -780,7 +820,7 @@ mod tests {
         let tracked = vec![("org".to_string(), "c".to_string()), ("alice".to_string(), "a".to_string())];
 
         // round 1: everything is read
-        assert!(sync_round(&pool, &owners, &tracked, None).await.unwrap());
+        assert!(sync_round(&pool, &owners, &tracked, |_| None).await.unwrap());
         let snap = load_snapshot(&pool, &owners).await.unwrap();
         assert_eq!(snap.total_repos, 4, "a, b, c and unstarred count, the fork does not");
         let names = |snap: &Snapshot| snap.starred.iter().map(|r| format!("{} {}", r.repo, r.stars)).collect::<Vec<_>>();
@@ -809,7 +849,7 @@ mod tests {
         }
         std::thread::sleep(Duration::from_millis(1100));
         let tracked = vec![("org".to_string(), "c".to_string()), ("alice".to_string(), "a-renamed".to_string())];
-        assert!(!sync_round(&pool, &owners, &tracked, None).await.unwrap(), "the failed commit search makes the round unclean");
+        assert!(!sync_round(&pool, &owners, &tracked, |_| None).await.unwrap(), "the failed commit search makes the round unclean");
         let snap = load_snapshot(&pool, &owners).await.unwrap();
         assert_eq!(snap.total_repos, 2, "b is deleted, c does not exist any more");
         assert_eq!(names(&snap), ["unstarred 30", "a-renamed 5"], "new stars change the order, deleted repositories are gone");
@@ -828,11 +868,26 @@ mod tests {
             w.commits = 130;
         }
         std::thread::sleep(Duration::from_millis(1100));
-        assert!(sync_round(&pool, &owners, &tracked, None).await.unwrap());
+        assert!(sync_round(&pool, &owners, &tracked, |_| None).await.unwrap());
         let snap = load_snapshot(&pool, &owners).await.unwrap();
         assert_eq!(snap.total_commits, 130);
         assert_ne!(snap.synced_at, synced_1);
         assert!(snap.synced_at.ends_with('Z') && snap.synced_at.contains('T'), "RFC 3339: {}", snap.synced_at);
+
+        // an expired token must not stop the cache: the next one, or none, is used
+        std::thread::sleep(Duration::from_millis(1100));
+        world.lock().unwrap().commits = 140;
+        assert!(sync_round(&pool, &owners, &tracked, |_| Some("expired".to_string())).await.unwrap());
+        let snap = load_snapshot(&pool, &owners).await.unwrap();
+        assert_eq!(snap.total_commits, 140);
+
+        let value = |variable: &str| match variable {
+            "GITHUB_TOKEN_KEOKU_XYZ" => Some("own".to_string()),
+            "GITHUB_TOKEN" => Some("shared".to_string()),
+            _ => None,
+        };
+        assert_eq!(tokens_of("keoku-xyz", value), ["own", "shared"]);
+        assert_eq!(tokens_of("p1mo", value), ["shared"]);
 
         // the page: stats hook and repositories of github.json
         publish(snap);

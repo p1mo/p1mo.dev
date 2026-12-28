@@ -23,6 +23,7 @@ use salvo::rate_limiter::{BasicQuota, FixedGuard, MokaStore, RateLimiter};
 use salvo::writing::Redirect;
 
 pub use auth::Auth;
+pub use repo_traffic::variable_of;
 pub use history::History;
 pub use traffic::count as count_visit;
 
