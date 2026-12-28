@@ -10,3 +10,5 @@ bun.lock
 Cargo.lock
 makefile
 *.makefile
+
+**/easter_programmer.svg
