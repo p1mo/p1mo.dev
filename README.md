@@ -239,7 +239,7 @@ Example:
 | --- | --- | --- |
 | `P1MO_CONFIG` | Path to the runtime JSON configuration. | `config.json` in the working directory. |
 | `P1MO_LOG_LEVEL` | Maximum log level. Accepted values: `info`, `debug`, `error`, `trace`. | `info` |
-| `GITHUB_TOKEN` | Optional GitHub token for authenticated REST API requests. | Unauthenticated requests when unset. |
+| `GITHUB_TOKEN` | Optional shared GitHub token. `GITHUB_TOKEN_<OWNER>` | Unauthenticated requests when unset. |
 
 > Keep access tokens and the certificate cache out of version control. Provide secrets through your process environment or service manager.
 
